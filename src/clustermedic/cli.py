@@ -176,8 +176,13 @@ def demo(args: argparse.Namespace) -> None:
     finished = {"AWAITING_APPROVAL", "ESCALATED", "CLOSED"}
     with api_client() as client:
         ids = {}
+        run = secrets.token_hex(4)  # so that a second demo investigates again
         for spec in load_cases(ROOT / "bench" / "cases", args.cases):
-            response = client.post("/v1/incidents", json=spec.incident.model_dump(mode="json", exclude_none=True))
+            response = client.post(
+                "/v1/incidents",
+                json=spec.incident.model_dump(mode="json", exclude_none=True),
+                headers={"Idempotency-Key": f"demo-{run}-{spec.id}"},
+            )
             response.raise_for_status()
             ids[spec.id] = (response.json()["id"], spec.category)
         deadline = time.monotonic() + args.timeout
@@ -313,7 +318,9 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> None:
     args = parser().parse_args(argv)
-    setup_logging(os.environ.get("LOG_LEVEL", "INFO"))
+    # An evaluation prints a report; a log line per step would bury it.
+    quiet = args.func in (evaluate, replay, demo)
+    setup_logging(os.environ.get("LOG_LEVEL", "WARNING" if quiet else "INFO"))
     if asyncio.iscoroutinefunction(args.func):
         with contextlib.suppress(KeyboardInterrupt):
             asyncio.run(args.func(args))
