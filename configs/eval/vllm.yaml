@@ -9,5 +9,5 @@ gateway:
       gpu_hourly_usd: 1.00           # ASSUMPTION used for cost; set to your GPU's real price
       energy_url: "http://127.0.0.1:9410/energy_total"
   models:
-    large: {backend: vllm, model_id: "Qwen/Qwen2.5-14B-Instruct", revision: null}
+    large: {backend: vllm, model_id: "Qwen/Qwen2.5-14B-Instruct", revision: cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8}
   routes: {default: large}

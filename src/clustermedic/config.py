@@ -79,6 +79,7 @@ class AppConfig(Strict):
     pipeline: PipelineConfig = Field(default_factory=PipelineConfig)
     actions: ActionPolicy = Field(default_factory=ActionPolicy)
     prompts_version: str = "v1"
+    label: str = ""  # names a difference the config cannot express, such as a server flag
     tool_timeout_s: float = 10.0
     mcp_servers: dict[str, str] = Field(default_factory=dict)  # name -> URL; empty = in-process fakes
     worker_concurrency: int = 2

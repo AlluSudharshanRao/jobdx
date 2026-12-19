@@ -1,0 +1,3 @@
+# The server must run with --no-enable-prefix-caching. The label below only gives the run its own hash.
+extends: vllm.yaml
+label: prefix-caching-off

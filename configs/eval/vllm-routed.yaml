@@ -1,0 +1,14 @@
+# Small model for planning, log, metrics, config and knowledge steps; large model for the rest.
+extends: vllm.yaml
+gateway:
+  backends:
+    vllm_small:
+      base_url: "http://127.0.0.1:8001/v1"
+      kind: vllm
+      max_concurrency: 16
+      timeout_s: 60
+      gpu_hourly_usd: 1.00
+      energy_url: "http://127.0.0.1:9410/energy_total"
+  models:
+    small: {backend: vllm_small, model_id: "Qwen/Qwen2.5-7B-Instruct", revision: a09a35458c702b33eeacc393d103063234e8bc28}
+  routes: {default: large, supervisor: small, log: small, metrics: small, config: small, knowledge: small}
