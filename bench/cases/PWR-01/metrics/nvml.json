@@ -1,0 +1,20 @@
+{
+ "energy": [],
+ "throttle": [
+  {
+   "gpu": 0,
+   "reason": "sw_power_cap",
+   "active": "62%",
+   "min_sm_clock_mhz": 855,
+   "max_temp_c": 58
+  },
+  {
+   "gpu": 1,
+   "reason": "sw_power_cap",
+   "active": "61%",
+   "min_sm_clock_mhz": 853,
+   "max_temp_c": 57
+  }
+ ],
+ "xid": []
+}

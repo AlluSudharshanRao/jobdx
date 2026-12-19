@@ -1,0 +1,22 @@
+2026-12-14 08:00:03 INFO data: num_workers=4 augmentations=[randaugment,mixup,jpeg]
+2026-12-14 08:00:22 INFO trainer: step=10 loss=2.9399 step_time=1.925s
+2026-12-14 08:00:41 INFO trainer: step=20 loss=2.8571 step_time=1.905s
+2026-12-14 08:01:00 INFO trainer: step=30 loss=2.7557 step_time=1.913s
+2026-12-14 08:01:19 INFO trainer: step=40 loss=2.6675 step_time=1.869s
+2026-12-14 08:01:38 INFO trainer: step=50 loss=2.6182 step_time=1.893s
+2026-12-14 08:01:57 INFO trainer: step=60 loss=2.5169 step_time=1.937s
+2026-12-14 08:02:16 INFO trainer: step=70 loss=2.4580 step_time=1.923s
+2026-12-14 08:02:35 INFO trainer: step=80 loss=2.3972 step_time=1.848s
+2026-12-14 08:02:54 INFO trainer: step=90 loss=2.2903 step_time=1.892s
+2026-12-14 08:03:13 INFO trainer: step=100 loss=2.2581 step_time=1.934s
+2026-12-14 08:03:32 INFO trainer: step=110 loss=2.1800 step_time=1.849s
+2026-12-14 08:03:51 INFO trainer: step=120 loss=2.1164 step_time=1.938s
+2026-12-14 08:04:10 INFO trainer: step=130 loss=2.0493 step_time=1.848s
+2026-12-14 08:04:29 INFO trainer: step=140 loss=1.9893 step_time=1.846s
+2026-12-14 08:04:48 INFO trainer: step=150 loss=1.9104 step_time=1.928s
+2026-12-14 08:05:07 INFO trainer: step=160 loss=1.8752 step_time=1.936s
+2026-12-14 08:05:26 INFO trainer: step=170 loss=1.8275 step_time=1.928s
+2026-12-14 08:05:45 INFO trainer: step=180 loss=1.7354 step_time=1.912s
+2026-12-14 08:06:04 INFO trainer: step=190 loss=1.7076 step_time=1.887s
+2026-12-14 08:06:23 INFO trainer: step=200 loss=1.6425 step_time=1.849s
+2026-12-14 08:06:24 INFO profiler: data_time=1.62s compute_time=0.27s per step

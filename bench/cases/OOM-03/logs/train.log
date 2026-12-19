@@ -1,0 +1,29 @@
+2026-12-14 08:00:03 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:05 WARNING transformers: `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-14 08:00:08 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:09 INFO trainer: per_device_batch_size=4 max_seq_len=2048 gradient_checkpointing=True
+2026-12-14 08:00:18 INFO trainer: step=10 loss=1.9417 step_time=0.882s
+2026-12-14 08:00:27 INFO trainer: step=20 loss=1.8828 step_time=0.893s
+2026-12-14 08:00:36 INFO trainer: step=30 loss=1.8411 step_time=0.918s
+2026-12-14 08:00:45 INFO trainer: step=40 loss=1.8184 step_time=0.905s
+2026-12-14 08:00:54 INFO trainer: step=50 loss=1.7596 step_time=0.910s
+2026-12-14 08:01:03 INFO trainer: step=60 loss=1.6767 step_time=0.887s
+2026-12-14 08:01:12 INFO trainer: step=70 loss=1.6457 step_time=0.876s
+2026-12-14 08:01:21 INFO trainer: step=80 loss=1.6125 step_time=0.908s
+2026-12-14 08:01:30 INFO trainer: step=90 loss=1.5603 step_time=0.882s
+2026-12-14 08:01:39 INFO trainer: step=100 loss=1.4789 step_time=0.925s
+2026-12-14 08:01:48 INFO trainer: step=110 loss=1.4802 step_time=0.919s
+2026-12-14 08:01:57 INFO trainer: step=120 loss=1.4265 step_time=0.916s
+2026-12-14 08:02:06 INFO trainer: step=130 loss=1.3879 step_time=0.921s
+2026-12-14 08:02:15 INFO trainer: step=140 loss=1.3350 step_time=0.926s
+2026-12-14 08:02:24 INFO trainer: step=150 loss=1.2877 step_time=0.875s
+2026-12-14 08:02:33 INFO trainer: step=160 loss=1.2512 step_time=0.915s
+2026-12-14 08:02:42 INFO trainer: step=170 loss=1.2087 step_time=0.922s
+2026-12-14 08:02:51 INFO trainer: step=180 loss=1.1606 step_time=0.926s
+2026-12-14 08:03:00 INFO trainer: step=190 loss=1.1288 step_time=0.886s
+2026-12-14 08:03:09 INFO trainer: step=200 loss=1.1143 step_time=0.920s
+2026-12-14 08:03:10 INFO trainer: running evaluation, eval_batch_size=128
+Traceback (most recent call last):
+  File "/home/u/llm/train.py", line 301, in evaluate
+    logits = model(**batch).logits
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 7.83 GiB. GPU 0 has a total capacity of 23.64 GiB of which 4.90 GiB is free. Including non-PyTorch memory, this process has 18.74 GiB memory in use.

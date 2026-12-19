@@ -1,0 +1,29 @@
+id: DL-02
+category: dataloader_stall
+difficulty: medium
+provenance: live
+tags: []
+description: DataLoader workers overflow a 64 MB /dev/shm and die with a bus error.
+incident:
+  source: slurm
+  external_ref: '49173'
+  title: Slurm job small-run ended FAILED 1:0
+  node: gn029
+expected_evidence:
+  key:
+  - log:train.log#L2
+  - log:train.log#L3
+  - log:train.log#L4
+  - log:train.log#L5
+  - log:train.log#L27
+  - log:train.log#L47
+  - log:train.log#L48
+  supporting:
+  - log:train.log#L1
+  - log:train.log#L35
+  - config:job_script#L2
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - shm_size_gb
+  - num_workers

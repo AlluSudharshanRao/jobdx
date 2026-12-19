@@ -1,0 +1,22 @@
+id: NODE-01
+category: gpu_hardware_fault
+difficulty: easy
+provenance: synthetic
+tags: []
+description: A GPU falls off the bus (Xid 79). Replayed, not induced.
+incident:
+  source: slurm
+  external_ref: '48729'
+  title: Slurm job pretrain-long ended NODE_FAIL
+  node: gn017
+expected_evidence:
+  key:
+  - log:train.log#L23
+  - metric:nvml.xid/gn017#1
+  supporting: []
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - exclude_node
+- action: drain_node

@@ -1,0 +1,23 @@
+id: PERF-01
+category: cpu_bound_input_pipeline
+difficulty: medium
+provenance: synthetic
+tags: []
+description: Heavy augmentation on 4 cores; nothing fails, the GPUs just wait.
+incident:
+  source: slurm
+  external_ref: '48840'
+  title: Low GPU utilisation on job resnet-aug
+  node: gn020
+expected_evidence:
+  key:
+  - metric:DCGM_FI_DEV_GPU_UTIL{gpu=0}
+  - metric:node_cpu_utilisation
+  supporting:
+  - log:train.log#L22
+  - config:job_script#L8
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - cpus_per_task
+  - num_workers

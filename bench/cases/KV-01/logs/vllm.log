@@ -1,0 +1,6 @@
+INFO 12-14 08:00:11 config.py:549] This model supports multiple tasks: {'generate', 'embed'}. Defaulting to 'generate'.
+INFO 12-14 08:00:41 worker.py:267] # cuda blocks: 1180, # CPU blocks: 2048
+INFO 12-14 08:31:02 metrics.py:455] Avg prompt throughput: 812.4 tokens/s, Avg generation throughput: 410.2 tokens/s, Running: 22 reqs, Swapped: 0 reqs, Pending: 0 reqs, GPU KV cache usage: 61.3%.
+WARNING 12-14 08:44:19 scheduler.py:1754] Sequence group 5012 is preempted by PreemptionMode.RECOMPUTE mode because there is not enough KV cache space. This can affect the end-to-end performance. total_num_cumulative_preemption=1
+INFO 12-14 08:44:22 metrics.py:455] Avg prompt throughput: 6120.8 tokens/s, Avg generation throughput: 96.0 tokens/s, Running: 31 reqs, Swapped: 0 reqs, Pending: 87 reqs, GPU KV cache usage: 99.8%.
+WARNING 12-14 08:45:51 scheduler.py:1754] Sequence group 5077 is preempted by PreemptionMode.RECOMPUTE mode because there is not enough KV cache space. This can affect the end-to-end performance. total_num_cumulative_preemption=51

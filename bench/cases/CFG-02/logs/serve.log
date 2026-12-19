@@ -1,0 +1,3 @@
+2026-12-14 08:00:02 INFO launcher: starting vllm serve Qwen/Qwen2.5-7B-Instruct on 8 GPUs
+Traceback (most recent call last):
+ValueError: Total number of attention heads (28) must be divisible by tensor parallel size (8).

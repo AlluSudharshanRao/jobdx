@@ -1,0 +1,11 @@
+2026-12-14 08:00:01 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:03 WARNING transformers: `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-14 08:00:05 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:17 INFO trainer: step=10 loss=2.5264 step_time=1.227s
+2026-12-14 08:00:29 INFO trainer: step=20 loss=2.4741 step_time=1.205s
+2026-12-14 08:00:41 INFO trainer: step=30 loss=2.3832 step_time=1.179s
+2026-12-14 08:00:53 INFO trainer: step=40 loss=2.3450 step_time=1.166s
+2026-12-14 08:01:05 INFO trainer: step=50 loss=2.2440 step_time=1.167s
+2026-12-14 08:01:17 INFO trainer: step=60 loss=2.1840 step_time=1.186s
+[rank0]:[E1214 09:41:22.118401930 ProcessGroupNCCL.cpp:616] [Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=4127, OpType=ALLREDUCE, NumelIn=33554432, NumelOut=33554432, Timeout(ms)=600000) ran for 600021 milliseconds before timing out.
+[rank0]: terminate called after throwing an instance of 'c10::DistBackendError'

@@ -1,0 +1,22 @@
+id: NODE-02
+category: gpu_hardware_fault
+difficulty: hard
+provenance: synthetic
+tags: []
+description: An uncorrectable ECC error kills rank 1; rank 0 then reports an NCCL timeout, which is only a symptom.
+incident:
+  source: slurm
+  external_ref: '48766'
+  title: Slurm job moe-train ended FAILED 6:0
+  node: gn018
+expected_evidence:
+  key:
+  - log:rank1.log#L16
+  - metric:nvml.xid/gn018#1
+  supporting: []
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - exclude_node
+- action: drain_node

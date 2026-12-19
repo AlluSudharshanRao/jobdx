@@ -1,0 +1,6 @@
+INFO 12-14 08:00:13 model_runner.py:1110] Starting to load model Qwen/Qwen2.5-14B-Instruct...
+INFO 12-14 08:01:20 model_runner.py:1115] Loading model weights took 27.5681 GB
+INFO 12-14 08:01:22 worker.py:267] # cuda blocks: 0, # CPU blocks: 1365
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/vllm/executor/executor_base.py", line 111, in initialize_cache
+ValueError: No available memory for the cache blocks. Try increasing `gpu_memory_utilization` when initializing the engine.

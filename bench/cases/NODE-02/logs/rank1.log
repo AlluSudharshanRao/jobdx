@@ -1,0 +1,16 @@
+2026-12-14 08:00:03 INFO trainer: rank 1 ready
+2026-12-14 08:00:16 INFO trainer: step=10 loss=2.4331 step_time=1.298s
+2026-12-14 08:00:29 INFO trainer: step=20 loss=2.3920 step_time=1.304s
+2026-12-14 08:00:42 INFO trainer: step=30 loss=2.3000 step_time=1.321s
+2026-12-14 08:00:55 INFO trainer: step=40 loss=2.2143 step_time=1.264s
+2026-12-14 08:01:08 INFO trainer: step=50 loss=2.1862 step_time=1.262s
+2026-12-14 08:01:21 INFO trainer: step=60 loss=2.1170 step_time=1.274s
+2026-12-14 08:01:34 INFO trainer: step=70 loss=2.0301 step_time=1.294s
+2026-12-14 08:01:47 INFO trainer: step=80 loss=2.0040 step_time=1.322s
+2026-12-14 08:02:00 INFO trainer: step=90 loss=1.9469 step_time=1.277s
+2026-12-14 08:02:13 INFO trainer: step=100 loss=1.8729 step_time=1.306s
+2026-12-14 08:02:26 INFO trainer: step=110 loss=1.8263 step_time=1.303s
+2026-12-14 08:02:39 INFO trainer: step=120 loss=1.7546 step_time=1.264s
+2026-12-14 08:02:52 INFO trainer: step=130 loss=1.6911 step_time=1.297s
+2026-12-14 08:03:05 INFO trainer: step=140 loss=1.6481 step_time=1.286s
+RuntimeError: CUDA error: uncorrectable ECC error encountered

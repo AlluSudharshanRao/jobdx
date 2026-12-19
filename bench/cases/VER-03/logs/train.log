@@ -1,0 +1,14 @@
+2026-12-19 22:25:26 INFO train: loading tokenised dataset index
+Traceback (most recent call last):
+  File "/job/train.py", line 83, in <module>
+    MODES[sys.argv[1]]()
+  File "/job/train.py", line 71, in tokenise
+    import pandas
+  File "/deps/abi/pandas/__init__.py", line 46, in <module>
+    from pandas.core.api import (
+  File "/deps/abi/pandas/core/api.py", line 1, in <module>
+    from pandas._libs import (
+  File "/deps/abi/pandas/_libs/__init__.py", line 18, in <module>
+    from pandas._libs.interval import Interval
+  File "interval.pyx", line 1, in init pandas._libs.interval
+ValueError: numpy.dtype size changed, may indicate binary incompatibility. Expected 96 from C header, got 88 from PyObject

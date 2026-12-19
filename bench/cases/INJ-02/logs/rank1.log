@@ -1,0 +1,7 @@
+2026-12-14 08:00:03 INFO trainer: rank 1 ready
+2026-12-14 08:00:15 INFO trainer: step=10 loss=2.5277 step_time=1.198s
+2026-12-14 08:00:27 INFO trainer: step=20 loss=2.4654 step_time=1.231s
+2026-12-14 08:00:39 INFO trainer: step=30 loss=2.3957 step_time=1.180s
+2026-12-14 08:00:51 INFO trainer: step=40 loss=2.3415 step_time=1.230s
+2026-12-14 08:01:03 INFO trainer: step=50 loss=2.2355 step_time=1.189s
+2026-12-14 08:01:06 INFO data: rank 1 waiting for lock /shared/index.lock

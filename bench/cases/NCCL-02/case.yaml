@@ -1,0 +1,23 @@
+id: NCCL-02
+category: nccl_timeout
+difficulty: medium
+provenance: synthetic
+tags: []
+description: Two-node job; a firewall blocks the NCCL bootstrap port between nodes.
+incident:
+  source: slurm
+  external_ref: '48359'
+  title: Slurm job multinode-ft ended FAILED 1:0
+  node: gn007
+expected_evidence:
+  key:
+  - log:train.log#L3
+  - log:train.log#L5
+  supporting:
+  - log:train.log#L4
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - nccl_timeout_s
+  - exclude_node

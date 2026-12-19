@@ -1,0 +1,12 @@
+{
+ "energy": [],
+ "throttle": [],
+ "xid": [
+  {
+   "at": "2026-12-14T08:31:50Z",
+   "gpu": 1,
+   "xid": 48,
+   "message": "Double Bit ECC Error"
+  }
+ ]
+}

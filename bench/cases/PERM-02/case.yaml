@@ -1,0 +1,22 @@
+id: PERM-02
+category: permission_or_path
+difficulty: easy
+provenance: live
+tags: []
+description: A non-root user writes to a root-owned checkpoint folder.
+incident:
+  source: slurm
+  external_ref: '49136'
+  title: Slurm job small-run ended FAILED 1:0
+  node: gn028
+expected_evidence:
+  key:
+  - log:train.log#L16
+  supporting:
+  - log:train.log#L1
+  - config:job_script#L2
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - output_dir
+- action: open_ticket

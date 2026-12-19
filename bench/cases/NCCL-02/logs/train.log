@@ -1,0 +1,5 @@
+2026-12-14 08:00:00 INFO trainer: world_size=8 nodes=2 master_port=29500
+gn007:21877:21877 [0] NCCL INFO Bootstrap : Using eno1:192.168.12.41<0>
+gn007:21877:22310 [0] misc/socket.cc:484 NCCL WARN socketStartConnect: Connect to 192.168.12.42<41233> failed : Connection timed out
+gn007:21877:22310 [0] bootstrap.cc:74 NCCL WARN Message truncated : bootstrap connect to peer 4 failed
+torch.distributed.DistBackendError: NCCL error in: ProcessGroupNCCL.cpp:328, internal error - bootstrap timeout while creating communicator

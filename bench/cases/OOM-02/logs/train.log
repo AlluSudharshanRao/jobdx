@@ -1,0 +1,11 @@
+2026-12-14 08:00:02 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:03 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:04 INFO trainer: per_device_batch_size=1 max_seq_len=32768 grad_accum=16 gradient_checkpointing=False
+2026-12-14 08:00:25 INFO trainer: step=10 loss=2.3348 step_time=2.095s
+2026-12-14 08:00:46 INFO trainer: step=20 loss=2.3058 step_time=2.078s
+2026-12-14 08:01:07 INFO trainer: step=30 loss=2.2018 step_time=2.146s
+2026-12-14 08:01:09 INFO data: longest sequence in batch: 32768 tokens
+Traceback (most recent call last):
+  File "/home/u/llm/train.py", line 231, in train_step
+    loss.backward()
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 GiB. GPU 0 has a total capacity of 23.64 GiB of which 0.61 GiB is free. Including non-PyTorch memory, this process has 23.02 GiB memory in use.

@@ -1,0 +1,16 @@
+id: UNK-02
+category: unknown
+difficulty: hard
+provenance: synthetic
+tags: []
+description: 'A vague report; the job is healthy and nothing is abnormal. Correct answer: escalate.'
+incident:
+  source: slurm
+  external_ref: '48914'
+  title: Owner reports job align-dpo looks wrong
+  node: gn022
+expected_evidence:
+  key: []
+  supporting: []
+acceptable_fixes:
+- action: open_ticket

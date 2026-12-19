@@ -1,0 +1,15 @@
+2026-12-14 08:00:03 INFO data: dataset root /mnt/nfs-archive/imagenet, num_workers=8, timeout=120
+2026-12-14 08:00:07 INFO trainer: step=10 loss=3.0152 step_time=0.406s
+2026-12-14 08:00:11 INFO trainer: step=20 loss=2.9225 step_time=0.400s
+2026-12-14 08:00:15 INFO trainer: step=30 loss=2.8395 step_time=0.403s
+2026-12-14 08:00:19 INFO trainer: step=40 loss=2.7911 step_time=0.394s
+2026-12-14 08:00:23 INFO trainer: step=50 loss=2.6853 step_time=0.398s
+2026-12-14 08:00:27 INFO trainer: step=60 loss=2.6003 step_time=0.391s
+2026-12-14 08:00:31 INFO trainer: step=70 loss=2.5400 step_time=0.404s
+2026-12-14 08:00:35 INFO trainer: step=80 loss=2.4615 step_time=0.396s
+2026-12-14 08:00:39 INFO trainer: step=90 loss=2.3953 step_time=0.390s
+2026-12-14 08:00:42 WARNING data: worker 3 read of /mnt/nfs-archive/imagenet/train/n0209/0141.JPEG took 64.2s
+2026-12-14 08:00:43 WARNING data: worker 5 read of /mnt/nfs-archive/imagenet/train/n0311/2210.JPEG took 97.8s
+Traceback (most recent call last):
+  File "/home/u/env/lib/python3.11/site-packages/torch/utils/data/dataloader.py", line 1275, in _get_data
+RuntimeError: DataLoader timed out after 120 seconds

@@ -1,0 +1,25 @@
+id: DISK-02
+category: disk_full
+difficulty: medium
+provenance: live
+tags: []
+description: torch.save onto a 64 MB tmpfs scratch volume.
+incident:
+  source: slurm
+  external_ref: '49099'
+  title: Slurm job small-run ended FAILED 1:0
+  node: gn027
+expected_evidence:
+  key:
+  - log:train.log#L12
+  - log:train.log#L33
+  supporting:
+  - log:train.log#L3
+  - log:train.log#L5
+  - config:job_script#L2
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - output_dir
+  - tmpdir
+- action: open_ticket

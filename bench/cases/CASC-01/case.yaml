@@ -1,0 +1,23 @@
+id: CASC-01
+category: cuda_oom_batch
+difficulty: hard
+provenance: synthetic
+tags: []
+description: Rank 1 runs out of memory first; the reported NCCL timeout is a consequence.
+incident:
+  source: slurm
+  external_ref: '49062'
+  title: NCCL timeout on job vlm-train
+  node: gn026
+expected_evidence:
+  key:
+  - log:rank1.log#L10
+  - config:job_script#L8
+  - metric:DCGM_FI_DEV_FB_USED{gpu=1}
+  supporting:
+  - log:rank1.log#L1
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - batch_size
+  - gradient_accumulation_steps

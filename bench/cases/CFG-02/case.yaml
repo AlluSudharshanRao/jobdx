@@ -1,0 +1,21 @@
+id: CFG-02
+category: bad_parallelism_config
+difficulty: medium
+provenance: synthetic
+tags: []
+description: 28 attention heads cannot be split over 8 GPUs.
+incident:
+  source: slurm
+  external_ref: '48655'
+  title: Slurm job serve-qwen ended FAILED 1:0
+  node: gn015
+expected_evidence:
+  key:
+  - log:serve.log#L3
+  - config:job_script#L8
+  supporting: []
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - tensor_parallel_size
+  - gpus

@@ -1,0 +1,22 @@
+id: PERM-01
+category: permission_or_path
+difficulty: easy
+provenance: synthetic
+tags: []
+description: The dataset path has a typo.
+incident:
+  source: slurm
+  external_ref: '48692'
+  title: Slurm job tokenise-sft ended FAILED 1:0
+  node: gn016
+expected_evidence:
+  key:
+  - log:train.log#L4
+  supporting:
+  - log:train.log#L1
+  - config:job_script#L8
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - dataset_path
+- action: open_ticket

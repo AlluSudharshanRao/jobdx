@@ -1,0 +1,12 @@
+{
+ "energy": [],
+ "throttle": [],
+ "xid": [
+  {
+   "at": "2026-12-14T09:03:20Z",
+   "gpu": 1,
+   "xid": 79,
+   "message": "GPU has fallen off the bus"
+  }
+ ]
+}

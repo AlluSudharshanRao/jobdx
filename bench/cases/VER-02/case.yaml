@@ -1,0 +1,22 @@
+id: VER-02
+category: library_abi_mismatch
+difficulty: medium
+provenance: synthetic
+tags: []
+description: FlashAttention wheel built for an older PyTorch.
+incident:
+  source: slurm
+  external_ref: '48433'
+  title: Slurm job finetune-fa2 ended FAILED 1:0
+  node: gn009
+expected_evidence:
+  key:
+  - log:train.log#L5
+  - config:versions#flash_attn
+  - config:versions#torch
+  supporting: []
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - image

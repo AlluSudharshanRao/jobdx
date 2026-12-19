@@ -1,0 +1,25 @@
+id: VER-01
+category: cuda_driver_mismatch
+difficulty: easy
+provenance: synthetic
+tags: []
+description: The container ships CUDA 12.8 but the node driver supports only 12.2.
+incident:
+  source: slurm
+  external_ref: '48396'
+  title: Slurm job train-new-image ended FAILED 1:0
+  node: gn008
+expected_evidence:
+  key:
+  - log:train.log#L5
+  - config:versions#nvidia_driver
+  - config:versions#driver_cuda
+  - config:versions#torch
+  supporting:
+  - config:job_script#L8
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - image
+  - exclude_node

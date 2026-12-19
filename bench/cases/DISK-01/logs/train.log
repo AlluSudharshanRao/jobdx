@@ -1,0 +1,38 @@
+2026-12-14 08:00:01 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:05 WARNING transformers: `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-14 08:00:08 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:16 INFO trainer: step=10 loss=2.1688 step_time=0.816s
+2026-12-14 08:00:24 INFO trainer: step=20 loss=2.0862 step_time=0.781s
+2026-12-14 08:00:32 INFO trainer: step=30 loss=2.0394 step_time=0.805s
+2026-12-14 08:00:40 INFO trainer: step=40 loss=1.9740 step_time=0.788s
+2026-12-14 08:00:48 INFO trainer: step=50 loss=1.9088 step_time=0.787s
+2026-12-14 08:00:56 INFO trainer: step=60 loss=1.8494 step_time=0.797s
+2026-12-14 08:01:04 INFO trainer: step=70 loss=1.8160 step_time=0.790s
+2026-12-14 08:01:12 INFO trainer: step=80 loss=1.7366 step_time=0.802s
+2026-12-14 08:01:20 INFO trainer: step=90 loss=1.7068 step_time=0.819s
+2026-12-14 08:01:28 INFO trainer: step=100 loss=1.6623 step_time=0.792s
+2026-12-14 08:01:36 INFO trainer: step=110 loss=1.5930 step_time=0.812s
+2026-12-14 08:01:44 INFO trainer: step=120 loss=1.5433 step_time=0.794s
+2026-12-14 08:01:52 INFO trainer: step=130 loss=1.4990 step_time=0.819s
+2026-12-14 08:02:00 INFO trainer: step=140 loss=1.4445 step_time=0.779s
+2026-12-14 08:02:08 INFO trainer: step=150 loss=1.3939 step_time=0.803s
+2026-12-14 08:02:16 INFO trainer: step=160 loss=1.3915 step_time=0.791s
+2026-12-14 08:02:24 INFO trainer: step=170 loss=1.3324 step_time=0.791s
+2026-12-14 08:02:32 INFO trainer: step=180 loss=1.2793 step_time=0.805s
+2026-12-14 08:02:40 INFO trainer: step=190 loss=1.2482 step_time=0.803s
+2026-12-14 08:02:48 INFO trainer: step=200 loss=1.2123 step_time=0.816s
+2026-12-14 08:02:56 INFO trainer: step=210 loss=1.1922 step_time=0.795s
+2026-12-14 08:03:04 INFO trainer: step=220 loss=1.1415 step_time=0.784s
+2026-12-14 08:03:12 INFO trainer: step=230 loss=1.1331 step_time=0.803s
+2026-12-14 08:03:20 INFO trainer: step=240 loss=1.0593 step_time=0.791s
+2026-12-14 08:03:28 INFO trainer: step=250 loss=1.0750 step_time=0.786s
+2026-12-14 08:03:36 INFO trainer: step=260 loss=1.0270 step_time=0.780s
+2026-12-14 08:03:44 INFO trainer: step=270 loss=0.9939 step_time=0.823s
+2026-12-14 08:03:52 INFO trainer: step=280 loss=0.9544 step_time=0.813s
+2026-12-14 08:04:00 INFO trainer: step=290 loss=0.9248 step_time=0.822s
+2026-12-14 08:04:08 INFO trainer: step=300 loss=0.8939 step_time=0.823s
+2026-12-14 08:04:10 INFO ckpt: saving /scratch/u/run7/step_300 (31.2 GB)
+Traceback (most recent call last):
+  File "/home/u/env/lib/python3.11/site-packages/torch/serialization.py", line 850, in save
+RuntimeError: [enforce fail at inline_container.cc:626] . unexpected pos 18841387968 vs 18841387856
+OSError: [Errno 28] No space left on device: '/scratch/u/run7/step_300/model.pt'

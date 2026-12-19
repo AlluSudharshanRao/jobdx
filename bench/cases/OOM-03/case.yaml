@@ -1,0 +1,24 @@
+id: OOM-03
+category: cuda_oom_batch
+difficulty: hard
+provenance: synthetic
+tags: []
+description: Training is healthy; the evaluation loop uses a separate, much larger batch size.
+incident:
+  source: slurm
+  external_ref: '48211'
+  title: Slurm job finetune-eval ended FAILED 1:0
+  node: gn003
+  repo: repo-48211
+  repo_ref: HEAD
+expected_evidence:
+  key:
+  - log:train.log#L25
+  - log:train.log#L29
+  supporting:
+  - config:git/configs/ft.yaml#L2
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - batch_size
+- action: open_ticket

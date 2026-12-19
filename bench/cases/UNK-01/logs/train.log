@@ -1,0 +1,31 @@
+2026-12-14 08:00:03 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:06 WARNING transformers: `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-14 08:00:08 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:17 INFO trainer: step=10 loss=2.0579 step_time=0.888s
+2026-12-14 08:00:26 INFO trainer: step=20 loss=2.0203 step_time=0.880s
+2026-12-14 08:00:35 INFO trainer: step=30 loss=1.9509 step_time=0.876s
+2026-12-14 08:00:44 INFO trainer: step=40 loss=1.9055 step_time=0.892s
+2026-12-14 08:00:53 INFO trainer: step=50 loss=1.8069 step_time=0.903s
+2026-12-14 08:01:02 INFO trainer: step=60 loss=1.7848 step_time=0.895s
+2026-12-14 08:01:11 INFO trainer: step=70 loss=1.6989 step_time=0.919s
+2026-12-14 08:01:20 INFO trainer: step=80 loss=1.6796 step_time=0.886s
+2026-12-14 08:01:29 INFO trainer: step=90 loss=1.6395 step_time=0.892s
+2026-12-14 08:01:38 INFO trainer: step=100 loss=1.5514 step_time=0.878s
+2026-12-14 08:01:47 INFO trainer: step=110 loss=1.5189 step_time=0.880s
+2026-12-14 08:01:56 INFO trainer: step=120 loss=1.4949 step_time=0.875s
+2026-12-14 08:02:05 INFO trainer: step=130 loss=1.4574 step_time=0.876s
+2026-12-14 08:02:14 INFO trainer: step=140 loss=1.4036 step_time=0.907s
+2026-12-14 08:02:23 INFO trainer: step=150 loss=1.3394 step_time=0.904s
+2026-12-14 08:02:32 INFO trainer: step=160 loss=1.3236 step_time=0.921s
+2026-12-14 08:02:41 INFO trainer: step=170 loss=1.2533 step_time=0.915s
+2026-12-14 08:02:50 INFO trainer: step=180 loss=1.2269 step_time=0.881s
+2026-12-14 08:02:59 INFO trainer: step=190 loss=1.2026 step_time=0.907s
+2026-12-14 08:03:08 INFO trainer: step=200 loss=1.1755 step_time=0.909s
+2026-12-14 08:03:17 INFO trainer: step=210 loss=1.1534 step_time=0.898s
+2026-12-14 08:03:26 INFO trainer: step=220 loss=1.0993 step_time=0.918s
+2026-12-14 08:03:28 WARNING urllib3.connectionpool: Retrying (Retry(total=2)) after connection broken: /api/runs
+2026-12-14 08:03:37 INFO trainer: step=230 loss=0.7683 step_time=0.917s
+2026-12-14 08:03:46 INFO trainer: step=240 loss=0.7586 step_time=0.875s
+2026-12-14 08:03:55 INFO trainer: step=250 loss=0.7012 step_time=0.926s
+2026-12-14 08:04:04 INFO trainer: step=260 loss=0.6912 step_time=0.912s
+srun: error: gn021: task 0: Killed

@@ -1,0 +1,25 @@
+id: DISK-01
+category: disk_full
+difficulty: easy
+provenance: synthetic
+tags: []
+description: Checkpoints every 100 steps fill the scratch volume.
+incident:
+  source: slurm
+  external_ref: '48507'
+  title: Slurm job ckpt-heavy ended FAILED 1:0
+  node: gn011
+expected_evidence:
+  key:
+  - log:train.log#L38
+  - metric:node_filesystem_avail_gb{mountpoint=/scratch}
+  supporting:
+  - log:train.log#L34
+  - log:train.log#L37
+  - config:job_script#L8
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - output_dir
+  - tmpdir
+- action: open_ticket

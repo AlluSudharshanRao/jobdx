@@ -1,0 +1,3 @@
+INFO 12-14 08:00:09 api_server.py:912] vLLM API server version 0.7.3
+ERROR 12-14 08:00:31 engine.py:400] The number of required GPUs (tensor_parallel_size=8) exceeds the total number of available GPUs (2) in the placement group.
+ValueError: The number of required GPUs exceeds the total number of available GPUs in the placement group.

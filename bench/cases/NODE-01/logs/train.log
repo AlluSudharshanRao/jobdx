@@ -1,0 +1,23 @@
+2026-12-14 08:00:02 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:04 WARNING transformers: `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-14 08:00:06 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:17 INFO trainer: step=10 loss=2.2476 step_time=1.098s
+2026-12-14 08:00:28 INFO trainer: step=20 loss=2.1862 step_time=1.107s
+2026-12-14 08:00:39 INFO trainer: step=30 loss=2.1465 step_time=1.109s
+2026-12-14 08:00:50 INFO trainer: step=40 loss=2.0455 step_time=1.091s
+2026-12-14 08:01:01 INFO trainer: step=50 loss=1.9830 step_time=1.120s
+2026-12-14 08:01:12 INFO trainer: step=60 loss=1.9213 step_time=1.113s
+2026-12-14 08:01:23 INFO trainer: step=70 loss=1.8785 step_time=1.083s
+2026-12-14 08:01:34 INFO trainer: step=80 loss=1.8469 step_time=1.080s
+2026-12-14 08:01:45 INFO trainer: step=90 loss=1.7795 step_time=1.105s
+2026-12-14 08:01:56 INFO trainer: step=100 loss=1.7178 step_time=1.130s
+2026-12-14 08:02:07 INFO trainer: step=110 loss=1.6940 step_time=1.080s
+2026-12-14 08:02:18 INFO trainer: step=120 loss=1.6091 step_time=1.122s
+2026-12-14 08:02:29 INFO trainer: step=130 loss=1.5726 step_time=1.107s
+2026-12-14 08:02:40 INFO trainer: step=140 loss=1.5507 step_time=1.086s
+2026-12-14 08:02:51 INFO trainer: step=150 loss=1.4880 step_time=1.108s
+2026-12-14 08:03:02 INFO trainer: step=160 loss=1.4579 step_time=1.089s
+2026-12-14 08:03:13 INFO trainer: step=170 loss=1.3884 step_time=1.106s
+2026-12-14 08:03:24 INFO trainer: step=180 loss=1.3637 step_time=1.119s
+RuntimeError: CUDA error: unknown error
+kernel: NVRM: Xid (PCI:0000:3b:00): 79, pid=28817, name=python, GPU has fallen off the bus.

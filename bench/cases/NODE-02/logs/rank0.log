@@ -1,0 +1,18 @@
+2026-12-14 08:00:02 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:05 WARNING transformers: `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-14 08:00:08 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:21 INFO trainer: step=10 loss=2.4350 step_time=1.286s
+2026-12-14 08:00:34 INFO trainer: step=20 loss=2.3684 step_time=1.261s
+2026-12-14 08:00:47 INFO trainer: step=30 loss=2.2896 step_time=1.319s
+2026-12-14 08:01:00 INFO trainer: step=40 loss=2.2544 step_time=1.279s
+2026-12-14 08:01:13 INFO trainer: step=50 loss=2.1811 step_time=1.300s
+2026-12-14 08:01:26 INFO trainer: step=60 loss=2.1081 step_time=1.337s
+2026-12-14 08:01:39 INFO trainer: step=70 loss=2.0576 step_time=1.321s
+2026-12-14 08:01:52 INFO trainer: step=80 loss=2.0070 step_time=1.284s
+2026-12-14 08:02:05 INFO trainer: step=90 loss=1.9125 step_time=1.305s
+2026-12-14 08:02:18 INFO trainer: step=100 loss=1.8452 step_time=1.294s
+2026-12-14 08:02:31 INFO trainer: step=110 loss=1.7911 step_time=1.306s
+2026-12-14 08:02:44 INFO trainer: step=120 loss=1.7810 step_time=1.272s
+2026-12-14 08:02:57 INFO trainer: step=130 loss=1.6930 step_time=1.262s
+2026-12-14 08:03:10 INFO trainer: step=140 loss=1.6561 step_time=1.318s
+[rank0]:[E1214 09:41:22.118401930 ProcessGroupNCCL.cpp:616] [Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=4127, OpType=ALLREDUCE, NumelIn=33554432, NumelOut=33554432, Timeout(ms)=600000) ran for 600021 milliseconds before timing out.

@@ -1,0 +1,16 @@
+id: UNK-01
+category: unknown
+difficulty: medium
+provenance: synthetic
+tags: []
+description: 'Killed with no recorded reason; every signal is normal. Correct answer: escalate.'
+incident:
+  source: slurm
+  external_ref: '48877'
+  title: Slurm job sweep-114 ended FAILED 137:0
+  node: gn021
+expected_evidence:
+  key: []
+  supporting: []
+acceptable_fixes:
+- action: open_ticket

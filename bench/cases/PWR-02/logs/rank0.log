@@ -1,0 +1,28 @@
+2026-12-14 08:00:02 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:03 WARNING transformers: `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-14 08:00:04 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:14 INFO trainer: step=10 loss=2.3535 step_time=1.025s
+2026-12-14 08:00:24 INFO trainer: step=20 loss=2.2846 step_time=0.985s
+2026-12-14 08:00:34 INFO trainer: step=30 loss=2.2051 step_time=0.986s
+2026-12-14 08:00:44 INFO trainer: step=40 loss=2.1623 step_time=1.028s
+2026-12-14 08:00:54 INFO trainer: step=50 loss=2.0642 step_time=1.012s
+2026-12-14 08:01:04 INFO trainer: step=60 loss=2.0206 step_time=0.995s
+2026-12-14 08:01:14 INFO trainer: step=70 loss=1.9458 step_time=0.980s
+2026-12-14 08:01:24 INFO trainer: step=80 loss=1.9008 step_time=0.982s
+2026-12-14 08:01:34 INFO trainer: step=90 loss=1.8291 step_time=1.021s
+2026-12-14 08:01:44 INFO trainer: step=100 loss=1.7881 step_time=0.973s
+2026-12-14 08:01:54 INFO trainer: step=110 loss=1.7284 step_time=0.989s
+2026-12-14 08:02:04 INFO trainer: step=120 loss=1.6673 step_time=1.014s
+2026-12-14 08:02:05 WARNING trainer: rank 0 waited 0.9s for rank 1 at allreduce
+2026-12-14 08:02:24 INFO trainer: step=130 loss=1.2920 step_time=1.858s
+2026-12-14 08:02:43 INFO trainer: step=140 loss=1.2530 step_time=1.939s
+2026-12-14 08:03:02 INFO trainer: step=150 loss=1.2285 step_time=1.890s
+2026-12-14 08:03:21 INFO trainer: step=160 loss=1.2007 step_time=1.910s
+2026-12-14 08:03:40 INFO trainer: step=170 loss=1.1339 step_time=1.919s
+2026-12-14 08:03:59 INFO trainer: step=180 loss=1.1210 step_time=1.941s
+2026-12-14 08:04:18 INFO trainer: step=190 loss=1.0927 step_time=1.849s
+2026-12-14 08:04:37 INFO trainer: step=200 loss=1.0570 step_time=1.948s
+2026-12-14 08:04:56 INFO trainer: step=210 loss=1.0245 step_time=1.899s
+2026-12-14 08:05:15 INFO trainer: step=220 loss=0.9834 step_time=1.848s
+2026-12-14 08:05:34 INFO trainer: step=230 loss=0.9589 step_time=1.875s
+2026-12-14 08:05:53 INFO trainer: step=240 loss=0.9496 step_time=1.924s

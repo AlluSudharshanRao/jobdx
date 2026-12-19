@@ -1,0 +1,5 @@
+{
+ "NodeName": "gn003",
+ "State": "IDLE",
+ "Gres": "gpu:2"
+}

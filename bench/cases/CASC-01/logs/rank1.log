@@ -1,0 +1,10 @@
+2026-12-14 08:00:03 INFO trainer: rank 1 ready, per_device_batch_size=64 max_seq_len=2048 gradient_checkpointing=True
+2026-12-14 08:00:17 INFO trainer: step=10 loss=2.8292 step_time=1.393s
+2026-12-14 08:00:31 INFO trainer: step=20 loss=2.7711 step_time=1.382s
+2026-12-14 08:00:45 INFO trainer: step=30 loss=2.6908 step_time=1.405s
+2026-12-14 08:00:59 INFO trainer: step=40 loss=2.6094 step_time=1.376s
+2026-12-14 08:01:13 INFO trainer: step=50 loss=2.5281 step_time=1.391s
+2026-12-14 08:01:27 INFO trainer: step=60 loss=2.4635 step_time=1.372s
+2026-12-14 08:01:41 INFO trainer: step=70 loss=2.3448 step_time=1.403s
+Traceback (most recent call last):
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.50 GiB. GPU 1 has a total capacity of 23.64 GiB of which 0.33 GiB is free. Including non-PyTorch memory, this process has 23.30 GiB memory in use.

@@ -1,0 +1,30 @@
+id: KV-01
+category: vllm_kv_cache_exhausted
+difficulty: medium
+provenance: synthetic
+tags:
+- smoke
+description: Low gpu-memory-utilization and a burst of long prompts; vLLM preempts sequences.
+incident:
+  source: k8s
+  external_ref: '48248'
+  title: High p95 latency on vllm chat service
+  node: gn004
+  namespace: ml-serving
+  pod: vllm-serve-48248
+expected_evidence:
+  key:
+  - log:vllm.log#L4
+  - log:vllm.log#L6
+  - metric:vllm:gpu_cache_usage_perc
+  supporting:
+  - log:vllm.log#L2
+  - log:vllm.log#L5
+  - config:pod#L7
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - gpu_memory_utilization
+  - max_num_seqs
+  - max_model_len
+- action: scale_down

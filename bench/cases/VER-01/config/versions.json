@@ -1,0 +1,8 @@
+{
+ "nvidia_driver": "535.104.12",
+ "driver_cuda": "12.2",
+ "torch": "2.7.0+cu128",
+ "python": "3.11.11",
+ "transformers": "4.49.0",
+ "numpy": "1.26.4"
+}

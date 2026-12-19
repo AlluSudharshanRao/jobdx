@@ -1,0 +1,33 @@
+2026-12-19 22:25:30 INFO train: torch 2.2.2+cpu, output_dir=/scratch/ckpt
+2026-12-19 22:25:30 INFO train: step=1 loss=1.0415
+2026-12-19 22:25:30 INFO train: saved /scratch/ckpt/step_1.pt
+2026-12-19 22:25:30 INFO train: step=2 loss=1.0758
+2026-12-19 22:25:30 INFO train: saved /scratch/ckpt/step_2.pt
+2026-12-19 22:25:30 INFO train: step=3 loss=1.0635
+Traceback (most recent call last):
+  File "/deps/torch/torch/serialization.py", line 629, in save
+    _save(obj, opened_zipfile, pickle_module, pickle_protocol, _disable_byteorder_record)
+  File "/deps/torch/torch/serialization.py", line 863, in _save
+    zip_file.write_record(name, storage.data_ptr(), num_bytes)
+RuntimeError: [enforce fail at inline_container.cc:764] . PytorchStreamWriter failed writing file data/2: file write failed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/job/train.py", line 83, in <module>
+    MODES[sys.argv[1]]()
+  File "/job/train.py", line 77, in <lambda>
+    "disk": lambda: checkpointing("/scratch/ckpt"),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/job/train.py", line 41, in checkpointing
+    train_steps(torch, model, optimizer, 12, save)
+  File "/job/train.py", line 28, in train_steps
+    on_step(step)
+  File "/job/train.py", line 38, in save
+    torch.save({"model": model.state_dict(), "optimizer": optimizer.state_dict()}, path)
+  File "/deps/torch/torch/serialization.py", line 628, in save
+    with _open_zipfile_writer(f) as opened_zipfile:
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/deps/torch/torch/serialization.py", line 476, in __exit__
+    self.file_like.write_end_of_file()
+RuntimeError: [enforce fail at inline_container.cc:595] . unexpected pos 12597632 vs 12597584

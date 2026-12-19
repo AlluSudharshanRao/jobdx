@@ -1,0 +1,13 @@
+{
+ "energy": [],
+ "throttle": [
+  {
+   "gpu": 1,
+   "reason": "hw_thermal_slowdown",
+   "active": "66%",
+   "min_sm_clock_mhz": 930,
+   "max_temp_c": 92
+  }
+ ],
+ "xid": []
+}

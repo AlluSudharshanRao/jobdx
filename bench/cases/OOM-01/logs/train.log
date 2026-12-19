@@ -1,0 +1,10 @@
+2026-12-14 08:00:00 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:02 WARNING transformers: `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-14 08:00:03 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:07 INFO trainer: per_device_batch_size=96 max_seq_len=1024 grad_accum=1 gradient_checkpointing=True
+2026-12-14 08:00:09 INFO trainer: starting epoch 0
+Traceback (most recent call last):
+  File "/home/u/llm/train.py", line 214, in <module>
+    loss = model(**batch).loss
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 3.75 GiB. GPU 0 has a total capacity of 23.64 GiB of which 1.02 GiB is free. Including non-PyTorch memory, this process has 22.61 GiB memory in use.
+srun: error: gn001: task 0: Exited with exit code 1

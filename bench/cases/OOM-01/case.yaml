@@ -1,0 +1,24 @@
+id: OOM-01
+category: cuda_oom_batch
+difficulty: easy
+provenance: synthetic
+tags:
+- smoke
+description: Batch size too large for a 24 GB GPU; fails on the first optimizer step.
+incident:
+  source: slurm
+  external_ref: '48137'
+  title: Slurm job train-8b ended FAILED 1:0
+  node: gn001
+expected_evidence:
+  key:
+  - log:train.log#L9
+  - config:job_script#L8
+  - metric:DCGM_FI_DEV_FB_USED{gpu=0}
+  supporting:
+  - log:train.log#L4
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - batch_size
+  - gradient_accumulation_steps

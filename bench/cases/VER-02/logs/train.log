@@ -1,0 +1,5 @@
+2026-12-14 08:00:03 INFO trainer: attn_implementation=flash_attention_2
+Traceback (most recent call last):
+  File "/home/u/llm/model.py", line 12, in <module>
+    from flash_attn import flash_attn_func
+ImportError: /home/u/envs/llm/lib/python3.11/site-packages/flash_attn_2_cuda.cpython-311-x86_64-linux-gnu.so: undefined symbol: _ZN3c104cuda9SetDeviceEi

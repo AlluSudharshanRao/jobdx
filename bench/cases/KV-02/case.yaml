@@ -1,0 +1,28 @@
+id: KV-02
+category: vllm_kv_cache_exhausted
+difficulty: medium
+provenance: synthetic
+tags: []
+description: After loading weights no memory is left for KV-cache blocks, so the server never starts.
+incident:
+  source: k8s
+  external_ref: '48285'
+  title: vllm pod in CrashLoopBackOff
+  node: gn005
+  namespace: ml-serving
+  pod: vllm-serve-48285
+expected_evidence:
+  key:
+  - log:vllm.log#L6
+  - config:pod#L7
+  supporting:
+  - log:vllm.log#L2
+  - log:vllm.log#L3
+  - config:pod_events#L1
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - gpu_memory_utilization
+  - tensor_parallel_size
+  - max_model_len
+- action: open_ticket

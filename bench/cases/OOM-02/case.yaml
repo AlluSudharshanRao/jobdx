@@ -1,0 +1,22 @@
+id: OOM-02
+category: cuda_oom_seq_len
+difficulty: medium
+provenance: synthetic
+tags: []
+description: Batch size is 1; a 32k sequence length without gradient checkpointing does not fit.
+incident:
+  source: slurm
+  external_ref: '48174'
+  title: Slurm job train-longctx ended FAILED 1:0
+  node: gn002
+expected_evidence:
+  key:
+  - log:train.log#L3
+  - log:train.log#L11
+  - config:job_script#L8
+  supporting: []
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - max_seq_len
+  - gradient_checkpointing

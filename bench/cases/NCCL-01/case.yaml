@@ -1,0 +1,23 @@
+id: NCCL-01
+category: nccl_timeout
+difficulty: medium
+provenance: synthetic
+tags:
+- smoke
+description: Rank 1 sleeps in a data hook and never joins the all-reduce.
+incident:
+  source: slurm
+  external_ref: '48322'
+  title: Slurm job pretrain-2g ended FAILED 6:0
+  node: gn006
+expected_evidence:
+  key:
+  - log:rank0.log#L10
+  - log:rank1.log#L7
+  - metric:DCGM_FI_DEV_GPU_UTIL{gpu=1}
+  supporting: []
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - nccl_timeout_s
+- action: open_ticket

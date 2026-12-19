@@ -1,0 +1,23 @@
+id: CFG-01
+category: bad_parallelism_config
+difficulty: easy
+provenance: synthetic
+tags: []
+description: Tensor-parallel size 8 on a pod with 2 GPUs.
+incident:
+  source: k8s
+  external_ref: '48618'
+  title: vllm pod failed to start
+  node: gn014
+  namespace: ml-serving
+  pod: vllm-serve-48618
+expected_evidence:
+  key:
+  - log:vllm.log#L2
+  - config:pod#L7
+  supporting: []
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - tensor_parallel_size
+  - gpus

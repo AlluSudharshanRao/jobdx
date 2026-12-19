@@ -1,0 +1,11 @@
+spec:
+  containers:
+  - name: vllm
+    image: vllm/vllm-openai:v0.7.3
+    args:
+    - --model=Qwen/Qwen2.5-32B-Instruct
+    - --tensor-parallel-size=8
+    resources:
+      limits: {nvidia.com/gpu: 2}
+status:
+  phase: Running

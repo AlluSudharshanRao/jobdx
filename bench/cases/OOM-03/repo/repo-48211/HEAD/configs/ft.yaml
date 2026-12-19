@@ -1,0 +1,4 @@
+train_batch_size: 4
+eval_batch_size: 128
+eval_steps: 200
+max_seq_len: 2048

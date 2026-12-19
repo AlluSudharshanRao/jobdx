@@ -1,0 +1,24 @@
+id: DL-01
+category: dataloader_stall
+difficulty: medium
+provenance: synthetic
+tags: []
+description: Workers block on a slow network mount until the DataLoader gives up.
+incident:
+  source: slurm
+  external_ref: '48470'
+  title: Slurm job vision-train ended FAILED 1:0
+  node: gn010
+expected_evidence:
+  key:
+  - log:train.log#L15
+  supporting:
+  - log:train.log#L11
+  - log:train.log#L12
+  - config:job_script#L8
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - dataset_path
+  - num_workers

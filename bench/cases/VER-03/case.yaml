@@ -1,0 +1,23 @@
+id: VER-03
+category: library_abi_mismatch
+difficulty: medium
+provenance: live
+tags: []
+description: pandas 2.1.1, built for NumPy 1.x, imported next to NumPy 2.0.2.
+incident:
+  source: slurm
+  external_ref: '49247'
+  title: Slurm job small-run ended FAILED 1:0
+  node: gn031
+expected_evidence:
+  key:
+  - log:train.log#L14
+  - config:versions#pandas
+  - config:versions#numpy
+  supporting:
+  - log:train.log#L11
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - image

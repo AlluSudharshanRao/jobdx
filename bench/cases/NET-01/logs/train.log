@@ -1,0 +1,4 @@
+2026-12-14 08:00:03 INFO data: streaming s3://corpus-prod/webtext/
+2026-12-14 08:00:04 WARNING data: attempt 1/5 failed, retrying
+2026-12-14 08:00:07 WARNING data: attempt 5/5 failed
+botocore.exceptions.EndpointConnectionError: Could not connect to the endpoint URL: "https://s3.storage.example.org/corpus-prod?list-type=2"

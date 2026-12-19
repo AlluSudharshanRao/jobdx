@@ -1,0 +1,25 @@
+id: NET-02
+category: data_source_unreachable
+difficulty: easy
+provenance: live
+tags: []
+description: Dataset download from a container with no network.
+incident:
+  source: slurm
+  external_ref: '49210'
+  title: Slurm job small-run ended FAILED 1:0
+  node: gn030
+expected_evidence:
+  key:
+  - log:train.log#L12
+  - log:train.log#L31
+  - log:train.log#L45
+  - log:train.log#L68
+  supporting:
+  - log:train.log#L1
+  - config:job_script#L2
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - dataset_path

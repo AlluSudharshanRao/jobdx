@@ -1,0 +1,23 @@
+id: NET-01
+category: data_source_unreachable
+difficulty: easy
+provenance: synthetic
+tags: []
+description: Compute nodes cannot reach the object store.
+incident:
+  source: slurm
+  external_ref: '48803'
+  title: Slurm job stream-s3 ended FAILED 1:0
+  node: gn019
+expected_evidence:
+  key:
+  - log:train.log#L4
+  supporting:
+  - log:train.log#L2
+  - log:train.log#L3
+  - config:job_script#L8
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - dataset_path

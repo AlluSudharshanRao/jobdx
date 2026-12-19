@@ -1,0 +1,12 @@
+spec:
+  containers:
+  - name: vllm
+    image: vllm/vllm-openai:v0.7.3
+    args:
+    - --model=Qwen/Qwen2.5-14B-Instruct
+    - --gpu-memory-utilization=0.60
+    - --max-model-len=16384
+    resources:
+      limits: {nvidia.com/gpu: 1}
+status:
+  phase: Running
