@@ -1,0 +1,73 @@
+name: ci
+on:
+  push: {branches: [main], tags: ["v*"]}
+  pull_request:
+  schedule: [{cron: "0 5 * * *"}]
+permissions: {contents: read}
+concurrency: {group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true}
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: make lint types
+      - name: Committed cases match their definitions
+        run: make cases && git diff --exit-code bench/cases
+      - name: Unit, contract, integration and chaos tests (coverage gate)
+        run: make test
+      - name: Eval smoke with regression gate
+        run: make smoke
+      - run: uv run pip-audit
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.28.0 git /repo --redact
+  stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - name: Compose stack, end to end
+        run: make demo
+        env: {CLUSTERMEDIC_NO_BROWSER: "1"}
+      - run: make load
+      - if: failure()
+        run: docker compose logs --tail 200
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: azure/setup-helm@v4
+      - run: helm lint deploy/helm/clustermedic -f deploy/helm/clustermedic/ci-values.yaml
+      - run: |
+          helm template cm deploy/helm/clustermedic -f deploy/helm/clustermedic/ci-values.yaml |
+            docker run --rm -i ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary -
+  image:
+    needs: [quality, secrets, stack, chart]
+    runs-on: ubuntu-latest
+    permissions: {contents: write, packages: write}
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" >> "$GITHUB_ENV"
+      - run: docker build -f deploy/docker/Dockerfile -t "$IMAGE" .
+      - uses: aquasecurity/trivy-action@0.33.1
+        with: {image-ref: "${{ env.IMAGE }}", severity: "CRITICAL,HIGH", ignore-unfixed: true, exit-code: "1"}
+      - uses: anchore/sbom-action@v0
+        with: {image: "${{ env.IMAGE }}", output-file: sbom.spdx.json}
+      - if: github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE"
+      - uses: azure/setup-helm@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+      - if: startsWith(github.ref, 'refs/tags/v')
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          helm package deploy/helm/clustermedic --version "$version" --app-version "$GITHUB_SHA"
+          gh release create "$GITHUB_REF_NAME" "clustermedic-$version.tgz" sbom.spdx.json reports/*.md --generate-notes
