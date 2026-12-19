@@ -19,5 +19,7 @@ mcp:
   resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 384Mi}}
   env: {}             # for example PROMETHEUS_URL, CLUSTERMEDIC_SLURM_PREFIX
   logsVolume: {}      # for example {nfs: {server: ..., path: ...}}; mounted read-only at /logs
+# Reports failing pods. existingSecret then also needs CLUSTERMEDIC_INGEST_KEY, a key with the ingest role.
+watcher: {enabled: false, selector: ""}
 nodeAgent: {enabled: false, nodeSelector: {nvidia.com/gpu.present: "true"}, runtimeClassName: nvidia}
 ingress: {enabled: false, className: traefik, host: clustermedic.local, tlsSecret: ""}

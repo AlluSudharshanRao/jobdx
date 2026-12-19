@@ -100,6 +100,17 @@ async def run_executor(_args: argparse.Namespace) -> None:
     await serve(action_queue(), Executor(Store.from_url(), url), stop_event())
 
 
+async def watch_k8s(args: argparse.Namespace) -> None:
+    from clustermedic.api.k8s_watch import watch
+    from mcp_servers.real import Kubernetes
+
+    cluster = Kubernetes.in_cluster()
+    url = os.environ.get("CLUSTERMEDIC_URL", "http://localhost:8080")
+    headers = {"X-API-Key": os.environ.get("CLUSTERMEDIC_API_KEY", "")}
+    async with cluster.client, httpx.AsyncClient(base_url=url, headers=headers, timeout=10) as api:
+        await watch(cluster.client, api, cluster.base_url, args.selector, args.interval, stop_event())
+
+
 def serve_mcp(args: argparse.Namespace) -> None:
     from mcp_servers.launch import PORTS, serve
 
@@ -261,6 +272,9 @@ def parser() -> argparse.ArgumentParser:
     add("api", serve_api, "run the REST API and web UI", 8080)
     add("worker", run_worker, "run a worker").add_argument("--metrics-port", type=int, default=9100)
     add("executor", run_executor, "run the action executor")
+    p = add("watch-k8s", watch_k8s, "report failing pods as incidents (runs inside a cluster)")
+    p.add_argument("--selector", default="", help="only pods with these labels")
+    p.add_argument("--interval", type=float, default=15)
     p = add("mcp", serve_mcp, "run MCP servers by name, or all read-only ones")
     p.add_argument("servers", nargs="+")
     p.add_argument("--host", default="127.0.0.1")

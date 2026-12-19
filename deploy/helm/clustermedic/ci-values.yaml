@@ -7,5 +7,6 @@ config:
     routes: {default: mock}
 worker: {autoscale: true}
 ingress: {enabled: true}
+watcher: {enabled: true, selector: "app=vllm"}
 nodeAgent: {enabled: true}
 mcp: {logsVolume: {nfs: {server: nfs.example.org, path: /logs}}}

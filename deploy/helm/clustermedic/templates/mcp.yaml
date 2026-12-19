@@ -83,7 +83,43 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata: {name: {{ .Release.Name }}-read-only}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: {{ .Release.Name }}-read-only}
-subjects: [{kind: ServiceAccount, name: {{ .Release.Name }}-mcp-k8s, namespace: {{ .Release.Namespace }}}]
+subjects:
+  - {kind: ServiceAccount, name: {{ .Release.Name }}-mcp-k8s, namespace: {{ .Release.Namespace }}}
+  {{- if .Values.watcher.enabled }}
+  - {kind: ServiceAccount, name: {{ .Release.Name }}-watcher, namespace: {{ .Release.Namespace }}}
+  {{- end }}
+{{- end }}
+{{- if .Values.watcher.enabled }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: {{ .Release.Name }}-watcher}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-watcher
+  labels: {{- include "cm.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: watcher}}
+  template:
+    metadata:
+      labels:
+        {{- include "cm.labels" . | nindent 8 }}
+        app.kubernetes.io/component: watcher
+    spec:
+      {{- include "cm.pod" . | replace "automountServiceAccountToken: false" "automountServiceAccountToken: true" | nindent 6 }}
+      serviceAccountName: {{ .Release.Name }}-watcher
+      containers:
+        - name: watcher
+          {{- include "cm.container" . | nindent 10 }}
+          args: [watch-k8s, "--selector={{ .Values.watcher.selector }}"]
+          resources: {requests: {cpu: 20m, memory: 96Mi}, limits: {memory: 256Mi}}
+          env:
+            - {name: CLUSTERMEDIC_URL, value: "http://{{ .Release.Name }}-api"}
+            - name: CLUSTERMEDIC_API_KEY
+              valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: CLUSTERMEDIC_INGEST_KEY}}
 {{- end }}
 {{- if .Values.nodeAgent.enabled }}
 ---

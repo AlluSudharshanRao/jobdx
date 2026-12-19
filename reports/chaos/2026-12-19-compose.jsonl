@@ -1,0 +1,5 @@
+{"note": "Output of tests/chaos/compose_chaos.py on the local compose stack. Application code at git 535a97f, mock LLM."}
+{"experiment": "worker_killed", "incidents": 8, "lost": 0, "statuses": {"AWAITING_APPROVAL": 6, "ESCALATED": 2}, "seconds": 13.1, "interrupted": 2, "duplicate_steps": 0, "finished_steps_reused": 0}
+{"experiment": "model_down", "incidents": 4, "lost": 0, "statuses": {"ESCALATED": 4}, "seconds": 12.1, "reasons": ["model unavailable or unusable: circuit open: model:mock", "model unavailable or unusable: mock failed after retries: co"]}
+{"experiment": "model_back", "incidents": 2, "lost": 0, "statuses": {"AWAITING_APPROVAL": 2}, "seconds": 3.8}
+{"experiment": "tools_frozen", "incidents": 2, "lost": 0, "statuses": {"ESCALATED": 2}, "seconds": 33.0}
