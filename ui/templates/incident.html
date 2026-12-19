@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ incident.title }} - ClusterMedic{% endblock %}
+{% block main %}
+<div id="incident" data-id="{{ incident.id }}" data-live="{{ 'yes' if live else 'no' }}">
+<p class="crumb"><a href="/">Incidents</a></p>
+<h1>{{ incident.title }}</h1>
+<p class="meta"><span class="status {{ incident.status }}">{{ incident.status | replace("_", " ") | capitalize }}</span>
+  <span class="mono">{{ incident.source }} / {{ incident.external_ref }}</span></p>
+
+{% if incident.escalation_reason %}<p class="notice"><strong>Needs a person:</strong> {{ incident.escalation_reason }}</p>{% endif %}
+
+{% set d = incident.diagnosis %}
+<section class="card">
+  <h2>Diagnosis</h2>
+  {% if d %}
+  <p class="cause"><span class="mono">{{ d.category }}</span> <span class="confidence">{{ "%.0f%%" | format(d.confidence * 100) }} confidence</span>
+    {% if d.incomplete %}<span class="status ESCALATED">Incomplete</span>{% endif %}</p>
+  <p>{{ d.summary }}</p>
+  {% if d.causal_chain %}<ol class="chain">{% for c in d.causal_chain %}<li>{{ c }}</li>{% endfor %}</ol>{% endif %}
+  <h3>Evidence</h3>
+  {% for id in d.evidence_ids if id in evidence %}{% set e = evidence[id] %}
+  <details class="evidence"><summary><span class="mono">{{ e.alias }}</span> {{ e.source_ref }}</summary><pre>{{ e.excerpt }}</pre></details>
+  {% else %}<p class="empty">No evidence is cited.</p>{% endfor %}
+  {% if d.alternatives %}<h3>Also considered</h3><ul>{% for a in d.alternatives %}<li><span class="mono">{{ a.category }}</span>: {{ a.why_less_likely }}</li>{% endfor %}</ul>{% endif %}
+  {% else %}<p class="empty">The investigation is still running.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Proposed actions</h2>
+  {% for a in actions %}
+  <div class="action">
+    <p><strong class="mono">{{ a.action_id }}</strong> <span class="risk {{ a.risk }}">{{ a.risk }} risk</span>
+      {{ "Can be undone" if a.reversible else "Cannot be undone" }}. <span class="status {{ a.status }}">{{ a.status | replace("_", " ") | capitalize }}</span>
+      {% if a.approvals_needed > 1 %}Needs {{ a.approvals_needed }} approvals.{% endif %}</p>
+    <p>{{ a.dry_run }}</p>
+    <p class="quiet">{{ a.rationale }}</p>
+    {% if can_approve and a.status == "proposed" %}
+    <label>Parameters <textarea rows="4" spellcheck="false" data-original='{{ a.params_json | tojson }}'>{{ a.params_json | tojson(indent=2) }}</textarea></label>
+    <p><button data-approve="{{ a.id }}">Approve</button> <button class="quiet" data-reject="{{ a.id }}">Reject</button></p>
+    {% elif can_approve and a.status == "executed" and a.reversible %}
+    <p><button class="quiet" data-rollback="{{ a.id }}">Undo this action</button></p>
+    {% endif %}
+    {% if a.approver %}<p class="quiet">Decided by {{ a.approver }} at {{ a.decided_at[:19] | replace("T", " ") }} UTC</p>{% endif %}
+  </div>
+  {% else %}<p class="empty">{{ "None yet." if live else "None." }}</p>{% endfor %}
+  <p class="error" id="action-error" role="alert"></p>
+</section>
+
+<section class="card">
+  <h2>Timeline</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Step</th><th>Agent</th><th>Round</th><th>Tokens</th><th>Result</th></tr></thead>
+    <tbody>{% for s in timeline.steps %}
+    <tr><td>{{ s.state | capitalize }}</td><td>{{ s.agent }}</td><td class="num">{{ s.round + 1 }}</td><td class="num">{{ s.tokens_in + s.tokens_out }}</td>
+      <td>{% if s.error %}<span class="error">{{ s.error }}</span>{% elif not s.ended_at %}Running{% else %}Done{% endif %}
+      {% if s.tool_calls %}<details><summary>{{ s.tool_calls | length }} tool calls</summary><ul>{% for c in s.tool_calls %}<li class="mono">{{ c.server }}.{{ c.tool }} {{ "ok" if c.ok else c.result_json.error }} {{ c.latency_ms | round | int }} ms</li>{% endfor %}</ul></details>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% set u = incident.usage %}{% if u %}
+  <p class="quiet">{{ u.llm_calls }} model calls, {{ u.tool_calls }} tool calls, {{ u.tokens_in + u.tokens_out }} tokens,
+    cost {{ "$%.5f" | format(u.cost_usd) if u.cost_usd is not none else "not measured" }},
+    GPU energy {{ "%.1f J" | format(u.energy_j) if u.energy_j is not none else "not measured" }}.</p>{% endif %}
+</section>
+</div>
+{% endblock %}

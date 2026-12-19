@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Incidents</h1>
+<nav class="filters" aria-label="Filter by status">
+  <a href="/" {% if not status %}aria-current="page"{% endif %}>All {{ counts.values() | sum }}</a>
+  {% for s in states if counts.get(s) %}
+  <a href="/?status={{ s }}" {% if status == s %}aria-current="page"{% endif %}>{{ s | replace("_", " ") | capitalize }} {{ counts[s] }}</a>
+  {% endfor %}
+</nav>
+{% if incidents %}
+<div class="scroll"><table>
+  <thead><tr><th>Incident</th><th>Job</th><th>Status</th><th>Root cause</th><th>Confidence</th><th>Received (UTC)</th></tr></thead>
+  <tbody>
+  {% for i in incidents %}
+  <tr>
+    <td><a href="/incidents/{{ i.id }}">{{ i.title }}</a></td>
+    <td class="mono">{{ i.external_ref }}</td>
+    <td><span class="status {{ i.status }}">{{ i.status | replace("_", " ") | capitalize }}</span></td>
+    <td class="mono">{{ i.diagnosis.category if i.diagnosis else "" }}</td>
+    <td class="num">{{ "%.0f%%" | format(i.diagnosis.confidence * 100) if i.diagnosis else "" }}</td>
+    <td class="num">{{ i.created_at[:19] | replace("T", " ") }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">No incidents{% if status %} with this status{% endif %}. Send one with <code>clustermedic demo</code> or <code>POST /v1/incidents</code>.</p>
+{% endif %}
+{% endblock %}
