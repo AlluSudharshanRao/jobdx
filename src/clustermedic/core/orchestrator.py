@@ -267,7 +267,10 @@ class Orchestrator:
     async def _verify(self, deps: Deps, ctx: Context) -> State:
         assert ctx.diagnosis is not None  # noqa: S101 - set by the previous state
         if ctx.diagnosis.category is RootCause.UNKNOWN:
-            ctx.escalation_reason = ctx.escalation_reason or "the evidence does not identify one cause"
+            reason = "the evidence does not identify one cause"
+            if ctx.degraded:  # an outage is a different problem for the person on call than a puzzle
+                reason = f"could not read {', '.join(ctx.degraded)}, and the rest does not identify one cause"
+            ctx.escalation_reason = ctx.escalation_reason or reason
             await self._save_diagnosis(deps, ctx, "unknown")
             return State.ESCALATED
         if not self.config.pipeline.verifier:

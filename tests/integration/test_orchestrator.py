@@ -204,6 +204,12 @@ async def test_metrics_outage_lowers_confidence_and_is_stated(
     assert ctx.diagnosis.confidence <= 0.6 and "prometheus" in ctx.diagnosis.summary
 
 
+async def test_total_tool_outage_is_named_as_the_reason(make: Make, transport: McpTransport, cases: Cases) -> None:
+    down = FlakyTools(transport, {"logs", "prometheus", "nvml", "slurm", "env", "git", "k8s", "kb"})
+    _, state, ctx = await investigate(make(tools=down), cases["OOM-01"])
+    assert state is State.ESCALATED and "could not read" in (ctx.escalation_reason or "")
+
+
 async def test_model_outage_escalates(make: Make, cases: Cases) -> None:
     _, state, ctx = await investigate(make(lambda s, p: httpx.Response(503)), cases["OOM-01"])
     assert state is State.ESCALATED

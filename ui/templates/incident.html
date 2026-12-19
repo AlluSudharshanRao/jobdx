@@ -29,7 +29,7 @@
   <h2>Proposed actions</h2>
   {% for a in actions %}
   <div class="action">
-    <p><strong class="mono">{{ a.action_id }}</strong> <span class="risk {{ a.risk }}">{{ a.risk }} risk</span>
+    <p><strong class="mono">{{ a.action_id }}</strong> <span class="risk {{ a.risk }}">{{ a.risk }} risk</span>.
       {{ "Can be undone" if a.reversible else "Cannot be undone" }}. <span class="status {{ a.status }}">{{ a.status | replace("_", " ") | capitalize }}</span>
       {% if a.approvals_needed > 1 %}Needs {{ a.approvals_needed }} approvals.{% endif %}</p>
     <p>{{ a.dry_run }}</p>

@@ -122,7 +122,8 @@ def tools_frozen(api: httpx.Client) -> dict[str, Any]:
     compose("pause", "mcp")
     try:
         began = time.monotonic()
-        out = report("tools_frozen", wait(api, submit(api, 2), 100), began)
+        rows = wait(api, submit(api, 2), 100)
+        out = report("tools_frozen", rows, began, reason=next(iter(rows.values()))["escalation_reason"])
         assert out["statuses"] == {"ESCALATED": 2}
     finally:
         compose("unpause", "mcp")
