@@ -2,6 +2,8 @@
 param([Parameter(Mandatory)][string]$Target, [string]$Cases = "all", [string]$Config = "configs/eval/default.yaml", [int]$Repeats = 3, [string]$Incident)
 $ErrorActionPreference = "Stop"
 $env:PYTHONUTF8 = "1"
+# Keep the virtual environment out of OneDrive, which would sync thousands of small files.
+if (-not $env:UV_PROJECT_ENVIRONMENT) { $env:UV_PROJECT_ENVIRONMENT = "$HOME\venvs\clustermedic" }
 function Invoke-Step { param([scriptblock]$Step) & $Step; if ($LASTEXITCODE) { exit $LASTEXITCODE } }
 switch ($Target) {
   "install" { Invoke-Step { py -3.12 -m uv sync } }

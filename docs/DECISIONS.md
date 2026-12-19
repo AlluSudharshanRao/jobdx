@@ -1,0 +1,62 @@
+# Decision log
+
+One entry per choice that was not obvious. All entries are from 19 December 2026.
+The stories behind many of them are in [BUILD_JOURNAL.md](BUILD_JOURNAL.md).
+
+## Answers to the spec's open questions
+
+| Question | Answer | By |
+| --- | --- | --- |
+| GPU for real runs | NYU HPC | Owner |
+| Model | Qwen2.5-14B-Instruct, revision `cf98f3b3`, Apache 2.0. To be changed if the GPU is smaller | Agent, open to change |
+| Live reproduction | Docker containers on the laptop for the first five cases | Agent |
+| UI | Server-rendered HTML with 60 lines of plain JavaScript | Agent |
+| Slack | Not in this version | Agent |
+| Name | Kept for now. Already used by two GitHub repositories | Owner to decide |
+
+## Design
+
+| # | Decision | Alternatives | Reason |
+| --- | --- | --- | --- |
+| 1 | One JSON schema per agent turn, with tool calls as a field in it | The API's native tool calling | vLLM can then force every reply to be valid. One code path for all agents |
+| 2 | Short evidence labels such as `L3` for the model, UUIDs in the database | UUIDs in prompts, as in the spec | Small models copy short labels more reliably, and they cost fewer tokens |
+| 3 | Our code copies the evidence text. The model only cites labels | The model writes the excerpt, as in the spec's schema | Invented evidence becomes impossible |
+| 4 | Labels are numbered per agent and round | One shared counter | Parallel agents would get different numbers on every run, and replay would break |
+| 5 | Fixed first tool calls per specialist | Let the model choose all calls | Saves one model call per agent. Every investigation needs them anyway |
+| 6 | Logs and at least two specialists always run | Trust the plan | One source cannot confirm itself |
+| 7 | `unknown` escalates at once, without the verifier | Verify it too | There is no claim to check |
+| 8 | Two rejections, or two extra rounds, end the loop | | The spec states both limits, so whichever comes first applies |
+| 9 | Accepted diagnoses lose the evidence that the verifier did not support | Keep everything cited | Fewer irrelevant citations for the reader |
+| 10 | A budget reserve of 3 model calls for the final steps | One shared limit | Otherwise a long investigation could use the budget and leave no diagnosis |
+| 11 | Risk, reversibility and dry-run text come from the catalogue | The model fills them in | A model must not rate its own risk |
+| 12 | An `env` tool server for versions | Put it in `slurm` | The spec uses `env.versions` but lists no server for it. It applies to Kubernetes too |
+| 13 | Log search takes plain words separated by a bar | Regular expressions | A bad pattern from a model could hang the server |
+| 14 | No time window argument on log search | As in the spec | Log timestamps have no common format. Line ranges are used instead |
+| 15 | Approvals have their own table | One approver column | Needed for the two-person rule and for the record of edits |
+
+## Engineering
+
+| # | Decision | Alternatives | Reason |
+| --- | --- | --- | --- |
+| 16 | SQLite file for tests and evaluation, Postgres in service | Postgres everywhere | The evaluation must run on an HPC node without services |
+| 17 | `BEGIN IMMEDIATE` and WAL mode for SQLite | In-memory database | In-memory mode shares one transaction between tasks. See the journal, problem 1 |
+| 18 | Delete queue messages when they are acknowledged | Keep the history | The stream length is then the true backlog, which the API uses to refuse work |
+| 19 | One connection per tool call, with a fixed MCP protocol version | Long-lived sessions | No stale sessions to repair. The fixed version removed most of the cost |
+| 20 | Feature hashing as the default embedder | A downloaded model | Same result everywhere without a download. Can be replaced by an endpoint |
+| 21 | Own HTTP client for models, about 300 lines | A vendor SDK | Retries, breaker and metering are the point of the module |
+| 22 | Poll pods every 15 s | A Kubernetes watch | Failed pods stay visible, so nothing is missed when the watcher restarts |
+| 23 | asyncio script for the load test | Locust or k6 | The question is whether each incident finishes, not how many requests per second |
+| 24 | Virtual environment outside OneDrive | `.venv` in the project | OneDrive would sync thousands of files |
+| 25 | Architecture is part of PROJECT.md | A separate `architecture.md`, as in the spec | One place to keep up to date |
+
+## Evaluation
+
+| # | Decision | Alternatives | Reason |
+| --- | --- | --- | --- |
+| 26 | The mock model is a keyword classifier and is labelled as such everywhere | Canned answers per case | It exercises the real pipeline and gives an honest lower bar |
+| 27 | Its rules were written before the live logs were captured, and not changed afterwards | Tune until all cases pass | Tuning on the test would make the number meaningless |
+| 28 | No hints of the answer in pod names, repository names or titles | | The first version had them |
+| 29 | HolmesGPT gets the same 18 tools and the same category list, and all its own tools are off | Default configuration | Its own tools would inspect the evaluation machine. One is a shell |
+| 30 | HolmesGPT's time runs from its first model request to the last reply | Time of the whole command | Its start-up takes tens of seconds and is not diagnosis |
+| 31 | Both systems are metered by the same code | Each tool's own numbers | Otherwise the token and energy figures are not comparable |
+| 32 | GPUAlert modes outside our categories count as correct only when we answer `unknown` | Drop those logs | Knowing when not to answer is part of the job |
