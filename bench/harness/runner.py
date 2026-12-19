@@ -76,19 +76,24 @@ def make_client(config: AppConfig) -> httpx.AsyncClient:
 
 
 async def run_eval(
-    config_path: Path, select: str = "all", repeats: int = 3, concurrency: int = 4, record: Path | None = None
+    config_path: Path,
+    select: str = "all",
+    repeats: int = 3,
+    concurrency: int = 4,
+    record: Path | None = None,
+    root: Path = CASES,
 ) -> EvalRun:
     config = load_config(config_path)
     config_hash = config.config_hash()
     started = datetime.now(UTC)
-    cases = load_cases(CASES, select)
+    cases = load_cases(root, select)
     client = make_client(config)
     gateway = ModelGateway(config.gateway, client=client)
     async with gateway, Store.temporary() as store:
         kb = KnowledgeBase(store)
         await kb.load_runbooks(ROOT / "docs" / "runbooks")
         gateway.recorder = store
-        orchestrator = Orchestrator(store, gateway, McpTransport(fake_servers(kb)), config)
+        orchestrator = Orchestrator(store, gateway, McpTransport(fake_servers(kb, root)), config)
         slots = asyncio.Semaphore(concurrency)
 
         async def one(spec: CaseSpec, repeat: int) -> CaseResult:

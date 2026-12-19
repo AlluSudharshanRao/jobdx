@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up tokens that test the redaction code"
+paths = ['''^tests/unit/test_security\.py$''']

@@ -23,6 +23,7 @@ class CaseSpec(BaseModel):
     incident: IncidentIn
     expected_evidence: dict[str, list[str]]
     acceptable_fixes: list[dict[str, Any]]
+    also_accept: list[RootCause] = []  # when the recorded data cannot separate two categories
 
 
 class CaseResult(BaseModel):
@@ -97,7 +98,8 @@ def fix_ok(spec: CaseSpec, proposals: list[dict[str, Any]]) -> bool:
 
 
 def is_correct(spec: CaseSpec, predicted: str, top3: list[str]) -> tuple[bool, bool]:
-    return predicted == spec.category, spec.category in top3[:3]
+    right = {spec.category.value, *(c.value for c in spec.also_accept)}
+    return predicted in right, bool(right & set(top3[:3]))
 
 
 def escalated_correctly(spec: CaseSpec, status: str) -> bool | None:
