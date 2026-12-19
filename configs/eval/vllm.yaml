@@ -1,0 +1,13 @@
+# Self-served model on vLLM. See deploy/slurm/eval.sbatch.
+gateway:
+  backends:
+    vllm:
+      base_url: "http://127.0.0.1:8000/v1"
+      kind: vllm
+      max_concurrency: 16            # keep at or below --max-num-seqs
+      timeout_s: 60
+      gpu_hourly_usd: 1.00           # ASSUMPTION used for cost; set to your GPU's real price
+      energy_url: "http://127.0.0.1:9410/energy_total"
+  models:
+    large: {backend: vllm, model_id: "Qwen/Qwen2.5-14B-Instruct", revision: null}
+  routes: {default: large}

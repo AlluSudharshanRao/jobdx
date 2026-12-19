@@ -1,0 +1,16 @@
+# Local and CI defaults: the mock LLM and fake MCP servers.
+gateway:
+  backends:
+    mock: {base_url: "http://mock-llm:8100/v1", kind: mock, max_concurrency: 32}
+  models:
+    mock: {backend: mock, model_id: mock-rules-v1}
+  routes: {default: mock}
+mcp_servers:
+  logs: http://mcp:9001/mcp
+  prometheus: http://mcp:9002/mcp
+  nvml: http://mcp:9003/mcp
+  slurm: http://mcp:9004/mcp
+  k8s: http://mcp:9005/mcp
+  git: http://mcp:9006/mcp
+  env: http://mcp:9007/mcp
+  kb: http://mcp:9008/mcp

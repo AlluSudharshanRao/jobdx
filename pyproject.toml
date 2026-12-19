@@ -1,0 +1,91 @@
+[project]
+name = "clustermedic"
+version = "0.1.0"
+description = "GPU- and ML-job-specific multi-agent incident triage, benchmarked and measured on cost and energy."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "aiosqlite>=0.22",
+  "alembic>=1.20",
+  "asyncpg>=0.32",
+  "fastapi>=0.168",
+  "httpx>=0.28",
+  "itsdangerous>=2.2",
+  "jinja2>=3.1",
+  "mcp>=2.4,<3",
+  "opentelemetry-exporter-otlp-proto-http>=1.40",
+  "opentelemetry-sdk>=1.40",
+  "pgvector>=0.5",
+  "prometheus-client>=0.27",
+  "pydantic>=2.12",
+  "python-multipart>=0.0.20",
+  "pyyaml>=6",
+  "redis>=8",
+  "sqlalchemy[asyncio]>=2.1",
+  "structlog>=26",
+  "uvicorn>=0.35",
+]
+
+[project.optional-dependencies]
+gpu = ["nvidia-ml-py>=13"]
+
+[project.scripts]
+clustermedic = "clustermedic.cli:main"
+
+[dependency-groups]
+dev = [
+  "fakeredis>=2.30",
+  "hypothesis>=6",
+  "mypy>=1.18",
+  "nvidia-ml-py>=13",
+  "pip-audit>=2.9",
+  "pytest>=8",
+  "pytest-asyncio>=1",
+  "pytest-cov>=6",
+  "pytest-xdist>=3.6",
+  "ruff>=0.14",
+  "types-pyyaml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/clustermedic", "mcp_servers", "bench"]
+
+[tool.ruff]
+line-length = 115
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "S", "RUF", "SIM", "C4"]
+ignore = ["S311", "RUF001", "RUF002", "RUF003", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108"]
+"bench/**" = ["S108"]
+"bench/mock_llm.py" = ["E501"]  # one rule per line reads better
+"bench/live/**" = ["S113"]
+
+[tool.mypy]
+strict = true
+exclude = ["bench/live/"]
+packages = ["clustermedic", "mcp_servers", "bench"]
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["pynvml.*", "pgvector.*", "fakeredis.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["compose: needs the docker compose stack", "load: load tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["clustermedic.core", "clustermedic.gateway"]
