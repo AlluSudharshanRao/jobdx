@@ -1,0 +1,23 @@
+image: {repository: clustermedic, tag: "", pullPolicy: IfNotPresent}   # tag defaults to appVersion
+# An existing Secret with: DATABASE_URL, REDIS_URL, CLUSTERMEDIC_API_KEYS, CLUSTERMEDIC_SESSION_SECRET,
+# CLUSTERMEDIC_EXECUTOR_TOKEN. Create it with Sealed Secrets or External Secrets.
+existingSecret: clustermedic
+config: {}            # contents of app.yaml: gateway, budgets, pipeline, actions. mcp_servers is generated.
+otlpEndpoint: ""
+fakes: false          # true replays the benchmark cases instead of reading a real cluster
+api: {replicas: 2, resources: {requests: {cpu: 100m, memory: 192Mi}, limits: {memory: 512Mi}}}
+worker:
+  replicas: 2
+  minReplicas: 2
+  maxReplicas: 8
+  queueDepthPerReplica: 4   # needs an external metrics adapter (prometheus-adapter or KEDA)
+  autoscale: false
+  resources: {requests: {cpu: 200m, memory: 256Mi}, limits: {memory: 768Mi}}
+executor: {resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 384Mi}}}
+mcp:
+  servers: {logs: 9001, prometheus: 9002, nvml: 9003, slurm: 9004, k8s: 9005, git: 9006, env: 9007, kb: 9008}
+  resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 384Mi}}
+  env: {}             # for example PROMETHEUS_URL, CLUSTERMEDIC_SLURM_PREFIX
+  logsVolume: {}      # for example {nfs: {server: ..., path: ...}}; mounted read-only at /logs
+nodeAgent: {enabled: false, nodeSelector: {nvidia.com/gpu.present: "true"}, runtimeClassName: nvidia}
+ingress: {enabled: false, className: traefik, host: clustermedic.local, tlsSecret: ""}

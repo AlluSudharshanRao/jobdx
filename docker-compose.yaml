@@ -1,0 +1,122 @@
+# The whole system on one machine, with the mock LLM and recorded data. Start it with `make up`.
+# Host ports avoid common defaults, so it can run next to other stacks.
+name: clustermedic
+
+x-app: &app
+  image: clustermedic:${TAG:-dev}
+  restart: unless-stopped
+  environment: &env
+    DATABASE_URL: postgresql+asyncpg://clustermedic:${POSTGRES_PASSWORD:?run make env first}@postgres:5432/clustermedic
+    REDIS_URL: redis://redis:6379/0
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    CLUSTERMEDIC_CONFIG: ${CLUSTERMEDIC_CONFIG:-/app/configs/app.yaml}
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment: {POSTGRES_USER: clustermedic, POSTGRES_DB: clustermedic, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}"}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: [CMD-SHELL, pg_isready -U clustermedic], interval: 2s, timeout: 3s, retries: 30}
+
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, "yes"]   # queued work must survive a restart
+    volumes: [redisdata:/data]
+    healthcheck: {test: [CMD, redis-cli, ping], interval: 2s, timeout: 3s, retries: 30}
+
+  migrate:
+    <<: *app
+    build: {context: ., dockerfile: deploy/docker/Dockerfile}
+    command: [migrate]
+    restart: "no"
+    depends_on: {postgres: {condition: service_healthy}}
+
+  api:
+    <<: *app
+    command: [api, --host, 0.0.0.0]
+    environment:
+      <<: *env
+      CLUSTERMEDIC_API_KEYS: ${CLUSTERMEDIC_API_KEYS:?}
+      CLUSTERMEDIC_SESSION_SECRET: ${CLUSTERMEDIC_SESSION_SECRET:?}
+      CLUSTERMEDIC_RATE_LIMIT: ${CLUSTERMEDIC_RATE_LIMIT:-600}
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: {migrate: {condition: service_completed_successfully}, redis: {condition: service_healthy}}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/readyz', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    <<: *app
+    command: [worker]
+    environment:
+      <<: *env
+      CLUSTERMEDIC_VISIBILITY_MS: ${CLUSTERMEDIC_VISIBILITY_MS:-60000}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      mcp: {condition: service_started}
+      mock-llm: {condition: service_started}
+
+  executor:
+    <<: *app
+    command: [executor]
+    environment:
+      <<: *env
+      CLUSTERMEDIC_ACTIONS_URL: http://actions:9010/mcp
+      CLUSTERMEDIC_EXECUTOR_TOKEN: ${CLUSTERMEDIC_EXECUTOR_TOKEN:?}
+    networks: [default, write]
+    depends_on: {migrate: {condition: service_completed_successfully}, redis: {condition: service_healthy}}
+
+  mcp:
+    <<: *app
+    command: [mcp, all, --host, 0.0.0.0]
+    environment: {<<: *env, CLUSTERMEDIC_FAKES: "1"}
+    depends_on: {migrate: {condition: service_completed_successfully}}
+
+  actions:
+    <<: *app
+    command: [mcp, actions, --host, 0.0.0.0]
+    environment: {CLUSTERMEDIC_EXECUTOR_TOKEN: "${CLUSTERMEDIC_EXECUTOR_TOKEN:?}", CLUSTERMEDIC_RECORDER_PATH: /app/var/actions.jsonl}
+    volumes: [actions:/app/var]
+    networks: [write]   # workers and agents have no route to this server
+
+  mock-llm:
+    <<: *app
+    command: [mock-llm, --host, 0.0.0.0]
+    environment: {MOCK_LLM_LATENCY_S: "${MOCK_LLM_LATENCY_S:-0}"}
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: [--config=/etc/otel.yaml]
+    volumes: [./deploy/docker/otel-collector.yaml:/etc/otel.yaml:ro]
+    depends_on: [tempo]
+
+  tempo:
+    image: grafana/tempo:2.8.2
+    command: [-config.file=/etc/tempo.yaml]
+    volumes: [./deploy/docker/tempo.yaml:/etc/tempo.yaml:ro]
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes: [./deploy/docker/prometheus.yaml:/etc/prometheus/prometheus.yml:ro]
+    ports: ["127.0.0.1:9091:9090"]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment: {GF_AUTH_ANONYMOUS_ENABLED: "true", GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer, GF_AUTH_DISABLE_LOGIN_FORM: "true"}
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:3001:3000"]
+
+networks:
+  default: {}
+  write: {internal: true}
+
+volumes: {pgdata: {}, redisdata: {}, actions: {}}

@@ -1,0 +1,110 @@
+{{- $servers := merge (dict "actions" 9010) .Values.mcp.servers }}
+{{- range $name, $port := $servers }}
+{{- $write := eq $name "actions" }}
+{{- $full := $write | ternary (printf "%s-actions" $.Release.Name) (printf "%s-mcp-%s" $.Release.Name $name) }}
+{{- $api := and (eq $name "k8s") (not $.Values.fakes) }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: {{ $full }}}
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $full }}
+  labels: {{- include "cm.labels" $ | nindent 4 }}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/instance: {{ $.Release.Name }}, app.kubernetes.io/component: {{ $write | ternary "actions" (printf "mcp-%s" $name) }}}}
+  template:
+    metadata:
+      labels:
+        {{- include "cm.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $write | ternary "actions" (printf "mcp-%s" $name) }}
+        clustermedic/role: {{ $write | ternary "write" "read-only-tools" }}
+    spec:
+      {{- include "cm.pod" $ | replace "automountServiceAccountToken: false" (printf "automountServiceAccountToken: %v" $api) | nindent 6 }}
+      serviceAccountName: {{ $full }}
+      containers:
+        - name: mcp
+          {{- include "cm.container" $ | nindent 10 }}
+          args: [mcp, {{ $name }}, --host, 0.0.0.0]
+          ports: [{name: mcp, containerPort: {{ $port }}}]
+          readinessProbe: {tcpSocket: {port: mcp}, periodSeconds: 5}
+          resources: {{- toYaml $.Values.mcp.resources | nindent 12 }}
+          env:
+            {{- if $write }}
+            {{- include "cm.secretEnv" (list $ "CLUSTERMEDIC_EXECUTOR_TOKEN") | nindent 12 }}
+            - {name: CLUSTERMEDIC_RECORDER_PATH, value: /tmp/actions.jsonl}
+            {{- else if eq $name "kb" }}
+            {{- include "cm.secretEnv" (list $ "DATABASE_URL") | nindent 12 }}
+            {{- else }}
+            {{- include "cm.secretEnv" (list $) | nindent 12 }}
+            {{- end }}
+            {{- if $.Values.fakes }}
+            - {name: CLUSTERMEDIC_FAKES, value: "1"}
+            {{- end }}
+            {{- if not $write }}
+            {{- range $k, $v := $.Values.mcp.env }}
+            - {name: {{ $k }}, value: {{ $v | quote }}}
+            {{- end }}
+            {{- end }}
+          volumeMounts:
+            - {name: config, mountPath: /etc/clustermedic, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+            {{- if and (has $name (list "logs" "env")) $.Values.mcp.logsVolume }}
+            - {name: logs, mountPath: /logs, readOnly: true}
+            {{- end }}
+      volumes:
+        - {name: config, configMap: {name: {{ $.Release.Name }}-config}}
+        - {name: tmp, emptyDir: {}}
+        {{- if and (has $name (list "logs" "env")) $.Values.mcp.logsVolume }}
+        - {name: logs, {{ toYaml $.Values.mcp.logsVolume | fromYaml | toJson | trimPrefix "{" | trimSuffix "}" }}}
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: {{ $full }}}
+spec:
+  selector: {app.kubernetes.io/instance: {{ $.Release.Name }}, app.kubernetes.io/component: {{ $write | ternary "actions" (printf "mcp-%s" $name) }}}
+  ports: [{name: mcp, port: {{ $port }}, targetPort: mcp}]
+{{- end }}
+{{- if not .Values.fakes }}
+---
+# The only Kubernetes permissions in the chart: read pods, their logs and events. Never secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: {{ .Release.Name }}-read-only}
+rules:
+  - {apiGroups: [""], resources: [pods, pods/log, events], verbs: [get, list]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: {{ .Release.Name }}-read-only}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: {{ .Release.Name }}-read-only}
+subjects: [{kind: ServiceAccount, name: {{ .Release.Name }}-mcp-k8s, namespace: {{ .Release.Namespace }}}]
+{{- end }}
+{{- if .Values.nodeAgent.enabled }}
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: {{ .Release.Name }}-node-agent}
+spec:
+  selector: {matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: node-agent}}
+  template:
+    metadata:
+      labels:
+        {{- include "cm.labels" . | nindent 8 }}
+        app.kubernetes.io/component: node-agent
+    spec:
+      {{- include "cm.pod" . | nindent 6 }}
+      runtimeClassName: {{ .Values.nodeAgent.runtimeClassName }}
+      nodeSelector: {{- toYaml .Values.nodeAgent.nodeSelector | nindent 8 }}
+      containers:
+        - name: node-agent
+          {{- include "cm.container" . | nindent 10 }}
+          args: [node-agent, --host, 0.0.0.0]
+          ports: [{name: http, containerPort: 9410, hostPort: 9410}]
+          env: [{name: NVIDIA_VISIBLE_DEVICES, value: all}, {name: NVIDIA_DRIVER_CAPABILITIES, value: utility}]
+{{- end }}

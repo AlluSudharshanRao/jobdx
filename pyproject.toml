@@ -67,6 +67,8 @@ ignore = ["S311", "RUF001", "RUF002", "RUF003", "B008"]
 "bench/**" = ["S108"]
 "bench/mock_llm.py" = ["E501"]  # one rule per line reads better
 "bench/live/**" = ["S113"]
+"bench/harness/holmes.py" = ["E501"]
+"scripts/make_dashboard.py" = ["E501"]
 
 [tool.mypy]
 strict = true

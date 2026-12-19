@@ -1,0 +1,26 @@
+# vLLM and the energy node agent on any single-GPU Linux or WSL2 machine:
+#   docker compose -f deploy/docker/vllm.compose.yaml up
+services:
+  vllm:
+    image: vllm/vllm-openai:v0.35.0
+    command:
+      - --model=${MODEL:-Qwen/Qwen2.5-14B-Instruct}
+      - --revision=${REVISION:-cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8}
+      - --max-model-len=${MAX_MODEL_LEN:-32768}
+      - --gpu-memory-utilization=${GPU_MEMORY_UTILIZATION:-0.90}
+      - --max-num-seqs=${MAX_NUM_SEQS:-16}
+      - --enable-prefix-caching
+      - --enable-auto-tool-choice
+      - --tool-call-parser=hermes
+      - --enable-prompt-tokens-details
+    environment: {HF_TOKEN: "${HF_TOKEN:-}"}
+    volumes: [hf:/root/.cache/huggingface]
+    ports: ["127.0.0.1:8000:8000"]
+    ipc: host
+    deploy: {resources: {reservations: {devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]}}}
+  node-agent:
+    image: clustermedic:dev
+    command: [node-agent, --host, 0.0.0.0]
+    ports: ["127.0.0.1:9410:9410"]
+    deploy: {resources: {reservations: {devices: [{driver: nvidia, count: 1, capabilities: [gpu, utility]}]}}}
+volumes: {hf: {}}

@@ -1,0 +1,12 @@
+**/__pycache__
+**/*.pyc
+.git
+.env
+.*_cache
+.hypothesis
+.coverage
+reports
+tests
+docs/*
+!docs/runbooks
+var
