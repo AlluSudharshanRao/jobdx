@@ -13,7 +13,6 @@ import socket
 from typing import Any
 from uuid import UUID
 
-import mcp
 from mcp.server import MCPServer
 
 from clustermedic.actions.catalog import CATALOG, validate_params
@@ -23,6 +22,7 @@ from clustermedic.db.store import StaleWorker, Store
 from clustermedic.observability.logging import log
 from clustermedic.observability.tracing import span, traceparent
 from clustermedic.schemas import IncidentIn, ToolResult
+from clustermedic.tools.toolbox import connect
 
 ACTION_STREAM = "clustermedic:actions"
 ACTOR = "executor"
@@ -81,7 +81,7 @@ class Executor:
             if trace := traceparent():
                 meta["traceparent"] = trace
             try:
-                async with asyncio.timeout(self.timeout_s), mcp.Client(self.server) as client:
+                async with asyncio.timeout(self.timeout_s), connect(self.server) as client:
                     raw = await client.call_tool(tool, args, meta=meta)
             except Exception as exc:
                 return ToolResult(ok=False, error=f"outcome unknown: {type(exc).__name__}; check by hand")

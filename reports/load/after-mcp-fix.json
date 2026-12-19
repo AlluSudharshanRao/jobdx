@@ -1,0 +1,17 @@
+{
+  "incidents": 50,
+  "finished": 50,
+  "lost": 0,
+  "statuses": {
+    "AWAITING_APPROVAL": 44,
+    "ESCALATED": 6
+  },
+  "diagnosis_matches_label": 46,
+  "submit_all_s": 1.12,
+  "total_s": 31.52,
+  "incidents_per_minute": 95.2,
+  "received_to_diagnosed_p50_s": 15.61,
+  "received_to_diagnosed_p95_s": 28.85,
+  "peak_queue_depth": 50,
+  "http_429": 0
+}

@@ -26,6 +26,15 @@ from clustermedic.security.redaction import redact
 
 READ_ONLY_SERVERS = frozenset({"logs", "prometheus", "nvml", "slurm", "k8s", "git", "env", "kb"})
 MAX_RESULT_BYTES = 8 * 1024
+# We run both ends, so the protocol version is agreed in advance. Negotiating it would cost a
+# round trip on every call.
+MCP_PROTOCOL = "2026-07-28"
+
+
+def connect(target: str | MCPServer) -> mcp.Client:
+    """A client for one call. The SDK's own output check would list the server's tools again each
+    time, and ``ToolResult.model_validate`` already does that job."""
+    return mcp.Client(target, mode=MCP_PROTOCOL, validate_tool_results=False)
 
 
 @dataclass(frozen=True)
@@ -59,19 +68,21 @@ class McpTransport:
     def __init__(self, targets: Mapping[str, str | MCPServer]) -> None:
         self.targets = dict(targets)
         self._specs: list[ToolSpec] | None = None
+        self._listing = asyncio.Lock()  # parallel specialists must share one listing
         self.breakers = {name: CircuitBreaker(f"mcp:{name}", threshold=3, cooldown_s=20.0) for name in targets}
 
     async def list_tools(self) -> list[ToolSpec]:
-        if self._specs is None:
+        async with self._listing:
+            if self._specs is not None:
+                return self._specs
             found = await asyncio.gather(*(self._list(n) for n in self.targets), return_exceptions=True)
             specs = [spec for result in found if not isinstance(result, BaseException) for spec in result]
-            if any(isinstance(result, BaseException) for result in found):
-                return specs  # a server was down: work with the rest and ask again next time
-            self._specs = specs
-        return self._specs
+            if not any(isinstance(result, BaseException) for result in found):
+                self._specs = specs
+            return specs  # if a server was down: work with the rest and ask again next time
 
     async def _list(self, server: str) -> list[ToolSpec]:
-        async with asyncio.timeout(5), mcp.Client(self.targets[server]) as client:
+        async with asyncio.timeout(5), connect(self.targets[server]) as client:
             listed = await client.list_tools()
         return [ToolSpec(server, t.name, t.description or "", t.input_schema) for t in listed.tools]
 
@@ -84,7 +95,7 @@ class McpTransport:
         parent = traceparent()
         meta: Any = {"traceparent": parent} if parent else None
         try:
-            async with asyncio.timeout(timeout_s), mcp.Client(self.targets[server]) as client:
+            async with asyncio.timeout(timeout_s), connect(self.targets[server]) as client:
                 raw = await client.call_tool(tool, args, meta=meta)
         except TimeoutError:
             breaker.failure()
