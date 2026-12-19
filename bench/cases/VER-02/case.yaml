@@ -2,7 +2,8 @@ id: VER-02
 category: library_abi_mismatch
 difficulty: medium
 provenance: synthetic
-tags: []
+tags:
+- smoke
 description: FlashAttention wheel built for an older PyTorch.
 incident:
   source: slurm

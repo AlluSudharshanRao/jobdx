@@ -334,6 +334,7 @@ ALL: list[Case] = [
         [TICKET, requeue("image")],
         script=sbatch(["srun python finetune.py --attn flash_attention_2"]),
         versions=STACK | {"flash_attn": "2.5.6 (built for torch 2.2.1)"},
+        tags=["smoke"],
         key_versions=["flash_attn", "torch"],
         series={"DCGM_FI_DEV_GPU_UTIL{gpu=0}": [(6, 0, 0)]},
     ),
