@@ -766,7 +766,7 @@ effect of the verifier remain certain.
 
 1. Find logs with types of failure that are in nobody's list here, and test version 3 on them.
 2. Add harder cases: no line names the cause, two faults at once, and failures that are not in our list.
-3. Write the blog post, with these numbers.
+3. Publish the blog post. A [draft](blog.md) exists.
 
 ## 7. Questions you should be able to answer
 

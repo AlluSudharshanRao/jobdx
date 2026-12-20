@@ -9,6 +9,7 @@ After the overconfidence of version 2 on outside logs.
 - Outside logs: the line that names the injected failure is removed, and there is a third sample.
 - **Fixed:** a diagnosis could be accepted when the verifier had dropped its last line of evidence and only runbooks, or
   nothing, remained. It is now refused. Found in the results of version 3, which were measured before this fix.
+- Drafts of a blog post and a LinkedIn post.
 
 Result: 89.2% right and 1.1% wrong and passed on, on our cases. On unseen outside logs 83.3% and 12.7%, against 74.7% and
 22.0% for version 2 and 75.3% and 8.7% for version 1. Known loss: 86.7% on held-back cases, against 95.6%.

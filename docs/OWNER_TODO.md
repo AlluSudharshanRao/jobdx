@@ -53,8 +53,9 @@ copy it instead, from this folder:
 - **The name is taken.** At least two GitHub repositories are already called `clustermedic`. The name is free
   on PyPI.
 - Docker's saved login for `ghcr.io` on this laptop is refused. `docker logout ghcr.io` or a new login fixes it.
-- The blog post, LinkedIn post and demo video (milestone 4) are not done. The results for them are ready. Use version 3
-  together with its result on outside logs, and not the 89.2% alone.
+- Read and change the drafts of the [blog post](blog.md) and the [LinkedIn post](linkedin.md). They are written in your
+  name. Keep the result on outside logs next to the 89.2%.
+- The demo video is not made.
 
 ## 6. Real cluster access
 
