@@ -429,8 +429,10 @@ incidents whose message is lost.
 `gateway/`, with a gate at 80%.
 
 GitHub Actions runs the same checks plus the eval gate, the compose stack with the load test, chart
-validation and security scans, then builds the image. The workflow has not run on GitHub yet, because the
-repository has not been pushed. The quality steps were run on Linux from a clean clone, and passed.
+validation and security scans, then builds the image. In the first run on GitHub (run 50560579343, commit
+`9b83394`) the quality, secret scan, compose stack and chart jobs passed. The image job failed before it
+started, because of a wrong version of the Trivy action. The fix was checked on the laptop: the workflow
+lints, the image builds, and Trivy finds no fixable HIGH or CRITICAL problem.
 
 ## 16. Benchmark and results
 

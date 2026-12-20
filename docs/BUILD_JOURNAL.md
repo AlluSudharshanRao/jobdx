@@ -323,6 +323,7 @@ They are in the order in which they appeared.
 | Building the image failed with "denied" | The laptop's saved login for `ghcr.io` is refused | Install `uv` from PyPI instead |
 | The Helm chart did not parse | Multi-line output inside `{...}` | Normal YAML blocks |
 | Secret scan found 3 "leaks" | Invented tokens in the redaction test | An exception for that one file |
+| The first GitHub Actions run failed in the image job | We had written a Trivy action version, `0.33.1`, that no longer exists under that name. The renamed `v0.33.1` has a published script-injection flaw | Use v0.36.0, pinned to its commit, so a moved tag cannot change what runs |
 | A command hung for 150 s | An empty Python call opened an interactive prompt | Stopped it. Our own typing mistake |
 
 ## 5. Experiments and what they showed

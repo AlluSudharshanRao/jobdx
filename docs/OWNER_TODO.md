@@ -16,7 +16,8 @@ bash deploy/slurm/prepare.sh                                    # about 70 GB in
 sbatch --account=<account> --partition=<partition> deploy/slurm/eval.sbatch
 ```
 
-The repository has no remote yet. Without pushing it, copy it instead, from this folder:
+The GitHub repository is private, so cloning it on the cluster needs your GitHub login there. To avoid that,
+copy it instead, from this folder:
 `git bundle create cm.bundle main`, then `scp cm.bundle dtn.torch.hpc.nyu.edu:`, then on the cluster
 `git clone cm.bundle clustermedic-repo`.
 
