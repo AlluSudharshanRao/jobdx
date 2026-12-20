@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any, Literal
 
@@ -102,12 +103,22 @@ class AppConfig(Strict):
         return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:12]
 
 
+_VARIABLE = re.compile(r"\$\{(\w+):-([^}]*)\}")
+
+
+def _read_yaml(path: Path) -> dict[str, Any]:
+    """``${NAME:-default}`` takes the environment variable, so that a job can move a server to a free port."""
+    text = _VARIABLE.sub(lambda m: os.environ.get(m[1]) or m[2], path.read_text(encoding="utf-8"))
+    data: dict[str, Any] = yaml.safe_load(text)
+    return data
+
+
 def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None = None) -> AppConfig:
     path = Path(path or os.environ.get("CLUSTERMEDIC_CONFIG", ROOT / "configs" / "app.yaml"))
-    data: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data = _read_yaml(path)
     base = data.pop("extends", None)
     if base:
-        data = _merge(yaml.safe_load((path.parent / base).read_text(encoding="utf-8")), data)
+        data = _merge(_read_yaml(path.parent / base), data)
     return AppConfig.model_validate(_merge(data, overrides or {}))
 
 

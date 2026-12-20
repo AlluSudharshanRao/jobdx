@@ -2,12 +2,12 @@
 gateway:
   backends:
     vllm:
-      base_url: "http://127.0.0.1:8000/v1"
+      base_url: "http://127.0.0.1:${CM_VLLM_PORT:-8000}/v1"
       kind: vllm
       max_concurrency: 16            # keep at or below --max-num-seqs
       timeout_s: 60
       gpu_hourly_usd: 1.00           # ASSUMPTION used for cost; set to your GPU's real price
-      energy_url: "http://127.0.0.1:9410/energy_total"
+      energy_url: "http://127.0.0.1:${CM_NODE_AGENT_PORT:-9410}/energy_total"
   models:
     large: {backend: vllm, model_id: "Qwen/Qwen2.5-14B-Instruct", revision: cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8}
   routes: {default: large}

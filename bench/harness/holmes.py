@@ -14,6 +14,7 @@ import asyncio
 import json
 import os
 import re
+import socket
 import tempfile
 import time
 from collections import defaultdict
@@ -273,6 +274,15 @@ async def ask_holmes(
     return printed.decode(errors="replace")
 
 
+def port_is_free(port: int) -> bool:
+    with socket.socket() as probe:
+        try:
+            probe.bind(("127.0.0.1", port))
+        except OSError:
+            return False
+    return True
+
+
 async def run(args: argparse.Namespace) -> EvalRun:
     config: AppConfig = load_config(args.eval_config)
     model = config.gateway.models[config.gateway.routes["default"]]
@@ -284,6 +294,9 @@ async def run(args: argparse.Namespace) -> EvalRun:
     cases = load_cases(root, args.cases)
     slots = asyncio.Semaphore(args.concurrency)
 
+    taken = [port for port in [*PORTS.values(), PROXY_PORT] if not port_is_free(port)]
+    if taken:  # on a shared node, another user's server would otherwise receive our requests
+        raise SystemExit(f"ports already in use on this machine: {taken}")
     async with Store.temporary() as store:
         kb = KnowledgeBase(store)
         await kb.load_runbooks(ROOT / "docs" / "runbooks")

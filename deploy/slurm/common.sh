@@ -22,6 +22,8 @@ CONTAINER=$(command -v apptainer || command -v singularity || true)
 
 start_vllm() { # model revision port memory_fraction [extra flags...]
   local model=$1 revision=$2 port=$3 fraction=$4; shift 4
+  # On a shared node another user's server may already answer here, and every request would go to it.
+  if curl -s -o /dev/null "http://127.0.0.1:$port/"; then echo "port $port is already in use on $(hostname)"; return 1; fi
   # A clean environment: packages, variables and mounts of the user must not reach the container.
   mkdir -p "$CM_WORK/home"
   env -u APPTAINER_BINDPATH -u SINGULARITY_BINDPATH \
@@ -34,7 +36,7 @@ start_vllm() { # model revision port memory_fraction [extra flags...]
   VLLM_PID=$!
   echo "waiting for $model on port $port (pid $VLLM_PID)"
   for _ in $(seq 1 360); do
-    curl -sf "http://127.0.0.1:$port/health" >/dev/null && return 0
+    curl -sf "http://127.0.0.1:$port/health" >/dev/null && kill -0 "$VLLM_PID" 2>/dev/null && return 0
     kill -0 "$VLLM_PID" 2>/dev/null || { echo "vLLM exited early:"; tail -40 "$CM_WORK/logs/vllm-$port-${SLURM_JOB_ID:-local}.log"; return 1; }
     sleep 5
   done

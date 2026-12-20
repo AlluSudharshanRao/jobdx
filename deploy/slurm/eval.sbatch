@@ -30,15 +30,18 @@ run() { echo "=== $*"; "$@" || failed+=("$*"); }
 evaluate() { run "$CM" eval ${HARD:+--hard} --cases "$CASES" --out "$REPORTS" --eval-config "configs/eval/$1.yaml" "${@:2}"; }
 wants() { [[ " $STAGES " == *" $1 "* ]]; }
 
+# Ports chosen free on this node: other users' servers may run on the usual ones.
+free_port() { "$UV_PROJECT_ENVIRONMENT/bin/python" -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])'; }
+export CM_VLLM_PORT=$(free_port) CM_SMALL_VLLM_PORT=$(free_port) CM_NODE_AGENT_PORT=$(free_port)
 GPUS=${CUDA_VISIBLE_DEVICES:-0}
 nvidia-smi -i "$GPUS" --query-gpu=name,driver_version,memory.total,power.limit --format=csv | tee "$REPORTS/gpu-$SLURM_JOB_ID.csv"
 nvidia-smi -i "$GPUS" --query-gpu=timestamp,index,utilization.gpu,power.draw,memory.used --format=csv,nounits -l 5 \
   >"$REPORTS/gpu-$SLURM_JOB_ID-samples.csv" &
-"$CM" node-agent >"$CM_WORK/logs/node-agent-$SLURM_JOB_ID.log" 2>&1 &  # sees every GPU of this job
+"$CM" node-agent --port "$CM_NODE_AGENT_PORT" >"$CM_WORK/logs/node-agent-$SLURM_JOB_ID.log" 2>&1 &  # sees every GPU of this job
 export CUDA_VISIBLE_DEVICES=${GPUS%%,*}  # the large model gets the first one
 
-start_vllm "$MODEL" "$REVISION" 8000 0.90 --enable-prefix-caching || exit 1
-echo "energy counter: $(curl -sf http://127.0.0.1:9410/energy_total || echo "MISSING, so energy will be reported as not measured")"
+start_vllm "$MODEL" "$REVISION" "$CM_VLLM_PORT" 0.90 --enable-prefix-caching || exit 1
+echo "energy counter: $(curl -sf "http://127.0.0.1:$CM_NODE_AGENT_PORT/energy_total" || echo "MISSING, so energy will be reported as not measured")"
 wants main && evaluate vllm --repeats "$REPEATS"
 if wants ablations; then
   for name in ${ABLATIONS:-vllm-no-verifier vllm-no-knowledge vllm-single-agent}; do
@@ -54,13 +57,13 @@ wants external && for name in ${OUTSIDE_CONFIGS:-vllm}; do for n in ${OUTSIDE_SA
 if wants routed; then
   large=$VLLM_PID
   if [ "$GPUS" = "${GPUS#*,}" ]; then failed+=("routed: this job has only one GPU")
-  elif CUDA_VISIBLE_DEVICES=$(cut -d, -f2 <<<"$GPUS") start_vllm "$SMALL_MODEL" "$SMALL_REVISION" 8001 0.90 --enable-prefix-caching
+  elif CUDA_VISIBLE_DEVICES=$(cut -d, -f2 <<<"$GPUS") start_vllm "$SMALL_MODEL" "$SMALL_REVISION" "$CM_SMALL_VLLM_PORT" 0.90 --enable-prefix-caching
   then evaluate vllm-routed --repeats "$REPEATS"; fi
   VLLM_PID=$large
 fi
 if wants prefix; then
   kill "$VLLM_PID"; wait "$VLLM_PID" 2>/dev/null
-  start_vllm "$MODEL" "$REVISION" 8000 0.90 --no-enable-prefix-caching &&
+  start_vllm "$MODEL" "$REVISION" "$CM_VLLM_PORT" 0.90 --no-enable-prefix-caching &&
     evaluate vllm-no-prefix-cache --repeats 1
 fi
 echo "reports:"; ls -t "$REPORTS"/*.md | head -20
