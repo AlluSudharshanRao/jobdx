@@ -431,8 +431,8 @@ incidents whose message is lost.
 GitHub Actions runs the same checks plus the eval gate, the compose stack with the load test, chart
 validation and security scans, then builds the image. In the first run on GitHub (run 50560579343, commit
 `9b83394`) the quality, secret scan, compose stack and chart jobs passed. The image job failed before it
-started, because of a wrong version of the Trivy action. The fix was checked on the laptop: the workflow
-lints, the image builds, and Trivy finds no fixable HIGH or CRITICAL problem.
+started, because of a wrong version of the Trivy action. With that fixed, all five jobs passed (run
+50561485058, commit `fe6e347`), and Trivy found no fixable HIGH or CRITICAL problem in the image.
 
 ## 16. Benchmark and results
 

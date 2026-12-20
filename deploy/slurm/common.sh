@@ -12,8 +12,9 @@ export HOLMES_VERSION=0.50.0
 export HF_HOME=${HF_HOME:-$CM_WORK/hf}
 export UV_CACHE_DIR=${UV_CACHE_DIR:-$CM_WORK/uv-cache}
 export UV_PROJECT_ENVIRONMENT=$CM_WORK/venv
+export UV_PYTHON_INSTALL_DIR=${UV_PYTHON_INSTALL_DIR:-$CM_WORK/python}
 export APPTAINER_CACHEDIR=${APPTAINER_CACHEDIR:-$CM_WORK/apptainer-cache}
-export PATH=$HOME/.local/bin:$PATH
+export PATH=$CM_WORK/tools/bin:$HOME/.local/bin:$PATH
 CONTAINER=$(command -v apptainer || command -v singularity || true)
 
 start_vllm() { # model revision port memory_fraction [extra flags...]
