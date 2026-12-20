@@ -55,7 +55,8 @@ async def ask[T: Draft](
     may_use_reserve: bool = False,
 ) -> T:
     """One structured model call. Invalid output is retried once with the validation error."""
-    system: Message = {"role": "system", "content": load_prompt(prompt, deps.config.prompts_version)}
+    instructions = load_prompt(prompt, deps.config.prompts_version) + "\n" + schema.instructions()
+    system: Message = {"role": "system", "content": instructions}
     conversation = [system, *messages]
     for attempt in range(2):
         deps.budget.take_llm_call(may_use_reserve=may_use_reserve)
@@ -63,7 +64,7 @@ async def ask[T: Draft](
             role,
             conversation,
             schema.__name__,
-            schema.model_json_schema(),
+            schema.form(),
             group=str(deps.incident_id),
             timeout_s=deps.budget.remaining_s(),
         )

@@ -49,7 +49,9 @@ async def ask(folder: Path, binary: str, limit_s: float) -> str:
         return began[0] if began else None
 
     case = load_cases(CASES, "smoke")[0]
-    return await holmes.ask_holmes(binary, folder / "config.yaml", "m", case, "tag", 32768, limit_s, first_request)
+    return await holmes.ask_holmes(
+        binary, folder / "config.yaml", "m", case, "tag", "v2", 32768, limit_s, first_request
+    )
 
 
 async def test_slow_start_does_not_use_up_the_time_limit(tmp_path: Path) -> None:
@@ -104,5 +106,5 @@ async def test_proxy_tells_a_refused_request_from_an_answer() -> None:
 def test_holmesgpt_reads_the_incident_in_the_same_words_as_our_agents() -> None:
     """It was once given "external_ref" where our agents read "job_id", and searched for the job by its name."""
     case = load_cases(CASES, "smoke")[0]
-    assert render_incident(case.incident) in holmes.question(case)
-    assert f"job_id: {case.incident.external_ref}" in holmes.question(case)
+    assert render_incident(case.incident) in holmes.question(case, "v2")
+    assert f"job_id: {case.incident.external_ref}" in holmes.question(case, "v2")

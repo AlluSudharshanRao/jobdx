@@ -115,9 +115,11 @@ RUBRIC: list[tuple[RootCause, str]] = [
 ]
 
 
-def question(spec: CaseSpec) -> str:
+def question(spec: CaseSpec, prompts_version: str) -> str:
     """Give HolmesGPT the incident in the same words, and the same list of categories, that our agents see."""
-    shared = load_prompt("supervisor_plan").split("Root cause categories:", 1)[1].split("\n\n", 1)[0]
+    shared = (
+        load_prompt("supervisor_plan", prompts_version).split("Root cause categories:", 1)[1].split("\n\n", 1)[0]
+    )
     return (
         f"Find the root cause of this incident.\n{render_incident(spec.incident)}\n"
         'Every Prometheus query needs the label job_id, for example {job_id="123"}.\n\n'
@@ -221,6 +223,7 @@ async def ask_holmes(
     model: str,
     spec: CaseSpec,
     tag: str,
+    prompts_version: str,
     context_window: int,
     limit_s: float,
     first_request: Callable[[], float | None],
@@ -228,7 +231,7 @@ async def ask_holmes(
     """Returns the answer, or nothing after ``limit_s``, counted from the first model request."""
     folder = Path(tempfile.mkdtemp(prefix="holmes-"))
     prompt, output = folder / "prompt.txt", folder / "out.json"
-    prompt.write_text(question(spec), encoding="utf-8")
+    prompt.write_text(question(spec, prompts_version), encoding="utf-8")
     env = os.environ | {
         "OPENAI_API_BASE": f"http://127.0.0.1:{PROXY_PORT}/v1",
         "OPENAI_API_KEY": tag,
@@ -305,6 +308,7 @@ async def run(args: argparse.Namespace) -> EvalRun:
                     model.model_id,
                     spec,
                     tag,
+                    config.prompts_version,
                     window,
                     limit,
                     lambda: proxy.active.get(tag, (None,))[0],

@@ -61,7 +61,7 @@ async def test_replay_gives_the_same_result_offline(
 async def test_a_rejected_diagnosis_is_investigated_again_then_escalated(make: Make, cases: Cases) -> None:
     def stubborn(schema: str, prompt: str) -> Any:
         if schema == "VerdictDraft":
-            return {"reason": "Wrong rank.", "decision": "reject", "followups": [], "unsupported_cites": []}
+            return {"checks": [], "reason": "Wrong rank.", "decision": "reject", "followups": []}
         return keyword_brain(schema, prompt)
 
     _, state, ctx = await investigate(make(stubborn), cases["OOM-01"])
@@ -77,7 +77,7 @@ async def test_followup_question_reaches_the_chosen_specialist(make: Make, cases
         if schema == "VerdictDraft" and not asked:
             asked.append("yes")
             follow = [{"agent": "metrics", "question": "Did memory reach the limit on GPU 0?"}]
-            return {"reason": "Check memory.", "decision": "need_more_evidence", "followups": follow}
+            return {"checks": [], "reason": "Check memory.", "decision": "need_more_evidence", "followups": follow}
         if "Did memory reach the limit on GPU 0?" in prompt:
             asked.append("seen")
             assert "Findings from earlier rounds" in prompt
@@ -85,6 +85,22 @@ async def test_followup_question_reaches_the_chosen_specialist(make: Make, cases
 
     _, state, ctx = await investigate(make(curious), cases["OOM-01"])
     assert state is State.AWAITING_APPROVAL and "seen" in asked and ctx.rejects == 0 and ctx.round == 1
+
+
+async def test_a_conclusion_left_in_the_private_notes_is_asked_for_again(make: Make, cases: Cases) -> None:
+    """Real models did this in 13 of 20 log analyses, and the diagnosis never saw the log."""
+    reminded: list[str] = []
+
+    def forgetful(schema: str, prompt: str) -> Any:
+        if schema == "AgentTurnDraft" and "You reported no finding" not in prompt:
+            return {"reasoning": "L9 says out of memory.", "tool_calls": [], "findings": [], "done": False}
+        if schema == "AgentTurnDraft":
+            reminded.append(prompt)
+        return keyword_brain(schema, prompt)
+
+    _, state, ctx = await investigate(make(forgetful), cases["OOM-01"])
+    assert state is State.AWAITING_APPROVAL and len(reminded) == 4, "each of the four specialists is reminded once"
+    assert any(f.agent == "log" for f in ctx.findings)
 
 
 async def test_invalid_output_is_retried_once_then_the_step_fails(make: Make, cases: Cases) -> None:
@@ -259,7 +275,7 @@ async def test_killed_worker_resumes_and_reuses_finished_specialists(
         return keyword_brain(schema, prompt)
 
     assert await make(count).run(row.id) is State.AWAITING_APPROVAL
-    assert redone == ["metrics"], "only the interrupted specialist runs again"
+    assert set(redone) == {"metrics"}, "only the interrupted specialist runs again"
     ids = [s["id"] for s in (await store.timeline(row.id))["steps"]]
     assert len(ids) == len(set(ids)) == 8
 

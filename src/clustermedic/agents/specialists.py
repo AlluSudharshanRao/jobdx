@@ -47,6 +47,10 @@ TOOLS: dict[AgentName, frozenset[str]] = {
 }
 TOOLS[AgentName.SINGLE] = frozenset().union(*TOOLS.values())
 
+NOTHING_REPORTED = (
+    "You reported no finding that cites a line shown above, and no other agent can read your reasoning. Report "
+    "what you found, with the IDs of the lines that show it. If everything looks normal, that is a finding too."
+)
 NO_MORE_TOOLS = "\n\nNo more tool calls are possible. Set done to true and give your findings."
 
 
@@ -105,15 +109,19 @@ class SpecialistRun:
     async def run(self) -> None:
         messages: list[Message] = [{"role": "user", "content": await self._opening()}]
         turns = self.deps.config.budgets.agent_turns
+        reminded = False
         for turn in range(turns):
-            last = turn == turns - 1 or self.allowance.remaining <= 0
+            last = reminded or turn == turns - 1 or self.allowance.remaining <= 0
             if last:
                 messages[-1]["content"] += NO_MORE_TOOLS
             draft = await ask(self.deps, self.agent, self.agent, messages, AgentTurnDraft, self.usage)
             self.findings.extend(self.book.resolve(draft.findings))
-            if draft.done or last or not draft.tool_calls:
+            if last or (self.findings and (draft.done or not draft.tool_calls)):
                 return
-            output = await self._call_tools([(c.tool, c.args) for c in draft.tool_calls])
+            if draft.tool_calls:
+                output = await self._call_tools([(c.tool, c.args) for c in draft.tool_calls])
+            else:
+                output, reminded = NOTHING_REPORTED, True
             messages += [
                 {"role": "assistant", "content": draft.model_dump_json()},
                 {"role": "user", "content": output},

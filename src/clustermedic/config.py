@@ -11,6 +11,8 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from clustermedic.schemas import FORMS
+
 ROOT = Path(os.environ.get("CLUSTERMEDIC_ROOT", Path(__file__).resolve().parents[2]))
 
 
@@ -78,7 +80,7 @@ class AppConfig(Strict):
     budgets: BudgetLimits = Field(default_factory=BudgetLimits)
     pipeline: PipelineConfig = Field(default_factory=PipelineConfig)
     actions: ActionPolicy = Field(default_factory=ActionPolicy)
-    prompts_version: str = "v1"
+    prompts_version: str = "v2"
     label: str = ""  # names a difference the config cannot express, such as a server flag
     tool_timeout_s: float = 10.0
     mcp_servers: dict[str, str] = Field(default_factory=dict)  # name -> URL; empty = in-process fakes
@@ -114,12 +116,14 @@ def _merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def load_prompt(role: str, version: str = "v1") -> str:
+def load_prompt(role: str, version: str) -> str:
     folder = ROOT / "prompts"
     shared = (folder / f"_shared.{version}.md").read_text(encoding="utf-8")
     return shared + "\n" + (folder / f"{role}.{version}.md").read_text(encoding="utf-8")
 
 
-def prompt_hashes(version: str = "v1") -> dict[str, str]:
-    files = sorted((ROOT / "prompts").glob(f"*.{version}.md"))
-    return {f.name: hashlib.sha256(f.read_text(encoding="utf-8").encode()).hexdigest()[:12] for f in files}
+def prompt_hashes(version: str) -> dict[str, str]:
+    """Everything that a model is told: the prompt files, and the forms that are added to them."""
+    texts = {f.name: f.read_text(encoding="utf-8") for f in sorted((ROOT / "prompts").glob(f"*.{version}.md"))}
+    texts |= {f"form:{form.__name__}": form.instructions() for form in FORMS}
+    return {name: hashlib.sha256(text.encode()).hexdigest()[:12] for name, text in texts.items()}

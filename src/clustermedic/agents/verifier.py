@@ -89,7 +89,8 @@ async def verify(
     message = _review_request(deps, diagnosis, findings, evidence, cited, changed, unchecked)
     messages = [{"role": "user", "content": message}]
     draft = await ask(deps, "verifier", "verifier", messages, VerdictDraft, usage, may_use_reserve=True)
-    unsupported = [c for c in dict.fromkeys([*changed, *draft.unsupported_cites]) if c in evidence]
+    disowned = [check.cite for check in draft.checks if not check.supports]
+    unsupported = [c for c in dict.fromkeys([*changed, *disowned]) if c in evidence]
     decision: Any = draft.decision
     if decision == "accept" and all(e.alias in unsupported for e in cited):
         decision = "reject"  # accepting a cause while disowning all of its evidence is a contradiction

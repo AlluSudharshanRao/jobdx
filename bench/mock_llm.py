@@ -198,9 +198,12 @@ def review(text: str) -> dict[str, Any]:
     bad = [alias for alias, _ref, line in lines if category not in matches(line)]
     ok = len(bad) < len(lines)
     reason = "Cited lines match the category." if ok else "No cited line matches the category."
+    checks = [
+        {"cite": a, "shows": "Compared with the rules.", "supports": a not in bad} for a, _ref, _line in lines
+    ]
     return {
+        "checks": checks[:8],
         "reason": reason,
-        "unsupported_cites": bad[:8],
         "decision": "accept" if ok else "reject",
         "followups": [],
     }

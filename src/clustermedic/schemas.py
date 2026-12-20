@@ -104,68 +104,144 @@ class IncidentIn(BaseModel):
 
 # ------------------------------------------------------------------- LLM draft outputs
 class Draft(BaseModel):
+    """A form that a model fills in.
+
+    A model server only blocks output that does not fit the form. It does not tell the model what the
+    fields are for, so the form is also written into the prompt.
+    """
+
     model_config = ConfigDict(extra="forbid")
+
+    @classmethod
+    def form(cls) -> dict[str, Any]:
+        """JSON schema with every field required: models skip what they may skip, even the main result."""
+        schema = cls.model_json_schema()
+        for part in [schema, *schema.get("$defs", {}).values()]:
+            if "properties" in part:
+                part["required"] = list(part["properties"])
+        return schema
+
+    @classmethod
+    def instructions(cls) -> str:
+        """The form in words."""
+        schema = cls.form()
+        lines = _describe(schema, schema.get("$defs", {}), "")
+        return "Your reply is one JSON object with exactly these fields, in this order:\n" + "\n".join(lines)
+
+
+def _describe(part: dict[str, Any], defs: dict[str, Any], indent: str) -> list[str]:
+    lines = []
+    for name, field in part["properties"].items():
+        kind, inner = _kind(field, defs)
+        about = f". {field['description']}" if "description" in field else ""
+        lines.append(f'{indent}- "{name}": {kind}{about}')
+        if inner:
+            lines += _describe(inner, defs, indent + "  ")
+    return lines
+
+
+def _kind(field: dict[str, Any], defs: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
+    """The type of a field in words, and the form inside it if there is one."""
+    if "$ref" in field:
+        field = defs[field["$ref"].rsplit("/", 1)[-1]]
+    if "enum" in field:
+        few = len(field["enum"]) <= 5
+        return ("one of " + ", ".join(field["enum"]) if few else "one of the category names above"), None
+    if field.get("type") == "array":
+        kind, inner = _kind(field["items"], defs)
+        return f"list of at most {field['maxItems']}, each {'with these fields' if inner else kind}", inner
+    if field.get("type") == "object":
+        return "object", field if "properties" in field else None
+    if field.get("type") == "string":
+        return f"text of at most {field['maxLength']} characters" if "maxLength" in field else "text", None
+    return {"boolean": "true or false", "number": "number from 0 to 1"}[field["type"]], None
 
 
 class Assignment(Draft):
     agent: SpecialistName
-    question: str = Field(max_length=400)
+    question: str = Field(max_length=400, description="One specific question")
 
 
 class PlanDraft(Draft):
-    hypotheses: list[RootCause] = Field(max_length=5)
-    assignments: list[Assignment] = Field(max_length=4)
+    hypotheses: list[RootCause] = Field(max_length=5, description="Most likely first")
+    assignments: list[Assignment] = Field(max_length=4, description="One for each specialist that should work")
 
 
 class ToolCallDraft(Draft):
-    tool: str = Field(max_length=60)
-    args: dict[str, Any] = Field(default_factory=dict)
+    tool: str = Field(max_length=60, description="Name from the list of available tools")
+    args: dict[str, Any] = Field(default_factory=dict, description="The arguments of that tool")
 
 
 class FindingDraft(Draft):
-    claim: str = Field(max_length=500)
-    cites: list[str] = Field(max_length=6, description="Evidence IDs such as L3")
+    claim: str = Field(max_length=500, description="One fact, and what it says about the cause")
+    cites: list[str] = Field(max_length=6, description="Evidence IDs of the lines that show it, such as L3")
     confidence: float = Confidence
 
 
 class AgentTurnDraft(Draft):
     """One turn of a specialist: ask for more tool calls, or finish with findings."""
 
-    reasoning: str = Field(max_length=800)
-    tool_calls: list[ToolCallDraft] = Field(default_factory=list, max_length=3)
-    findings: list[FindingDraft] = Field(default_factory=list, max_length=6)
-    done: bool
+    reasoning: str = Field(max_length=800, description="Your private notes. No other agent reads them")
+    tool_calls: list[ToolCallDraft] = Field(
+        default_factory=list, max_length=3, description="What you still need to look up. Empty if you have enough"
+    )
+    findings: list[FindingDraft] = Field(
+        default_factory=list,
+        max_length=6,
+        description="Everything you found out, most important first. The other agents see only this, so it must "
+        "not be empty when tool_calls is empty",
+    )
+    done: bool = Field(description="True when you need no more tools")
 
 
 class Alternative(Draft):
     category: RootCause
-    why_less_likely: str = Field(max_length=300)
+    why_less_likely: str = Field(max_length=300, description="One sentence")
 
 
 class DiagnosisDraft(Draft):
-    summary: str = Field(max_length=900)
-    causal_chain: list[str] = Field(max_length=6)
-    category: RootCause
-    cites: list[str] = Field(max_length=8)
+    summary: str = Field(max_length=900, description="What happened and why, in two or three sentences")
+    causal_chain: list[str] = Field(max_length=6, description="Short steps from the cause to the reported symptom")
+    category: RootCause = Field(description="The root cause")
+    cites: list[str] = Field(
+        max_length=8,
+        description="Evidence IDs of the one to four lines that show this cause, strongest first. Leave out lines "
+        "that only show normal behaviour",
+    )
     confidence: float = Confidence
-    alternatives: list[Alternative] = Field(max_length=3)
+    alternatives: list[Alternative] = Field(max_length=3, description="The next most plausible, best first")
+
+
+class LineCheck(Draft):
+    cite: str = Field(max_length=20, description="Evidence ID of the cited line")
+    shows: str = Field(max_length=250, description="What this line says happened")
+    supports: bool = Field(description="True if that fits the category under review")
 
 
 class VerdictDraft(Draft):
-    reason: str = Field(max_length=600)
-    unsupported_cites: list[str] = Field(default_factory=list, max_length=8)
+    checks: list[LineCheck] = Field(max_length=8, description="Every cited line, one by one")
+    reason: str = Field(
+        max_length=600, description="One or two sentences: what speaks for this category and what against it"
+    )
     decision: Literal["accept", "reject", "need_more_evidence"]
-    followups: list[Assignment] = Field(default_factory=list, max_length=3)
+    followups: list[Assignment] = Field(
+        default_factory=list,
+        max_length=3,
+        description="Only with need_more_evidence: which specialist should look up which missing fact",
+    )
 
 
 class ActionDraft(Draft):
     action_id: Literal["scale_down", "requeue_with", "drain_node", "open_ticket"]
-    params: dict[str, Any] = Field(default_factory=dict)
-    rationale: str = Field(max_length=400)
+    params: dict[str, Any] = Field(default_factory=dict, description="The parameters that the catalogue lists")
+    rationale: str = Field(max_length=400, description="Why this fixes the cause")
 
 
 class RemediationDraft(Draft):
     actions: list[ActionDraft] = Field(max_length=3)
+
+
+FORMS: tuple[type[Draft], ...] = (PlanDraft, AgentTurnDraft, DiagnosisDraft, VerdictDraft, RemediationDraft)
 
 
 # ------------------------------------------------------------------------- domain
