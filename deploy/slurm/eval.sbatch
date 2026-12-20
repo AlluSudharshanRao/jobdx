@@ -10,8 +10,9 @@
 # reports carry a clean git SHA:
 #   sbatch --account=<account> --partition=<GPU partition> deploy/slurm/eval.sbatch
 # scripts/rehearse_slurm.sh runs this file without a cluster.
-# STAGES picks what to run: main ablations sweep holmes external external-fresh prefix routed. Routed serves a second
+# STAGES picks what to run: main ablations sweep holmes external prefix routed. Routed serves a second
 # model and needs a second GPU: add --gres=gpu:2. ABLATIONS names the configurations of that stage.
+# OUTSIDE_CONFIGS and OUTSIDE_SAMPLES do the same for the outside logs.
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"
 source deploy/slurm/common.sh
@@ -47,9 +48,8 @@ wants sweep && for n in 1 2 4 8 16; do evaluate vllm --repeats 1 --concurrency $
 wants holmes && run "$UV_PROJECT_ENVIRONMENT/bin/python" -m bench.harness.holmes --holmes "$CM_WORK/holmes/bin/holmes" \
   --version "$HOLMES_VERSION" --eval-config configs/eval/vllm.yaml --repeats "$REPEATS" --cases "$CASES" --out "$REPORTS"
 outside() { run "$UV_PROJECT_ENVIRONMENT/bin/python" -m bench.harness.external "$CM_WORK/gpualert-eval" \
-  --eval-config configs/eval/vllm.yaml --out "$REPORTS" "$@"; }
-wants external && outside
-wants external-fresh && outside --fresh
+  --eval-config "configs/eval/$1.yaml" --sample "$2" --transcripts "$CM_WORK/transcripts/$SLURM_JOB_ID-$1-$2.jsonl" --out "$REPORTS"; }
+wants external && for name in ${OUTSIDE_CONFIGS:-vllm}; do for n in ${OUTSIDE_SAMPLES:-1}; do outside "$name" "$n"; done; done
 if wants routed; then
   large=$VLLM_PID
   if [ "$GPUS" = "${GPUS#*,}" ]; then failed+=("routed: this job has only one GPU")

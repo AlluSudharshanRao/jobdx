@@ -67,6 +67,8 @@ class PipelineConfig(Strict):
     mode: Literal["multi", "single"] = "multi"
     verifier: bool = True
     knowledge: bool = True
+    second_look: bool = True  # accept a doubted diagnosis when a second round confirms it
+    blind_check: bool = False  # a reader who does not know the diagnosis must name the same category
     max_investigation_loops: int = 2
     max_rejects: int = 2
 
@@ -81,6 +83,7 @@ class AppConfig(Strict):
     pipeline: PipelineConfig = Field(default_factory=PipelineConfig)
     actions: ActionPolicy = Field(default_factory=ActionPolicy)
     prompts_version: str = "v2"
+    prompt_overrides: dict[str, str] = Field(default_factory=dict)  # prompt name -> version, for experiments
     label: str = ""  # names a difference the config cannot express, such as a server flag
     tool_timeout_s: float = 10.0
     mcp_servers: dict[str, str] = Field(default_factory=dict)  # name -> URL; empty = in-process fakes
@@ -94,6 +97,8 @@ class AppConfig(Strict):
             for key in ("base_url", "api_key_env", "energy_url"):
                 backend.pop(key, None)
         data["prompts"] = prompt_hashes(self.prompts_version)
+        for name, version in self.prompt_overrides.items():
+            data["prompts"][f"override:{name}"] = prompt_hashes(version)[f"{name}.{version}.md"]
         return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:12]
 
 
@@ -116,10 +121,11 @@ def _merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def load_prompt(role: str, version: str) -> str:
+def load_prompt(role: str, version: str, overrides: dict[str, str] | None = None) -> str:
     folder = ROOT / "prompts"
+    own = (overrides or {}).get(role, version)
     shared = (folder / f"_shared.{version}.md").read_text(encoding="utf-8")
-    return shared + "\n" + (folder / f"{role}.{version}.md").read_text(encoding="utf-8")
+    return shared + "\n" + (folder / f"{role}.{own}.md").read_text(encoding="utf-8")
 
 
 def prompt_hashes(version: str) -> dict[str, str]:

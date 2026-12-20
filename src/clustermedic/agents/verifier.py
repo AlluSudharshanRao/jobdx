@@ -17,7 +17,17 @@ from clustermedic.agents.runtime import (
 )
 from clustermedic.agents.specialists import TOOLS
 from clustermedic.core.budget import AgentAllowance, BudgetExceeded
-from clustermedic.schemas import AgentName, Diagnosis, Evidence, EvidenceKind, Finding, Verdict, VerdictDraft
+from clustermedic.gateway.client import Message
+from clustermedic.schemas import (
+    AgentName,
+    Diagnosis,
+    Evidence,
+    EvidenceKind,
+    Finding,
+    ReadingDraft,
+    Verdict,
+    VerdictDraft,
+)
 from clustermedic.tools.toolbox import CallRecord, Toolbox, degraded_servers
 
 _LOG_REF = re.compile(r"^log:(?P<file>.+)#L(?P<line>\d+)$")
@@ -103,6 +113,20 @@ async def verify(
         nothing_against=supported and not any(c in evidence for c in draft.contradicted_by),
     )
     return verdict, toolbox.records
+
+
+async def read_blind(
+    deps: Deps, diagnosis: Diagnosis, evidence: dict[str, Evidence], usage: StepUsage
+) -> str | None:
+    """Ask for a category without saying which one was proposed. Returns the objection, if there is one."""
+    cited = [e for e in evidence.values() if e.id in diagnosis.evidence_ids and e.kind is not EvidenceKind.DOC]
+    lines = "\n".join(render_evidence(e) for e in cited)
+    message = f'Evidence:\n<tool_output tool="evidence.fetch" untrusted="true">\n{lines}\n</tool_output>'
+    messages: list[Message] = [{"role": "user", "content": message}]
+    reading = await ask(deps, "verifier", "reader", messages, ReadingDraft, usage, may_use_reserve=True)
+    if reading.category is diagnosis.category:
+        return None
+    return f"A reader who saw only the evidence chose {reading.category}: {reading.failure}"
 
 
 def _review_request(

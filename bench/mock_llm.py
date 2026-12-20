@@ -210,6 +210,10 @@ def review(text: str) -> dict[str, Any]:
     }
 
 
+def read(text: str) -> dict[str, Any]:
+    return {"failure": "Keyword rules applied.", "category": diagnose(text)["category"]}
+
+
 def remediate(text: str) -> dict[str, Any]:
     found = re.search(r"Accepted diagnosis: (\w+)", text)
     category = found.group(1) if found else "unknown"
@@ -233,6 +237,7 @@ ANSWERS = {
     "AgentTurnDraft": turn,
     "DiagnosisDraft": diagnose,
     "VerdictDraft": review,
+    "ReadingDraft": read,
     "RemediationDraft": remediate,
 }
 

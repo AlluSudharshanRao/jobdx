@@ -376,3 +376,16 @@ def test_local_and_eval_configs_load() -> None:
 
     hashes = {p.stem: load_config(p).config_hash() for p in (ROOT / "configs" / "eval").glob("*.yaml")}
     assert len(set(hashes.values())) == len(hashes), "each experiment needs its own config hash"
+
+
+async def test_a_blind_reader_who_disagrees_blocks_the_diagnosis(make: Make, cases: Cases) -> None:
+    def brain(schema: str, prompt: str) -> Any:
+        if schema == "ReadingDraft":
+            assert "cuda_oom_batch" not in prompt, "the reader must not be told the diagnosis"
+            return {"failure": "Something else.", "category": "unknown"}
+        return keyword_brain(schema, prompt)
+
+    orchestrator = make(brain)
+    orchestrator.config.pipeline.blind_check = True
+    _, state, ctx = await investigate(orchestrator, cases["OOM-01"])
+    assert state is State.ESCALATED and "reader" in (ctx.escalation_reason or "")

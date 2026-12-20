@@ -55,7 +55,8 @@ async def ask[T: Draft](
     may_use_reserve: bool = False,
 ) -> T:
     """One structured model call. Invalid output is retried once with the validation error."""
-    instructions = load_prompt(prompt, deps.config.prompts_version) + "\n" + schema.instructions()
+    text = load_prompt(prompt, deps.config.prompts_version, deps.config.prompt_overrides)
+    instructions = text + "\n" + schema.instructions()
     system: Message = {"role": "system", "content": instructions}
     conversation = [system, *messages]
     for attempt in range(2):

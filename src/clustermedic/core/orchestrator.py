@@ -21,7 +21,7 @@ from clustermedic.agents.remediation import plan_remediation
 from clustermedic.agents.runtime import Deps, StepFailed, StepUsage
 from clustermedic.agents.specialists import SpecialistRun
 from clustermedic.agents.supervisor import default_plan, make_plan, partial_diagnosis, synthesize
-from clustermedic.agents.verifier import verify
+from clustermedic.agents.verifier import read_blind, verify
 from clustermedic.config import AppConfig
 from clustermedic.core.budget import Budget, BudgetExceeded, Usage
 from clustermedic.core.state import WORKER_STATES, State
@@ -282,13 +282,20 @@ class Orchestrator:
             ctx.verdict, step.records = await verify(deps, ctx.diagnosis, ctx.findings, ctx.evidence, step.usage)
             step.output = ctx.verdict.model_dump(mode="json")
         if (
-            ctx.verdict.decision == "need_more_evidence"
+            self.config.pipeline.second_look
+            and ctx.verdict.decision == "need_more_evidence"
             and ctx.verdict.nothing_against
             and ctx.doubted == ctx.diagnosis.category
         ):
             # A second investigation came to the same answer, and still no line speaks against it. Wanting more
             # detail is then no reason to hold it back: a person decides about the fix.
             ctx.verdict.decision = "accept"
+        if ctx.verdict.decision == "accept" and self.config.pipeline.blind_check:
+            async with self._step(deps, AgentName.VERIFIER, State.VERIFYING, 100 + ctx.round, request) as step:
+                objection = await read_blind(deps, ctx.diagnosis, ctx.evidence, step.usage)
+                step.output = {"objection": objection}
+            if objection:
+                ctx.verdict = Verdict(decision="reject", reason=objection)
         if ctx.verdict.decision == "accept":
             # Keep only evidence the verifier stands behind.
             drop = {ctx.evidence[a].id for a in ctx.verdict.unsupported if a in ctx.evidence}

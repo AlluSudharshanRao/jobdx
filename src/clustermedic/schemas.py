@@ -236,6 +236,11 @@ class VerdictDraft(Draft):
     )
 
 
+class ReadingDraft(Draft):
+    failure: str = Field(max_length=300, description="What these lines say went wrong, in plain words")
+    category: RootCause = Field(description="The category whose description says exactly that, or unknown")
+
+
 class ActionDraft(Draft):
     action_id: Literal["scale_down", "requeue_with", "drain_node", "open_ticket"]
     params: dict[str, Any] = Field(default_factory=dict, description="The parameters that the catalogue lists")
@@ -246,7 +251,14 @@ class RemediationDraft(Draft):
     actions: list[ActionDraft] = Field(max_length=3)
 
 
-FORMS: tuple[type[Draft], ...] = (PlanDraft, AgentTurnDraft, DiagnosisDraft, VerdictDraft, RemediationDraft)
+FORMS: tuple[type[Draft], ...] = (
+    PlanDraft,
+    AgentTurnDraft,
+    DiagnosisDraft,
+    VerdictDraft,
+    ReadingDraft,
+    RemediationDraft,
+)
 
 
 # ------------------------------------------------------------------------- domain

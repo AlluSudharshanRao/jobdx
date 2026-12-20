@@ -16,6 +16,7 @@ import argparse
 import asyncio
 import json
 import random
+import re
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -36,16 +37,21 @@ MAPPING = {
 }
 
 
-def pick(rows: list[dict[str, Any]], per_mode: int, fresh: bool, seed: int = 7) -> list[dict[str, Any]]:
-    """``fresh`` picks only rows that the first sample did not use, for testing a change on unseen logs."""
-    first = random.Random(seed).sample(rows, min(per_mode, len(rows)))
-    if not fresh:
-        return first
-    rest = [r for r in rows if r not in first]
-    return random.Random(seed + 1).sample(rest, min(per_mode, len(rest)))
+def pick(rows: list[dict[str, Any]], per_mode: int, sample: int) -> list[dict[str, Any]]:
+    """Samples are numbered from 1 and share no log, so a change can be tested on logs that nobody has seen."""
+    chosen: list[dict[str, Any]] = []
+    for number in range(sample):
+        rows = [r for r in rows if r not in chosen]
+        chosen = random.Random(7 + number).sample(rows, min(per_mode, len(rows)))
+    return chosen
 
 
-def convert(corpus: Path, out: Path, per_mode: int, fresh: bool = False) -> dict[str, str]:
+def without_label(text: str) -> str:
+    """Injected failures begin with a line such as ``[inject] mode=oom_killer``, which gives the answer away."""
+    return re.sub(r"^\[inject\] mode=.*\n?", "", text, flags=re.M)
+
+
+def convert(corpus: Path, out: Path, per_mode: int, sample: int = 1) -> dict[str, str]:
     """Write a sample of the corpus as benchmark cases. Returns case ID to GPUAlert mode."""
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for line in (corpus / "corpus" / "labels.jsonl").read_text(encoding="utf-8").splitlines():
@@ -53,7 +59,7 @@ def convert(corpus: Path, out: Path, per_mode: int, fresh: bool = False) -> dict
         groups[row["mode"]].append(row)
     modes: dict[str, str] = {}
     for mode in sorted(groups):
-        for row in pick(groups[mode], per_mode, fresh):
+        for row in pick(groups[mode], per_mode, sample):
             index = len(modes) + 1
             case_id = f"EXT-{index:03d}"
             source = (corpus / row["log_path"]).resolve()
@@ -63,7 +69,7 @@ def convert(corpus: Path, out: Path, per_mode: int, fresh: bool = False) -> dict
             modes[case_id] = mode
             folder = out / case_id
             (folder / "logs").mkdir(parents=True)
-            text = source.read_bytes().decode("utf-8", errors="replace")
+            text = without_label(source.read_bytes().decode("utf-8", errors="replace"))
             (folder / "logs" / "train.log").write_text(text, encoding="utf-8")
             case = {
                 "id": case_id,
@@ -101,16 +107,18 @@ def main() -> None:
     parser.add_argument("corpus", type=Path)
     parser.add_argument("--eval-config", type=Path, default=ROOT / "configs" / "eval" / "default.yaml")
     parser.add_argument("--per-mode", type=int, default=10)
-    parser.add_argument("--fresh", action="store_true", help="a second sample, without the logs of the first")
+    parser.add_argument("--sample", type=int, default=1, help="1, 2 or 3; samples share no log")
+    parser.add_argument("--transcripts", type=Path, help="also write every prompt and answer to this file")
     parser.add_argument("--concurrency", type=int, default=6)
     parser.add_argument("--out", type=Path, default=ROOT / "reports")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-        modes = convert(args.corpus, Path(folder), args.per_mode, args.fresh)
-        run = asyncio.run(run_eval(args.eval_config, "all", 1, args.concurrency, None, Path(folder)))
-    sample = "gpualert-fresh" if args.fresh else "gpualert"
-    run.run_id = run.run_id.replace(run.config_name, f"{sample}-{run.config_name}")
-    run.cases = f"GPUAlert corpus, {'second' if args.fresh else 'first'} sample, {args.per_mode} per failure mode"
+        modes = convert(args.corpus, Path(folder), args.per_mode, args.sample)
+        run = asyncio.run(
+            run_eval(args.eval_config, "all", 1, args.concurrency, None, Path(folder), args.transcripts)
+        )
+    run.run_id = run.run_id.replace(run.config_name, f"gpualert{args.sample}-{run.config_name}", 1)
+    run.cases = f"GPUAlert corpus, sample {args.sample}, {args.per_mode} per failure mode, label line removed"
     path = report.write(run, args.out)
     table = by_mode(run, modes)
     with path.open("a", encoding="utf-8", newline="\n") as f:
