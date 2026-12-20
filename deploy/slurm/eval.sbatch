@@ -10,8 +10,8 @@
 # reports carry a clean git SHA:
 #   sbatch --account=<account> --partition=<GPU partition> deploy/slurm/eval.sbatch
 # scripts/rehearse_slurm.sh runs this file without a cluster.
-# STAGES picks what to run: main ablations sweep holmes external prefix routed. Routed serves a second model and
-# needs a second GPU: add --gres=gpu:2.
+# STAGES picks what to run: main ablations sweep holmes external external-fresh prefix routed. Routed serves a second
+# model and needs a second GPU: add --gres=gpu:2. ABLATIONS names the configurations of that stage.
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"
 source deploy/slurm/common.sh
@@ -39,15 +39,17 @@ start_vllm "$MODEL" "$REVISION" 8000 0.90 --enable-prefix-caching || exit 1
 echo "energy counter: $(curl -sf http://127.0.0.1:9410/energy_total || echo "MISSING, so energy will be reported as not measured")"
 wants main && evaluate vllm --repeats "$REPEATS"
 if wants ablations; then
-  for name in vllm-no-verifier vllm-no-knowledge vllm-single-agent; do
+  for name in ${ABLATIONS:-vllm-no-verifier vllm-no-knowledge vllm-single-agent}; do
     evaluate "$name" --repeats "$REPEATS"
   done
 fi
 wants sweep && for n in 1 2 4 8 16; do evaluate vllm --repeats 1 --concurrency $n; done
 wants holmes && run "$UV_PROJECT_ENVIRONMENT/bin/python" -m bench.harness.holmes --holmes "$CM_WORK/holmes/bin/holmes" \
   --version "$HOLMES_VERSION" --eval-config configs/eval/vllm.yaml --repeats "$REPEATS" --cases "$CASES" --out "$REPORTS"
-wants external && run "$UV_PROJECT_ENVIRONMENT/bin/python" -m bench.harness.external "$CM_WORK/gpualert-eval" \
-  --eval-config configs/eval/vllm.yaml --out "$REPORTS"
+outside() { run "$UV_PROJECT_ENVIRONMENT/bin/python" -m bench.harness.external "$CM_WORK/gpualert-eval" \
+  --eval-config configs/eval/vllm.yaml --out "$REPORTS" "$@"; }
+wants external && outside
+wants external-fresh && outside --fresh
 if wants routed; then
   large=$VLLM_PID
   if [ "$GPUS" = "${GPUS#*,}" ]; then failed+=("routed: this job has only one GPU")

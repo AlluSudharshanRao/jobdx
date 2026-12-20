@@ -36,7 +36,16 @@ MAPPING = {
 }
 
 
-def convert(corpus: Path, out: Path, per_mode: int, seed: int = 7) -> dict[str, str]:
+def pick(rows: list[dict[str, Any]], per_mode: int, fresh: bool, seed: int = 7) -> list[dict[str, Any]]:
+    """``fresh`` picks only rows that the first sample did not use, for testing a change on unseen logs."""
+    first = random.Random(seed).sample(rows, min(per_mode, len(rows)))
+    if not fresh:
+        return first
+    rest = [r for r in rows if r not in first]
+    return random.Random(seed + 1).sample(rest, min(per_mode, len(rest)))
+
+
+def convert(corpus: Path, out: Path, per_mode: int, fresh: bool = False) -> dict[str, str]:
     """Write a sample of the corpus as benchmark cases. Returns case ID to GPUAlert mode."""
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for line in (corpus / "corpus" / "labels.jsonl").read_text(encoding="utf-8").splitlines():
@@ -44,8 +53,7 @@ def convert(corpus: Path, out: Path, per_mode: int, seed: int = 7) -> dict[str, 
         groups[row["mode"]].append(row)
     modes: dict[str, str] = {}
     for mode in sorted(groups):
-        rows = groups[mode]
-        for row in random.Random(seed).sample(rows, min(per_mode, len(rows))):
+        for row in pick(groups[mode], per_mode, fresh):
             index = len(modes) + 1
             case_id = f"EXT-{index:03d}"
             source = (corpus / row["log_path"]).resolve()
@@ -93,14 +101,16 @@ def main() -> None:
     parser.add_argument("corpus", type=Path)
     parser.add_argument("--eval-config", type=Path, default=ROOT / "configs" / "eval" / "default.yaml")
     parser.add_argument("--per-mode", type=int, default=10)
+    parser.add_argument("--fresh", action="store_true", help="a second sample, without the logs of the first")
     parser.add_argument("--concurrency", type=int, default=6)
     parser.add_argument("--out", type=Path, default=ROOT / "reports")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-        modes = convert(args.corpus, Path(folder), args.per_mode)
+        modes = convert(args.corpus, Path(folder), args.per_mode, args.fresh)
         run = asyncio.run(run_eval(args.eval_config, "all", 1, args.concurrency, None, Path(folder)))
-    run.run_id = run.run_id.replace(run.config_name, f"gpualert-{run.config_name}")
-    run.cases = f"GPUAlert corpus, {args.per_mode} per failure mode, seed 7"
+    sample = "gpualert-fresh" if args.fresh else "gpualert"
+    run.run_id = run.run_id.replace(run.config_name, f"{sample}-{run.config_name}")
+    run.cases = f"GPUAlert corpus, {'second' if args.fresh else 'first'} sample, {args.per_mode} per failure mode"
     path = report.write(run, args.out)
     table = by_mode(run, modes)
     with path.open("a", encoding="utf-8", newline="\n") as f:
