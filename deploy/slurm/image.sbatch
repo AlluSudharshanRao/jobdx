@@ -19,5 +19,10 @@ df -hT "$APPTAINER_TMPDIR"
 "$CONTAINER" build --force --mksquashfs-args "-processors ${SLURM_CPUS_PER_TASK:-4} -mem 8G" "$VLLM_SIF.part" "$VLLM_IMAGE"
 "$CONTAINER" exec --cleanenv --no-home "$VLLM_SIF.part" \
   python3 -c 'from importlib.metadata import version; print("vllm", version("vllm"), "torch", version("torch"))'
+# Starting the server needs a GPU. This only checks that this version knows the options in common.sh.
+options=$("$CONTAINER" exec --cleanenv --no-home "$VLLM_SIF.part" vllm serve --help=all 2>&1 || true)
+for flag in $(sed -n '/vllm serve/,/logs/p' deploy/slurm/common.sh | grep -oE -- '--[a-z][a-z-]+' | sort -u) --enable-prefix-caching; do
+  grep -q -- "$flag" <<<"$options" || echo "WARNING: vllm serve does not list $flag"
+done
 mv "$VLLM_SIF.part" "$VLLM_SIF"
 ls -lh "$VLLM_SIF"
