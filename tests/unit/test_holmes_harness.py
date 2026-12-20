@@ -82,14 +82,17 @@ async def test_proxy_repeats_a_request_whose_connection_was_dropped() -> None:
         arrived += 1
         if arrived == 1:
             raise httpx.ReadError("connection closed")
-        return httpx.Response(200, json={"usage": {"prompt_tokens": 7, "completion_tokens": 3}})
+        message = {"role": "assistant", "tool_calls": [{"id": "a"}, {"id": "b"}]}
+        usage = {"prompt_tokens": 7, "completion_tokens": 3}
+        return httpx.Response(200, json={"choices": [{"message": message}], "usage": usage})
 
     model = httpx.AsyncClient(transport=httpx.MockTransport(model_server))
     proxy = holmes.MeteringProxy(Backend("vllm", BackendConfig(base_url="http://model/v1"), model))
     async with httpx.AsyncClient(transport=httpx.ASGITransport(proxy.app()), base_url="http://proxy") as client:
         reply = await client.post("/v1/chat/completions", json={}, headers={"Authorization": "Bearer OOM-01:0"})
     assert (reply.status_code, arrived) == (200, 2)
-    assert proxy.usage["OOM-01:0"] == {"tokens_in": 7, "tokens_out": 3, "llm_calls": 1, "answered": 1}
+    counted = {"tokens_in": 7, "tokens_out": 3, "llm_calls": 1, "tool_calls": 2, "answered": 1}
+    assert proxy.usage["OOM-01:0"] == counted
 
 
 async def test_proxy_tells_a_refused_request_from_an_answer() -> None:

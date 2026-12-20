@@ -188,7 +188,10 @@ class MeteringProxy:
                 try:
                     reply = await self.forward(body)
                     if reply.status_code == 200:
-                        usage = reply.json().get("usage") or {}
+                        data = reply.json()
+                        usage = data.get("usage") or {}
+                        message = (data.get("choices") or [{}])[0].get("message") or {}
+                        self.usage[case]["tool_calls"] += len(message.get("tool_calls") or [])
                         tokens_out = int(usage.get("completion_tokens") or 0)
                         self.usage[case]["tokens_in"] += int(usage.get("prompt_tokens") or 0)
                         self.usage[case]["tokens_out"] += tokens_out
@@ -336,6 +339,7 @@ async def run(args: argparse.Namespace) -> EvalRun:
                 correct_top3=top3_ok,
                 latency_s=last - first if text else limit,
                 llm_calls=used["llm_calls"],
+                tool_calls=used["tool_calls"],
                 tokens_in=used["tokens_in"],
                 tokens_out=used["tokens_out"],
                 cost_usd=cost_usd(backend.config, used["tokens_in"], used["tokens_out"], share),
