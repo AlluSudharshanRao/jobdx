@@ -1,6 +1,6 @@
 # Decision log
 
-One entry per choice that was not obvious. All entries are from 19 December 2026.
+One entry per choice that was not obvious. All entries are from 19 and 20 December 2026.
 The stories behind many of them are in [BUILD_JOURNAL.md](BUILD_JOURNAL.md).
 
 ## Answers to the spec's open questions
@@ -60,3 +60,18 @@ The stories behind many of them are in [BUILD_JOURNAL.md](BUILD_JOURNAL.md).
 | 30 | HolmesGPT's time runs from its first model request to the last reply | Time of the whole command | Its start-up takes tens of seconds and is not diagnosis |
 | 31 | Both systems are metered by the same code | Each tool's own numbers | Otherwise the token and energy figures are not comparable |
 | 32 | GPUAlert modes outside our categories count as correct only when we answer `unknown` | Drop those logs | Knowing when not to answer is part of the job |
+
+## After the first run with a real model
+
+| # | Decision | Alternatives | Reason |
+| --- | --- | --- | --- |
+| 33 | The answer form is explained in the prompt, and every field is required | Rely on the JSON schema, as before | vLLM enforces a schema and does not show it to the model. Specialists left `findings` empty in 13 of 20 log analyses |
+| 34 | A specialist that reports nothing is asked once more | Take silence as "finished" | Its notes often held the answer |
+| 35 | The verifier checks every cited line and gives a reason before it decides | Decision with a free reason | It had never given a reason. Now its refusals can be read and judged |
+| 36 | A doubted diagnosis is accepted if a second round gives the same answer and nothing speaks against it | Accept at once, or always escalate | Accepting at once let wrong answers through. Always escalating sent correct ones to a person |
+| 37 | Failures were studied in 16 cases, and the other 15 were kept to test the change (`bench/splits.yaml`) | Study all cases | A change that is fitted to the test proves nothing |
+| 38 | Version 2 is tested on a second sample of GPUAlert logs | The first sample again | The results of the first sample, by type of failure, had been read |
+| 39 | HolmesGPT gets the model's real limits, the incident in our agents' words, and repeated requests after a lost connection | Its defaults | Each of these had cost it points through our setup |
+| 40 | Energy is read only from the GPUs of the job, and each model server names its own | Sum over the node | A shared node would add other people's work |
+| 41 | The container image is built in a CPU job | On the login node | Login nodes allow 3 GB of memory per user |
+| 42 | Version 1 stays available: prompts `*.v1.md` and the git tag `pipeline-v1` | Replace it | Its results can be reproduced |

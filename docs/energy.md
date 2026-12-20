@@ -33,6 +33,16 @@ On an RTX 5060 Laptop GPU (driver 610.71), 19 December 2026:
 The GPU was idle in that check, so the joules say nothing about a model. They show that the attribution loses
 and invents nothing.
 
+## Check under a real load
+
+Run `20261220-023508-vllm-e2f36c`, Qwen2.5-14B on an L40S, 93 incidents, four at a time, 98% GPU utilisation:
+
+- The shares of the 93 incidents add up to 398.0 kJ.
+- A separate program read the GPU's power every 5 s. Its mean, 313 W, times the 1,283 s of the run gives 402 kJ.
+
+So the attribution agrees with an independent measurement to about 1%. The samples began five minutes after the
+run did, and are in `reports/gpu/gpu-samples-27247487.csv`.
+
 ## Limits
 
 - **Resolution.** With a step of about 100 ms, the energy of one very short call is uncertain. Incidents last

@@ -167,11 +167,19 @@ continues from that state and reuses specialist steps that already finished.
 | Remediation planner | the action catalogue, as text | Up to three proposals |
 
 Specialists run at the same time. Each starts with fixed tool calls that every investigation needs, then
-may ask for more, up to 8 calls, 3 turns and 60 seconds. Prompts are versioned files in `prompts/`, and
-their hashes are part of the configuration hash.
+may ask for more, up to 8 calls, 3 turns and 60 seconds. One that reports no finding is asked once more.
 
-**Fixed rules of the verifier**, applied before any model is asked. It rejects a diagnosis that cites
-nothing valid, whose evidence no longer exists at its source, or that cites only runbooks.
+**Prompts and answer forms.** Prompts are versioned files in `prompts/`. Every answer is a form, a Pydantic class in
+`schemas.py` whose name ends in `Draft`. From that class come the JSON schema that vLLM enforces, with every field
+required, and the explanation of each field that is added to the prompt. vLLM does not show the schema to the model,
+so a field without a description is a field that the model has to guess. The hashes of prompts and forms are part of
+the configuration hash.
+
+**The verifier** first applies fixed rules. It rejects a diagnosis that cites nothing valid, whose evidence no longer
+exists at its source, or that cites only runbooks. Then a model checks each cited line, names the lines that speak
+against the diagnosis, gives a reason and decides. If it asks for more evidence, there is another round of
+investigation. A second round that gives the same answer, with a supporting line and nothing against it, is accepted.
+Two rejections, or two extra rounds, end in escalation to a person.
 
 ### Root-cause categories
 

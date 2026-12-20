@@ -120,8 +120,11 @@ marked `incomplete`.
 
 **What.** An agent here is a prompt, a set of allowed tools, and a required answer format. There is no magic.
 
-**Why a fixed answer format?** Every reply must match a JSON schema. vLLM can force a model to produce only
-text that fits it. If it still does not fit, the agent gets the error message and one more try.
+**Why a fixed answer format?** Every reply is a form: JSON with named fields. vLLM can force a model to produce
+only text that fits the form. If it still does not fit, the agent gets the error message and one more try.
+
+**The form is also explained in the prompt.** vLLM does not do that, and we learned it the hard way (problem 15). The
+explanation is generated from the same Python class as the schema, so the two cannot disagree.
 
 **Worth knowing.** The first tool calls are made by our code, not chosen by the model. Every log investigation
 starts with the end of the log, so asking a model to decide that would waste a call.
@@ -141,6 +144,10 @@ depend on which agent was faster, prompts would differ on each run, and replay w
 
 **What.** A second opinion in two stages. First fixed rules: is there any valid evidence, does it still exist
 at the source, is it more than runbook text? Then a model is asked to find what is wrong.
+
+**How the model decides.** It goes through the cited lines one by one, names the lines that speak against the
+diagnosis, gives a reason, and then decides. If it only wants more detail, there is one more round of
+investigation. The same answer twice, with nothing against it, is accepted (problem 16).
 
 **Why.** The most expensive mistake is a confident wrong answer, because people act on it.
 
