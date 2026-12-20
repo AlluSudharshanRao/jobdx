@@ -82,7 +82,7 @@ class AppConfig(Strict):
     budgets: BudgetLimits = Field(default_factory=BudgetLimits)
     pipeline: PipelineConfig = Field(default_factory=PipelineConfig)
     actions: ActionPolicy = Field(default_factory=ActionPolicy)
-    prompts_version: str = "v2"
+    prompts_version: str = "v3"
     prompt_overrides: dict[str, str] = Field(default_factory=dict)  # prompt name -> version, for experiments
     label: str = ""  # names a difference the config cannot express, such as a server flag
     tool_timeout_s: float = 10.0

@@ -1,3 +1,4 @@
 # One change against version 2, to find the cause of its overconfidence.
 extends: vllm.yaml
+prompts_version: v2
 prompt_overrides: {verifier: v1}

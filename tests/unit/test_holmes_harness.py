@@ -50,7 +50,7 @@ async def ask(folder: Path, binary: str, limit_s: float) -> str:
 
     case = load_cases(CASES, "smoke")[0]
     return await holmes.ask_holmes(
-        binary, folder / "config.yaml", "m", case, "tag", "v2", 32768, limit_s, first_request
+        binary, folder / "config.yaml", "m", case, "tag", "v3", 32768, limit_s, first_request
     )
 
 
@@ -109,5 +109,5 @@ async def test_proxy_tells_a_refused_request_from_an_answer() -> None:
 def test_holmesgpt_reads_the_incident_in_the_same_words_as_our_agents() -> None:
     """It was once given "external_ref" where our agents read "job_id", and searched for the job by its name."""
     case = load_cases(CASES, "smoke")[0]
-    assert render_incident(case.incident) in holmes.question(case, "v2")
-    assert f"job_id: {case.incident.external_ref}" in holmes.question(case, "v2")
+    assert render_incident(case.incident) in holmes.question(case, "v3")
+    assert f"job_id: {case.incident.external_ref}" in holmes.question(case, "v3")

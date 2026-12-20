@@ -30,4 +30,4 @@ def test_every_field_is_named_in_the_prompt(form: type[Draft]) -> None:
 
 
 def test_a_changed_form_changes_the_prompt_hashes() -> None:
-    assert {f"form:{f.__name__}" for f in FORMS} <= set(prompt_hashes("v2"))
+    assert {f"form:{f.__name__}" for f in FORMS} <= set(prompt_hashes("v3"))
