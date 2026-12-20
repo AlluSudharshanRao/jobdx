@@ -203,6 +203,7 @@ def review(text: str) -> dict[str, Any]:
     ]
     return {
         "checks": checks[:8],
+        "contradicted_by": [],
         "reason": reason,
         "decision": "accept" if ok else "reject",
         "followups": [],

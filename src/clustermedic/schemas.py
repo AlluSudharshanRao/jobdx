@@ -220,6 +220,11 @@ class LineCheck(Draft):
 
 class VerdictDraft(Draft):
     checks: list[LineCheck] = Field(max_length=8, description="Every cited line, one by one")
+    contradicted_by: list[str] = Field(
+        default_factory=list,
+        max_length=4,
+        description="Evidence IDs of lines that speak against this category. Empty if there are none",
+    )
     reason: str = Field(
         max_length=600, description="One or two sentences: what speaks for this category and what against it"
     )

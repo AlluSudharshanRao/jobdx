@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -85,6 +86,27 @@ async def test_followup_question_reaches_the_chosen_specialist(make: Make, cases
 
     _, state, ctx = await investigate(make(curious), cases["OOM-01"])
     assert state is State.AWAITING_APPROVAL and "seen" in asked and ctx.rejects == 0 and ctx.round == 1
+
+
+async def test_a_wish_for_more_detail_does_not_block_a_supported_diagnosis(make: Make, cases: Cases) -> None:
+    def hesitant(schema: str, prompt: str) -> Any:
+        answer = keyword_brain(schema, prompt)
+        return answer | {"decision": "need_more_evidence"} if schema == "VerdictDraft" else answer
+
+    _, state, ctx = await investigate(make(hesitant), cases["OOM-01"])
+    assert state is State.AWAITING_APPROVAL and ctx.round == 0
+
+
+async def test_a_line_against_the_diagnosis_does_block_it(make: Make, cases: Cases) -> None:
+    def objecting(schema: str, prompt: str) -> Any:
+        answer = keyword_brain(schema, prompt)
+        if schema == "VerdictDraft":
+            against = re.findall(r"^\[(\w+)\]", prompt, re.M)[:1]
+            return answer | {"decision": "need_more_evidence", "contradicted_by": against}
+        return answer
+
+    _, state, ctx = await investigate(make(objecting), cases["OOM-01"])
+    assert state is State.ESCALATED and ctx.round == 2
 
 
 async def test_a_conclusion_left_in_the_private_notes_is_asked_for_again(make: Make, cases: Cases) -> None:
