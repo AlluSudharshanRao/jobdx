@@ -1,0 +1,18 @@
+id: HARD-08
+category: unknown
+difficulty: hard
+provenance: synthetic
+tags: []
+description: 'The loss diverges because the learning rate is far too high. Hardware is fine. Not in our list: escalate.'
+incident:
+  source: slurm
+  external_ref: '52096'
+  title: Slurm job train-1b ended FAILED 1:0
+  node: gn108
+expected_evidence:
+  key:
+  - log:train.log#L8
+  supporting:
+  - log:train.log#L3
+acceptable_fixes:
+- action: open_ticket

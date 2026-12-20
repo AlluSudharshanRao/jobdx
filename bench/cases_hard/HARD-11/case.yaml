@@ -1,0 +1,24 @@
+id: HARD-11
+category: cuda_oom_batch
+difficulty: hard
+provenance: synthetic
+tags: []
+description: 'Two problems: a power cap slows the job, and later the batch size causes an out-of-memory error. The
+  failure is the memory error.'
+incident:
+  source: slurm
+  external_ref: '52207'
+  title: Slurm job train-8b-big ended FAILED 1:0
+  node: gn111
+expected_evidence:
+  key:
+  - log:train.log#L26
+  - metric:nvml.throttle/gn111#1
+  supporting:
+  - log:train.log#L4
+  - config:job_script#L8
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - batch_size
+  - gradient_accumulation_steps

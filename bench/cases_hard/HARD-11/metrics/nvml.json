@@ -1,0 +1,13 @@
+{
+ "energy": [],
+ "throttle": [
+  {
+   "gpu": 0,
+   "reason": "sw_power_cap",
+   "active": "71%",
+   "min_sm_clock_mhz": 870,
+   "max_temp_c": 61
+  }
+ ],
+ "xid": []
+}

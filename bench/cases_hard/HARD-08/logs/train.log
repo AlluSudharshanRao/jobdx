@@ -1,0 +1,8 @@
+2026-12-14 08:00:02 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:04 INFO trainer: loaded model meta-llama/Llama-3.2-1B (1.24B params) dtype=bfloat16
+2026-12-14 08:00:05 INFO trainer: optimizer=adamw lr=3e-2 warmup_steps=0
+2026-12-14 08:00:06 INFO trainer: step=10 loss=2.4130
+2026-12-14 08:00:06 INFO trainer: step=20 loss=7.9012
+2026-12-14 08:00:10 INFO trainer: step=30 loss=184.2203
+2026-12-14 08:00:11 INFO trainer: step=40 loss=nan
+RuntimeError: loss is NaN for 20 consecutive steps, stopping

@@ -21,6 +21,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent
 CASES = ROOT / "cases"
+HARD = ROOT / "cases_hard"  # kept apart, so that results on the 31 cases stay comparable
 START = datetime(2026, 12, 14, 8, 0, 0, tzinfo=UTC)
 
 Phase = tuple[int, float, float]  # number of samples, level, jitter
@@ -112,10 +113,10 @@ def healthy(gpus: int, gpu_gb: int) -> dict[str, list[Phase]]:
     return base
 
 
-def build(case: Case, index: int) -> None:
+def build(case: Case, index: int, root: Path = CASES) -> None:
     rng = random.Random(case.id)
     marks = Marks()
-    folder = CASES / case.id
+    folder = root / case.id
     node = f"gn{index:03d}"
     job_id = f"{48_100 + index * 37}"
     incident: dict[str, Any] = {
@@ -184,13 +185,15 @@ def build(case: Case, index: int) -> None:
 
 
 def main() -> None:
-    from bench.case_defs import ALL
+    from bench import case_defs, hard_defs
 
-    if CASES.exists():
-        shutil.rmtree(CASES)
-    for index, case in enumerate(ALL, start=1):
-        build(case, index)
-    print(f"wrote {len(ALL)} cases to {CASES}")
+    # Hard cases are numbered from 101, so that their job IDs and node names differ from the first 31.
+    for root, cases, first in ((CASES, case_defs.ALL, 1), (HARD, hard_defs.ALL, 101)):
+        if root.exists():
+            shutil.rmtree(root)
+        for index, case in enumerate(cases, start=first):
+            build(case, index, root)
+        print(f"wrote {len(cases)} cases to {root}")
 
 
 if __name__ == "__main__":

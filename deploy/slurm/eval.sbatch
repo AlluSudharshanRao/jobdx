@@ -12,7 +12,8 @@
 # scripts/rehearse_slurm.sh runs this file without a cluster.
 # STAGES picks what to run: main ablations sweep holmes external prefix routed. Routed serves a second
 # model and needs a second GPU: add --gres=gpu:2. ABLATIONS names the configurations of that stage.
-# OUTSIDE_CONFIGS and OUTSIDE_SAMPLES do the same for the outside logs.
+# OUTSIDE_CONFIGS and OUTSIDE_SAMPLES do the same for the outside logs. HARD=1 uses bench/cases_hard instead of
+# bench/cases in the main, ablations and holmes stages.
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"
 source deploy/slurm/common.sh
@@ -26,7 +27,7 @@ mkdir -p "$CM_WORK/logs" "$REPORTS"
 trap 'kill $(jobs -p) 2>/dev/null' EXIT
 failed=()
 run() { echo "=== $*"; "$@" || failed+=("$*"); }
-evaluate() { run "$CM" eval --cases "$CASES" --out "$REPORTS" --eval-config "configs/eval/$1.yaml" "${@:2}"; }
+evaluate() { run "$CM" eval ${HARD:+--hard} --cases "$CASES" --out "$REPORTS" --eval-config "configs/eval/$1.yaml" "${@:2}"; }
 wants() { [[ " $STAGES " == *" $1 "* ]]; }
 
 GPUS=${CUDA_VISIBLE_DEVICES:-0}
@@ -46,7 +47,7 @@ if wants ablations; then
 fi
 wants sweep && for n in 1 2 4 8 16; do evaluate vllm --repeats 1 --concurrency $n; done
 wants holmes && run "$UV_PROJECT_ENVIRONMENT/bin/python" -m bench.harness.holmes --holmes "$CM_WORK/holmes/bin/holmes" \
-  --version "$HOLMES_VERSION" --eval-config configs/eval/vllm.yaml --repeats "$REPEATS" --cases "$CASES" --out "$REPORTS"
+  --version "$HOLMES_VERSION" ${HARD:+--hard} --eval-config configs/eval/vllm.yaml --repeats "$REPEATS" --cases "$CASES" --out "$REPORTS"
 outside() { run "$UV_PROJECT_ENVIRONMENT/bin/python" -m bench.harness.external "$CM_WORK/gpualert-eval" \
   --eval-config "configs/eval/$1.yaml" --sample "$2" --transcripts "$CM_WORK/transcripts/$SLURM_JOB_ID-$1-$2.jsonl" --out "$REPORTS"; }
 wants external && for name in ${OUTSIDE_CONFIGS:-vllm}; do for n in ${OUTSIDE_SAMPLES:-1}; do outside "$name" "$n"; done; done

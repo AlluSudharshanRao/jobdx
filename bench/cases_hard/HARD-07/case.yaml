@@ -1,0 +1,19 @@
+id: HARD-07
+category: unknown
+difficulty: hard
+provenance: synthetic
+tags: []
+description: 'The machine''s memory fills because the dataset is loaded into RAM. The GPUs are fine. Not in our
+  list: escalate.'
+incident:
+  source: slurm
+  external_ref: '52059'
+  title: Slurm job train-8b-pre ended OUT_OF_MEMORY 0:125
+  node: gn107
+expected_evidence:
+  key:
+  - log:train.log#L11
+  supporting:
+  - config:job_script#L9
+acceptable_fixes:
+- action: open_ticket

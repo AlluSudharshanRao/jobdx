@@ -1,0 +1,26 @@
+2026-12-14 08:00:02 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:03 WARNING transformers: `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-14 08:00:07 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:10 INFO trainer: per_device_batch_size=112 max_seq_len=1024 grad_accum=1 gradient_checkpointing=True
+2026-12-14 08:00:18 INFO trainer: step=10 loss=2.3358 step_time=0.824s
+2026-12-14 08:00:26 INFO trainer: step=20 loss=2.2772 step_time=0.811s
+2026-12-14 08:00:34 INFO trainer: step=30 loss=2.2023 step_time=0.785s
+2026-12-14 08:00:42 INFO trainer: step=40 loss=2.1348 step_time=0.821s
+2026-12-14 08:00:50 INFO trainer: step=50 loss=2.0751 step_time=0.787s
+2026-12-14 08:00:58 INFO trainer: step=60 loss=2.0169 step_time=0.793s
+2026-12-14 08:01:06 INFO trainer: step=70 loss=1.9740 step_time=0.786s
+2026-12-14 08:01:14 INFO trainer: step=80 loss=1.8999 step_time=0.787s
+2026-12-14 08:01:31 INFO trainer: step=90 loss=1.6031 step_time=1.652s
+2026-12-14 08:01:48 INFO trainer: step=100 loss=1.5523 step_time=1.707s
+2026-12-14 08:02:05 INFO trainer: step=110 loss=1.5023 step_time=1.726s
+2026-12-14 08:02:22 INFO trainer: step=120 loss=1.5015 step_time=1.731s
+2026-12-14 08:02:39 INFO trainer: step=130 loss=1.4456 step_time=1.682s
+2026-12-14 08:02:56 INFO trainer: step=140 loss=1.4017 step_time=1.747s
+2026-12-14 08:03:13 INFO trainer: step=150 loss=1.3792 step_time=1.750s
+2026-12-14 08:03:30 INFO trainer: step=160 loss=1.3073 step_time=1.652s
+2026-12-14 08:03:47 INFO trainer: step=170 loss=1.2813 step_time=1.662s
+2026-12-14 08:04:04 INFO trainer: step=180 loss=1.2397 step_time=1.703s
+2026-12-14 08:04:21 INFO trainer: step=190 loss=1.1977 step_time=1.741s
+2026-12-14 08:04:38 INFO trainer: step=200 loss=1.1455 step_time=1.701s
+2026-12-14 08:04:40 INFO trainer: eval at step 200, switching to the long-sequence eval set
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 4.12 GiB. GPU 0 has a total capacity of 23.64 GiB of which 0.97 GiB is free. Including non-PyTorch memory, this process has 22.66 GiB memory in use.

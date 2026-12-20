@@ -1,0 +1,7 @@
+{
+ "State": "RUNNING",
+ "ExitCode": "0:0",
+ "Elapsed": "01:12:44",
+ "NodeList": "gn102",
+ "AllocTRES": "gres/gpu=2"
+}

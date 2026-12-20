@@ -1,0 +1,22 @@
+id: HARD-02
+category: cpu_bound_input_pipeline
+difficulty: hard
+provenance: synthetic
+tags: []
+description: Heavy image augmentation with one loader worker. The GPUs wait for the CPU. Nothing in the log says
+  so.
+incident:
+  source: slurm
+  external_ref: '51874'
+  title: Job train-vit-l is three times slower than expected
+  node: gn102
+expected_evidence:
+  key:
+  - config:job_script#L8
+  - metric:DCGM_FI_DEV_GPU_UTIL{gpu=0}
+  - metric:node_cpu_utilisation
+  supporting: []
+acceptable_fixes:
+- action: requeue_with
+  overrides_any_of:
+  - num_workers

@@ -1,0 +1,12 @@
+{
+ "energy": [],
+ "throttle": [],
+ "xid": [
+  {
+   "at": "2026-12-14T08:47:10Z",
+   "gpu": 1,
+   "xid": 94,
+   "message": "Contained ECC error"
+  }
+ ]
+}

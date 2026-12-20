@@ -1,0 +1,7 @@
+{
+ "State": "PREEMPTED",
+ "ExitCode": "0:15",
+ "Elapsed": "01:12:44",
+ "NodeList": "gn110",
+ "AllocTRES": "gres/gpu=2"
+}

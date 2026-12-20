@@ -280,7 +280,8 @@ async def run(args: argparse.Namespace) -> EvalRun:
     backend = Backend(model.backend, config.gateway.backends[model.backend], client)
     proxy = MeteringProxy(backend)
     started = datetime.now(UTC)
-    cases = load_cases(CASES, args.cases)
+    root = CASES.with_name("cases_hard") if args.hard else CASES
+    cases = load_cases(root, args.cases)
     slots = asyncio.Semaphore(args.concurrency)
 
     async with Store.temporary() as store:
@@ -288,7 +289,7 @@ async def run(args: argparse.Namespace) -> EvalRun:
         await kb.load_runbooks(ROOT / "docs" / "runbooks")
         apps = [
             (server.streamable_http_app(stateless_http=True, json_response=True), PORTS[name])
-            for name, server in fake_servers(kb).items()
+            for name, server in fake_servers(kb, root).items()
         ]
         services = [
             uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error"))
@@ -357,7 +358,7 @@ async def run(args: argparse.Namespace) -> EvalRun:
             await client.aclose()
 
     return EvalRun(
-        run_id=f"{started:%Y%m%d-%H%M%S}-holmesgpt-{config.config_hash()[:6]}",
+        run_id=f"{started:%Y%m%d-%H%M%S}-holmesgpt-{'hard-' if args.hard else ''}{config.config_hash()[:6]}",
         system=f"holmesgpt {args.version}",
         config_name=args.eval_config.stem,
         config_hash=config.config_hash(),
@@ -366,7 +367,7 @@ async def run(args: argparse.Namespace) -> EvalRun:
         models={"default": f"{model.model_id}@{model.revision or 'unpinned'}"},
         backend_kinds=[backend.config.kind],
         prompt_hashes={},
-        cases=args.cases,
+        cases=f"hard cases ({args.cases})" if args.hard else args.cases,
         repeats=args.repeats,
         concurrency=args.concurrency,
         environment={
@@ -386,6 +387,7 @@ def main() -> None:
     parser.add_argument("--version", default="0.50.0")
     parser.add_argument("--eval-config", type=Path, default=ROOT / "configs" / "eval" / "vllm.yaml")
     parser.add_argument("--cases", default="all")
+    parser.add_argument("--hard", action="store_true", help="use the harder cases in bench/cases_hard")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--out", type=Path, default=ROOT / "reports")

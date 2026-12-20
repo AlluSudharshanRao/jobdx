@@ -1,0 +1,20 @@
+id: HARD-09
+category: unknown
+difficulty: hard
+provenance: synthetic
+tags: []
+description: 'A CUDA device-side assert that looks like a GPU fault. The tokenizer has more tokens than the model''s
+  embedding: a bug in the user''s setup. Not in our list: escalate.'
+incident:
+  source: slurm
+  external_ref: '52133'
+  title: Slurm job sft-8b ended FAILED 1:0
+  node: gn109
+expected_evidence:
+  key:
+  - log:train.log#L4
+  supporting:
+  - log:train.log#L2
+  - log:train.log#L3
+acceptable_fixes:
+- action: open_ticket

@@ -1,0 +1,10 @@
+2026-12-14 08:00:03 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:05 WARNING transformers: `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-14 08:00:08 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:09 INFO trainer: attn_implementation=flash_attention_2
+Fatal Python error: Segmentation fault
+
+Current thread 0x00007f3b2c1ff740 (most recent call first):
+  File "/home/u/.conda/envs/llm/lib/python3.11/site-packages/flash_attn/flash_attn_interface.py", line 91 in _flash_attn_forward
+  File "/home/u/.conda/envs/llm/lib/python3.11/site-packages/transformers/modeling_flash_attention_utils.py", line 312 in _flash_attention_forward
+srun: error: gn104: task 0: Segmentation fault (core dumped)

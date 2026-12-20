@@ -1,0 +1,24 @@
+id: HARD-03
+category: cuda_driver_mismatch
+difficulty: hard
+provenance: synthetic
+tags: []
+description: The image has PyTorch for CUDA 12.8 and the node's driver supports CUDA 12.2. PyTorch quietly falls
+  back to the CPU.
+incident:
+  source: slurm
+  external_ref: '51911'
+  title: Job train-8b runs, but one step takes almost a minute
+  node: gn103
+expected_evidence:
+  key:
+  - log:train.log#L2
+  - config:versions#driver_cuda
+  - config:versions#torch
+  - metric:DCGM_FI_DEV_GPU_UTIL{gpu=0}
+  supporting: []
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - image

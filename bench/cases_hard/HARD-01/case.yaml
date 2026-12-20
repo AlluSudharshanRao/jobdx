@@ -1,0 +1,21 @@
+id: HARD-01
+category: power_or_thermal_throttling
+difficulty: hard
+provenance: synthetic
+tags: []
+description: GPU 1 overheats and its clocks fall. The log only shows slower steps; no throttle event was recorded.
+incident:
+  source: slurm
+  external_ref: '51837'
+  title: Training slowed down on job train-13b
+  node: gn101
+expected_evidence:
+  key:
+  - metric:DCGM_FI_DEV_GPU_TEMP{gpu=1}
+  - metric:DCGM_FI_DEV_SM_CLOCK{gpu=1}
+  supporting: []
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - exclude_node

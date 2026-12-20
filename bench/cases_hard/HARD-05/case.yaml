@@ -1,0 +1,23 @@
+id: HARD-05
+category: disk_full
+difficulty: hard
+provenance: synthetic
+tags: []
+description: The checkpoint write fails with a generic message. Only the file system metric shows that /scratch
+  is full.
+incident:
+  source: slurm
+  external_ref: '51985'
+  title: Slurm job train-70b ended FAILED 1:0
+  node: gn105
+expected_evidence:
+  key:
+  - log:train.log#L11
+  - metric:node_filesystem_avail_bytes{mountpoint=/scratch}
+  supporting:
+  - log:train.log#L7
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - output_dir

@@ -216,9 +216,13 @@ def evaluate(args: argparse.Namespace) -> None:
     from bench.harness.runner import run_eval, save_to_database
 
     async def go() -> None:
+        root = ROOT / "bench" / ("cases_hard" if args.hard else "cases")
         run = await run_eval(
-            args.eval_config, args.cases, args.repeats, args.concurrency, args.record, transcripts=args.transcripts
+            args.eval_config, args.cases, args.repeats, args.concurrency, args.record, root, args.transcripts
         )
+        if args.hard:  # a run on other cases must not be mistaken for one on the 31
+            run.run_id = run.run_id.replace(run.config_name, f"hard-{run.config_name}", 1)
+            run.cases = f"hard cases ({args.cases})"
         store = Store.from_url(args.database) if args.database else None
         if store:
             if not store.is_postgres:
@@ -313,6 +317,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--baseline", type=Path, help="fail if accuracy is below this file")
     p.add_argument("--record", type=Path, help="write model responses for the mock LLM to replay")
     p.add_argument("--transcripts", type=Path, help="also write every prompt and answer to this file")
+    p.add_argument("--hard", action="store_true", help="use the harder cases in bench/cases_hard")
     p = add("compare", compare, "compare eval runs side by side")
     p.add_argument("runs", nargs="+", type=Path)
     p.add_argument("--cases", default="all", help="all, study, held_back, or case IDs")

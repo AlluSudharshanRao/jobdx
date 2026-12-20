@@ -1,0 +1,7 @@
+{
+ "State": "OUT_OF_MEMORY",
+ "ExitCode": "0:125",
+ "Elapsed": "01:12:44",
+ "NodeList": "gn107",
+ "AllocTRES": "gres/gpu=2"
+}

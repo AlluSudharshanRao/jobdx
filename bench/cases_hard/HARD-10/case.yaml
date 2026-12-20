@@ -1,0 +1,17 @@
+id: HARD-10
+category: unknown
+difficulty: hard
+provenance: synthetic
+tags: []
+description: 'A higher-priority job took the node. Nothing failed. Not in our list: escalate.'
+incident:
+  source: slurm
+  external_ref: '52170'
+  title: Slurm job train-13b ended PREEMPTED
+  node: gn110
+expected_evidence:
+  key:
+  - log:train.log#L94
+  supporting: []
+acceptable_fixes:
+- action: open_ticket

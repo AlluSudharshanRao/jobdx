@@ -1,0 +1,33 @@
+2026-12-14 08:00:00 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:01 INFO trainer: loaded model google/vit-large-patch16-224 (304M params) dtype=bfloat16
+2026-12-14 08:00:03 INFO data: imagenet-1k train split, 1281167 images, augment=randaugment+mixup
+2026-12-14 08:00:32 INFO trainer: step=10 loss=6.6450 step_time=2.938s
+2026-12-14 08:01:01 INFO trainer: step=20 loss=6.4232 step_time=2.917s
+2026-12-14 08:01:30 INFO trainer: step=30 loss=6.2305 step_time=2.971s
+2026-12-14 08:01:59 INFO trainer: step=40 loss=6.0479 step_time=2.828s
+2026-12-14 08:02:28 INFO trainer: step=50 loss=5.8823 step_time=2.970s
+2026-12-14 08:02:57 INFO trainer: step=60 loss=5.7092 step_time=2.873s
+2026-12-14 08:03:26 INFO trainer: step=70 loss=5.5035 step_time=2.845s
+2026-12-14 08:03:55 INFO trainer: step=80 loss=5.3367 step_time=2.933s
+2026-12-14 08:04:24 INFO trainer: step=90 loss=5.2047 step_time=2.831s
+2026-12-14 08:04:53 INFO trainer: step=100 loss=5.0288 step_time=2.898s
+2026-12-14 08:05:22 INFO trainer: step=110 loss=4.8988 step_time=2.889s
+2026-12-14 08:05:51 INFO trainer: step=120 loss=4.7580 step_time=2.943s
+2026-12-14 08:06:20 INFO trainer: step=130 loss=4.6023 step_time=2.955s
+2026-12-14 08:06:49 INFO trainer: step=140 loss=4.4869 step_time=2.816s
+2026-12-14 08:07:18 INFO trainer: step=150 loss=4.3303 step_time=2.854s
+2026-12-14 08:07:47 INFO trainer: step=160 loss=4.2221 step_time=2.967s
+2026-12-14 08:08:16 INFO trainer: step=170 loss=4.0778 step_time=2.902s
+2026-12-14 08:08:45 INFO trainer: step=180 loss=3.9397 step_time=2.983s
+2026-12-14 08:09:14 INFO trainer: step=190 loss=3.8614 step_time=2.886s
+2026-12-14 08:09:43 INFO trainer: step=200 loss=3.7427 step_time=2.935s
+2026-12-14 08:10:12 INFO trainer: step=210 loss=3.6009 step_time=2.916s
+2026-12-14 08:10:41 INFO trainer: step=220 loss=3.5266 step_time=2.840s
+2026-12-14 08:11:10 INFO trainer: step=230 loss=3.3954 step_time=2.872s
+2026-12-14 08:11:39 INFO trainer: step=240 loss=3.2885 step_time=2.963s
+2026-12-14 08:12:08 INFO trainer: step=250 loss=3.2170 step_time=2.819s
+2026-12-14 08:12:37 INFO trainer: step=260 loss=3.1220 step_time=2.952s
+2026-12-14 08:13:06 INFO trainer: step=270 loss=2.9968 step_time=2.882s
+2026-12-14 08:13:35 INFO trainer: step=280 loss=2.9479 step_time=2.958s
+2026-12-14 08:14:04 INFO trainer: step=290 loss=2.8451 step_time=2.949s
+2026-12-14 08:14:33 INFO trainer: step=300 loss=2.7395 step_time=2.814s

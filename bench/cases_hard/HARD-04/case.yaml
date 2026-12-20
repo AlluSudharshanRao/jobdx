@@ -1,0 +1,24 @@
+id: HARD-04
+category: library_abi_mismatch
+difficulty: hard
+provenance: synthetic
+tags: []
+description: flash-attn was built for PyTorch 2.5 and runs under 2.6. It crashes inside the extension, without an
+  import error.
+incident:
+  source: slurm
+  external_ref: '51948'
+  title: Slurm job train-8b-fa ended FAILED
+  node: gn104
+expected_evidence:
+  key:
+  - log:train.log#L8
+  - config:versions#flash_attn
+  - config:versions#torch
+  supporting:
+  - log:train.log#L4
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - image

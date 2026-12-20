@@ -1,0 +1,11 @@
+2026-12-14 08:00:01 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:04 WARNING transformers: `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-14 08:00:07 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:39 INFO trainer: step=3980 loss=0.0333 step_time=3.262s
+2026-12-14 08:01:11 INFO trainer: step=3990 loss=0.0460 step_time=3.134s
+2026-12-14 08:01:43 INFO trainer: step=4000 loss=0.0040 step_time=3.204s
+2026-12-14 08:01:44 INFO trainer: saving checkpoint to /scratch/u/ckpt/step_4000
+Traceback (most recent call last):
+  File "/home/u/llm/train.py", line 377, in save
+    torch.save(state, path)
+RuntimeError: [enforce fail at inline_container.cc:603] . PytorchStreamWriter failed writing file data/212: file write failed

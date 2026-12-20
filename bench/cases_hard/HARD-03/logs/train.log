@@ -1,0 +1,7 @@
+2026-12-14 08:00:02 INFO trainer: world_size=1 backend=gloo
+2026-12-14 08:00:05 WARNING trainer: torch.cuda.is_available() is False, training on CPU
+2026-12-14 08:00:07 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=float32
+2026-12-14 08:08:07 INFO trainer: step=10 loss=2.3716 step_time=48.689s
+2026-12-14 08:16:07 INFO trainer: step=20 loss=2.2736 step_time=48.596s
+2026-12-14 08:24:07 INFO trainer: step=30 loss=2.2073 step_time=47.630s
+2026-12-14 08:32:07 INFO trainer: step=40 loss=2.1700 step_time=48.332s

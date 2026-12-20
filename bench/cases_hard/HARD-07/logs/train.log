@@ -1,0 +1,11 @@
+2026-12-14 08:00:02 INFO trainer: world_size=2 backend=nccl
+2026-12-14 08:00:04 WARNING transformers: `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-14 08:00:07 INFO trainer: loaded model meta-llama/Llama-3.1-8B (8.03B params) dtype=bfloat16
+2026-12-14 08:00:10 INFO data: preloading 412 GB of tokenized shards into memory
+2026-12-14 08:00:20 INFO trainer: step=10 loss=2.3337 step_time=1.006s
+2026-12-14 08:00:30 INFO trainer: step=20 loss=2.2946 step_time=0.983s
+2026-12-14 08:00:40 INFO trainer: step=30 loss=2.2051 step_time=0.995s
+2026-12-14 08:00:50 INFO trainer: step=40 loss=2.1544 step_time=0.976s
+2026-12-14 08:01:00 INFO trainer: step=50 loss=2.1063 step_time=0.980s
+2026-12-14 08:01:10 INFO trainer: step=60 loss=2.0346 step_time=0.972s
+slurmstepd: error: Detected 1 oom_kill event in StepId=52059.0. Some of the step tasks have been OOM Killed.

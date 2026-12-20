@@ -1,0 +1,23 @@
+id: HARD-06
+category: gpu_hardware_fault
+difficulty: hard
+provenance: synthetic
+tags: []
+description: The loss turns NaN on one rank only. The cause is a memory error on that GPU, recorded by the driver
+  and not in the log.
+incident:
+  source: slurm
+  external_ref: '52022'
+  title: Slurm job train-13b ended FAILED 1:0
+  node: gn106
+expected_evidence:
+  key:
+  - log:train.log#L226
+  - metric:nvml.xid/gn106#1
+  supporting: []
+acceptable_fixes:
+- action: open_ticket
+- action: requeue_with
+  overrides_any_of:
+  - exclude_node
+- action: drain_node
