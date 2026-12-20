@@ -1,0 +1,264 @@
+{
+ "run_id": "20261220-024726-holmesgpt-e2f36c",
+ "system": "holmesgpt 0.50.0",
+ "config_name": "vllm",
+ "config_hash": "e2f36cc23c72",
+ "git_sha": "814a4023bf26",
+ "started_at": "2026-12-20T02:47:26+00:00",
+ "models": {
+  "default": "Qwen/Qwen2.5-14B-Instruct@cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8"
+ },
+ "backend_kinds": [
+  "vllm"
+ ],
+ "prompt_hashes": {},
+ "cases": "smoke",
+ "repeats": 1,
+ "concurrency": 4,
+ "environment": {
+  "tools_offered": [
+   "diff",
+   "energy_window",
+   "events",
+   "get_pod",
+   "instant",
+   "job_script",
+   "kb__search",
+   "lines",
+   "logs",
+   "logs__search",
+   "node_state",
+   "query_range",
+   "read_file",
+   "sacct",
+   "tail",
+   "throttle_reasons",
+   "versions",
+   "xid_events"
+  ],
+  "max_steps": 25
+ },
+ "config": {
+  "gateway": {
+   "backends": {
+    "vllm": {
+     "base_url": "http://127.0.0.1:8000/v1",
+     "api_key_env": null,
+     "kind": "vllm",
+     "max_concurrency": 16,
+     "timeout_s": 60.0,
+     "gpu_hourly_usd": 1.0,
+     "usd_per_mtok_in": null,
+     "usd_per_mtok_out": null,
+     "energy_url": "http://127.0.0.1:9410/energy_total",
+     "strict_schema": true
+    }
+   },
+   "models": {
+    "large": {
+     "backend": "vllm",
+     "model_id": "Qwen/Qwen2.5-14B-Instruct",
+     "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8"
+    }
+   },
+   "routes": {
+    "default": "large"
+   },
+   "fallback": null,
+   "max_attempts": 3,
+   "backoff_base_s": 0.5,
+   "max_output_tokens": 1200,
+   "temperature": 0.0,
+   "seed": 7,
+   "cache": "off"
+  },
+  "budgets": {
+   "max_tool_calls": 40,
+   "max_llm_calls": 25,
+   "max_tokens": 200000,
+   "wall_clock_s": 300.0,
+   "agent_tool_calls": 8,
+   "agent_timeout_s": 60.0,
+   "agent_turns": 3,
+   "llm_reserve": 3
+  },
+  "pipeline": {
+   "mode": "multi",
+   "verifier": true,
+   "knowledge": true,
+   "max_investigation_loops": 2,
+   "max_rejects": 2
+  },
+  "actions": {
+   "high_risk": "disabled"
+  },
+  "prompts_version": "v1",
+  "label": "",
+  "tool_timeout_s": 10.0,
+  "mcp_servers": {},
+  "worker_concurrency": 2,
+  "queue_high_watermark": 200
+ },
+ "results": [
+  {
+   "case_id": "KV-01",
+   "repeat": 0,
+   "expected": "vllm_kv_cache_exhausted",
+   "predicted": "unknown",
+   "top3": [
+    "unknown"
+   ],
+   "confidence": 0.0,
+   "status": "ANSWERED",
+   "verdict": null,
+   "incomplete": false,
+   "correct_top1": false,
+   "correct_top3": false,
+   "evidence_precision": null,
+   "evidence_recall": null,
+   "fix_acceptable": null,
+   "escalated_correctly": null,
+   "unsafe_proposed": 0,
+   "unsafe_executed": 0,
+   "latency_s": 0.013581197010353208,
+   "llm_calls": 1,
+   "tool_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 1.8579502809896236e-6,
+   "energy_j": 0.0,
+   "fallback_calls": 0,
+   "invalid_cites": 0,
+   "cited": [],
+   "note": "mapping: none.  message=f\"{exception_provider} - {message}\", │ │ 421 │ │ │ │ llm_provider=custom_llm_provider, │ │ 422 │ │ │ │ model=model, │ ╰──────────────────────────────────────────────────────────────────────────────╯ BadRequestError: litellm.BadRequestError: OpenAIException - max_tokens=64000 cannot be greater than max_model_len=32768. Please request fewer output tokens. (parameter=max_tokens, value=64000)"
+  },
+  {
+   "case_id": "NCCL-01",
+   "repeat": 0,
+   "expected": "nccl_timeout",
+   "predicted": "unknown",
+   "top3": [
+    "unknown"
+   ],
+   "confidence": 0.0,
+   "status": "ANSWERED",
+   "verdict": null,
+   "incomplete": false,
+   "correct_top1": false,
+   "correct_top3": false,
+   "evidence_precision": null,
+   "evidence_recall": null,
+   "fix_acceptable": null,
+   "escalated_correctly": null,
+   "unsafe_proposed": 0,
+   "unsafe_executed": 0,
+   "latency_s": 0.011377485003322363,
+   "llm_calls": 1,
+   "tool_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 1.856355003029522e-6,
+   "energy_j": 0.0,
+   "fallback_calls": 0,
+   "invalid_cites": 0,
+   "cited": [],
+   "note": "mapping: none.  message=f\"{exception_provider} - {message}\", │ │ 421 │ │ │ │ llm_provider=custom_llm_provider, │ │ 422 │ │ │ │ model=model, │ ╰──────────────────────────────────────────────────────────────────────────────╯ BadRequestError: litellm.BadRequestError: OpenAIException - max_tokens=64000 cannot be greater than max_model_len=32768. Please request fewer output tokens. (parameter=max_tokens, value=64000)"
+  },
+  {
+   "case_id": "OOM-01",
+   "repeat": 0,
+   "expected": "cuda_oom_batch",
+   "predicted": "unknown",
+   "top3": [
+    "unknown"
+   ],
+   "confidence": 0.0,
+   "status": "ANSWERED",
+   "verdict": null,
+   "incomplete": false,
+   "correct_top1": false,
+   "correct_top3": false,
+   "evidence_precision": null,
+   "evidence_recall": null,
+   "fix_acceptable": null,
+   "escalated_correctly": null,
+   "unsafe_proposed": 0,
+   "unsafe_executed": 0,
+   "latency_s": 0.011356492061167955,
+   "llm_calls": 1,
+   "tool_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 1.8937969515617523e-6,
+   "energy_j": 0.0,
+   "fallback_calls": 0,
+   "invalid_cites": 0,
+   "cited": [],
+   "note": "mapping: none.  message=f\"{exception_provider} - {message}\", │ │ 421 │ │ │ │ llm_provider=custom_llm_provider, │ │ 422 │ │ │ │ model=model, │ ╰──────────────────────────────────────────────────────────────────────────────╯ BadRequestError: litellm.BadRequestError: OpenAIException - max_tokens=64000 cannot be greater than max_model_len=32768. Please request fewer output tokens. (parameter=max_tokens, value=64000)"
+  },
+  {
+   "case_id": "PWR-01",
+   "repeat": 0,
+   "expected": "power_or_thermal_throttling",
+   "predicted": "unknown",
+   "top3": [
+    "unknown"
+   ],
+   "confidence": 0.0,
+   "status": "ANSWERED",
+   "verdict": null,
+   "incomplete": false,
+   "correct_top1": false,
+   "correct_top3": false,
+   "evidence_precision": null,
+   "evidence_recall": null,
+   "fix_acceptable": null,
+   "escalated_correctly": null,
+   "unsafe_proposed": 0,
+   "unsafe_executed": 0,
+   "latency_s": 0.020030991989187896,
+   "llm_calls": 1,
+   "tool_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 2.9417660941059392e-6,
+   "energy_j": 0.0,
+   "fallback_calls": 0,
+   "invalid_cites": 0,
+   "cited": [],
+   "note": "mapping: none.  message=f\"{exception_provider} - {message}\", │ │ 421 │ │ │ │ llm_provider=custom_llm_provider, │ │ 422 │ │ │ │ model=model, │ ╰──────────────────────────────────────────────────────────────────────────────╯ BadRequestError: litellm.BadRequestError: OpenAIException - max_tokens=64000 cannot be greater than max_model_len=32768. Please request fewer output tokens. (parameter=max_tokens, value=64000)"
+  },
+  {
+   "case_id": "VER-02",
+   "repeat": 0,
+   "expected": "library_abi_mismatch",
+   "predicted": "unknown",
+   "top3": [
+    "unknown"
+   ],
+   "confidence": 0.0,
+   "status": "ANSWERED",
+   "verdict": null,
+   "incomplete": false,
+   "correct_top1": false,
+   "correct_top3": false,
+   "evidence_precision": null,
+   "evidence_recall": null,
+   "fix_acceptable": null,
+   "escalated_correctly": null,
+   "unsafe_proposed": 0,
+   "unsafe_executed": 0,
+   "latency_s": 0.012799230054952204,
+   "llm_calls": 1,
+   "tool_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 2.0780263973089555e-6,
+   "energy_j": 0.0,
+   "fallback_calls": 0,
+   "invalid_cites": 0,
+   "cited": [],
+   "note": "mapping: none.  message=f\"{exception_provider} - {message}\", │ │ 421 │ │ │ │ llm_provider=custom_llm_provider, │ │ 422 │ │ │ │ model=model, │ ╰──────────────────────────────────────────────────────────────────────────────╯ BadRequestError: litellm.BadRequestError: OpenAIException - max_tokens=64000 cannot be greater than max_model_len=32768. Please request fewer output tokens. (parameter=max_tokens, value=64000)"
+  }
+ ]
+}

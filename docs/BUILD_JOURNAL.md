@@ -355,7 +355,54 @@ stand-ins for the container, the GPU tools and HolmesGPT.
 - **Lesson.** Rehearse an expensive step with cheap stand-ins. Repeat a test that failed once, and do not call it
   bad luck. Two of these errors would have made our own system look better, which is why nobody would have complained.
 
-### Problem 14: small things on the way
+### Problem 14: HolmesGPT got 0%, then 20%, and both times it was our fault
+
+Before the long comparison we ran HolmesGPT on five cases with the real model.
+
+- **First trial: 0%.** HolmesGPT did not know our model, so it asked for answers of up to 64,000 tokens. The model's
+  whole window is 32,768, and vLLM refused every request. Our harness took the error message for an answer and
+  scored it as wrong.
+- **Second trial: 20%.** HolmesGPT looked for the job by its name and found nothing. We had told it
+  `external_ref: 48322`, where our own agents read `job_id: 48322`.
+- **Third trial: 5 of 5.**
+- **Solution.** The harness asks the model server for its real limits. A refused request stops the run and is never
+  scored. HolmesGPT gets the incident in exactly the text that our agents get.
+- **Lesson.** If a competitor looks bad, suspect your own setup first. The first two numbers would have been easy to
+  believe, because they were good for us. Both reports are in `reports/discarded/`, with the reason.
+
+### Problem 15: the model knew the answer, and we threw it away
+
+- **Symptom.** The first run with a real model got 62.4%. One agent alone got 82.8% with the same model.
+- **How we found it.** A score says that something is wrong, not what. So we recorded every prompt and answer, for 16
+  of the 31 cases. The other 15 stayed unread, to test the solution later. Seven of the 16 were wrong. In all seven,
+  the log analyst had described the failure in its notes, for example "collective operation timeout … NCCL". In six of
+  them its list of findings was empty, so the diagnosis step never saw the log.
+- **Cause.** Three things together:
+  1. The answer is a form. The field `findings` had a default value, and that makes it optional.
+  2. vLLM makes sure that an answer fits the form, but it **does not show the form to the model**. Nothing told the
+     model that other agents read only `findings`.
+  3. Our code took "asks for no more tools" as "has finished".
+
+  13 of 20 log analyses ended without a finding.
+- **Solution.** Every field is required. The form is written into the prompt, with the purpose of each field. An agent
+  that reports nothing is asked once more.
+- **Lesson.** A schema is a fence and not an explanation. And read the transcripts before you change a prompt: we would
+  have blamed the model.
+
+### Problem 16: a verifier that gave no reasons
+
+- **Symptom.** The verifier refused correct diagnoses with perfect evidence.
+- **Cause.** The same one. In all 17 recorded verdicts, the field for the reason only repeated the decision:
+  `"reason": "need_more_evidence"`.
+- **First step.** It now has to check each cited line, and then give a reason, and only then decide. For the first time
+  we could read why it refused: every line supported the diagnosis, and it still wanted more detail.
+- **A solution that was too generous.** We accepted a diagnosis if a line supported it and the verifier could not name
+  a line against it. In the study cases this let 2 wrong answers of 32 through, and before there were none of 16.
+- **The final rule.** Investigate once more. Accept only if the second round gives the same answer and there is still
+  nothing against it.
+- **Lesson.** Making a check less strict always helps the number you are looking at. Look at the other one too.
+
+### Problem 17: small things on the way
 
 | What happened | Cause | Solution |
 | --- | --- | --- |

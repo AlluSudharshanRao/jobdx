@@ -240,7 +240,7 @@ def evaluate(args: argparse.Namespace) -> None:
 def compare(args: argparse.Namespace) -> None:
     from bench.harness.report import compare as build
 
-    print(build(args.runs))
+    print(build(args.runs, args.cases))
 
 
 def replay(args: argparse.Namespace) -> None:
@@ -302,7 +302,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("role", choices=["ingest", "viewer", "approver", "admin"])
 
     p = add("eval", evaluate, "run the benchmark")
-    p.add_argument("--cases", default="all", help="all, a tag such as smoke, live, or case IDs")
+    p.add_argument(
+        "--cases", default="all", help="all, study, held_back, a tag such as smoke or live, or case IDs"
+    )
     p.add_argument("--eval-config", type=Path, default=ROOT / "configs" / "eval" / "default.yaml")
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--concurrency", type=int, default=4)
@@ -313,6 +315,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--transcripts", type=Path, help="also write every prompt and answer to this file")
     p = add("compare", compare, "compare eval runs side by side")
     p.add_argument("runs", nargs="+", type=Path)
+    p.add_argument("--cases", default="all", help="all, study, held_back, or case IDs")
     p = add("replay", replay, "re-run a past incident offline from its recording")
     p.add_argument("incident", type=UUID)
     p.add_argument("--live-llm", action="store_true", help="send unrecorded calls to the model")

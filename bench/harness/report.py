@@ -8,7 +8,7 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from bench.harness.runner import EvalRun
-from bench.harness.scoring import CaseResult
+from bench.harness.scoring import CaseResult, split_ids
 
 MOCK_WARNING = (
     "> **Not a model result.** This run used the keyword mock (`mock-rules-v1`). It shows that the pipeline "
@@ -143,9 +143,13 @@ def write(run: EvalRun, folder: Path) -> Path:
     return path
 
 
-def compare(paths: Sequence[Path]) -> str:
-    """One column per run, for ablations and the HolmesGPT comparison."""
+def compare(paths: Sequence[Path], select: str = "all") -> str:
+    """One column per run, for ablations and the HolmesGPT comparison. ``select`` limits it to some cases."""
     runs = [EvalRun.model_validate_json(p.read_text(encoding="utf-8")) for p in paths]
+    if select != "all":
+        wanted = split_ids(set(select.split(",")))
+        for run in runs:
+            run.results = [r for r in run.results if r.case_id in wanted]
     summaries = [summary(r.results) for r in runs]
     lines = [
         "| Metric | " + " | ".join(f"{r.system}: {r.config_name}" for r in runs) + " |",

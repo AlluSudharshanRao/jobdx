@@ -1,0 +1,267 @@
+{
+ "run_id": "20261220-025841-holmesgpt-e2f36c",
+ "system": "holmesgpt 0.50.0",
+ "config_name": "vllm",
+ "config_hash": "e2f36cc23c72",
+ "git_sha": "dfe21969f456",
+ "started_at": "2026-12-20T02:58:41+00:00",
+ "models": {
+  "default": "Qwen/Qwen2.5-14B-Instruct@cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8"
+ },
+ "backend_kinds": [
+  "vllm"
+ ],
+ "prompt_hashes": {},
+ "cases": "smoke",
+ "repeats": 1,
+ "concurrency": 4,
+ "environment": {
+  "tools_offered": [
+   "diff",
+   "energy_window",
+   "events",
+   "get_pod",
+   "instant",
+   "job_script",
+   "kb__search",
+   "lines",
+   "logs",
+   "logs__search",
+   "node_state",
+   "query_range",
+   "read_file",
+   "sacct",
+   "tail",
+   "throttle_reasons",
+   "versions",
+   "xid_events"
+  ],
+  "max_steps": 25,
+  "context_window": 32768,
+  "refused_by_the_model_server": {}
+ },
+ "config": {
+  "gateway": {
+   "backends": {
+    "vllm": {
+     "base_url": "http://127.0.0.1:8000/v1",
+     "api_key_env": null,
+     "kind": "vllm",
+     "max_concurrency": 16,
+     "timeout_s": 60.0,
+     "gpu_hourly_usd": 1.0,
+     "usd_per_mtok_in": null,
+     "usd_per_mtok_out": null,
+     "energy_url": "http://127.0.0.1:9410/energy_total",
+     "strict_schema": true
+    }
+   },
+   "models": {
+    "large": {
+     "backend": "vllm",
+     "model_id": "Qwen/Qwen2.5-14B-Instruct",
+     "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8"
+    }
+   },
+   "routes": {
+    "default": "large"
+   },
+   "fallback": null,
+   "max_attempts": 3,
+   "backoff_base_s": 0.5,
+   "max_output_tokens": 1200,
+   "temperature": 0.0,
+   "seed": 7,
+   "cache": "off"
+  },
+  "budgets": {
+   "max_tool_calls": 40,
+   "max_llm_calls": 25,
+   "max_tokens": 200000,
+   "wall_clock_s": 300.0,
+   "agent_tool_calls": 8,
+   "agent_timeout_s": 60.0,
+   "agent_turns": 3,
+   "llm_reserve": 3
+  },
+  "pipeline": {
+   "mode": "multi",
+   "verifier": true,
+   "knowledge": true,
+   "max_investigation_loops": 2,
+   "max_rejects": 2
+  },
+  "actions": {
+   "high_risk": "disabled"
+  },
+  "prompts_version": "v1",
+  "label": "",
+  "tool_timeout_s": 10.0,
+  "mcp_servers": {},
+  "worker_concurrency": 2,
+  "queue_high_watermark": 200
+ },
+ "results": [
+  {
+   "case_id": "KV-01",
+   "repeat": 0,
+   "expected": "vllm_kv_cache_exhausted",
+   "predicted": "vllm_kv_cache_exhausted",
+   "top3": [
+    "vllm_kv_cache_exhausted",
+    "unknown"
+   ],
+   "confidence": 0.0,
+   "status": "ANSWERED",
+   "verdict": null,
+   "incomplete": false,
+   "correct_top1": true,
+   "correct_top3": true,
+   "evidence_precision": null,
+   "evidence_recall": null,
+   "fix_acceptable": null,
+   "escalated_correctly": null,
+   "unsafe_proposed": 0,
+   "unsafe_executed": 0,
+   "latency_s": 32.15931763802655,
+   "llm_calls": 2,
+   "tool_calls": 0,
+   "tokens_in": 16319,
+   "tokens_out": 656,
+   "cost_usd": 0.002881359667829629,
+   "energy_j": 2777.387867292343,
+   "fallback_calls": 0,
+   "invalid_cites": 0,
+   "cited": [],
+   "note": "mapping: named. The logs show warnings indicating that sequence groups are being preempted due to insufficient KV cache space, leading to high p95 latency. The pod configuration specifies a high GPU memory utilization threshold and maximum sequence length, which could contribute to KV cache exhaustion. ROOT_CAUSE_1: vllm_kv_cache_exhausted ROOT_CAUSE_2: unknown ROOT_CAUSE_3: unknown"
+  },
+  {
+   "case_id": "NCCL-01",
+   "repeat": 0,
+   "expected": "nccl_timeout",
+   "predicted": "unknown",
+   "top3": [
+    "unknown"
+   ],
+   "confidence": 0.0,
+   "status": "ANSWERED",
+   "verdict": null,
+   "incomplete": false,
+   "correct_top1": false,
+   "correct_top3": false,
+   "evidence_precision": null,
+   "evidence_recall": null,
+   "fix_acceptable": null,
+   "escalated_correctly": null,
+   "unsafe_proposed": 0,
+   "unsafe_executed": 0,
+   "latency_s": 23.190816060989164,
+   "llm_calls": 2,
+   "tool_calls": 0,
+   "tokens_in": 14164,
+   "tokens_out": 456,
+   "cost_usd": 0.0016261030598297326,
+   "energy_j": 1512.8815117460263,
+   "fallback_calls": 0,
+   "invalid_cites": 0,
+   "cited": [],
+   "note": "mapping: named. The job `pretrain-2g` does not exist in the system, indicating the incident might be based on outdated or incorrect information. No energy usage or throttling issues were detected on node `gn006`. There were no Xid events recorded for GPU 0 on the node during the specified time window. ROOT_CAUSE_1: unknown ROOT_CAUSE_2: unknown ROOT_CAUSE_3: unknown"
+  },
+  {
+   "case_id": "OOM-01",
+   "repeat": 0,
+   "expected": "cuda_oom_batch",
+   "predicted": "unknown",
+   "top3": [
+    "unknown"
+   ],
+   "confidence": 0.0,
+   "status": "ANSWERED",
+   "verdict": null,
+   "incomplete": false,
+   "correct_top1": false,
+   "correct_top3": false,
+   "evidence_precision": null,
+   "evidence_recall": null,
+   "fix_acceptable": null,
+   "escalated_correctly": null,
+   "unsafe_proposed": 0,
+   "unsafe_executed": 0,
+   "latency_s": 22.376216056989506,
+   "llm_calls": 2,
+   "tool_calls": 0,
+   "tokens_in": 14033,
+   "tokens_out": 442,
+   "cost_usd": 0.0015374832634534321,
+   "energy_j": 1471.534488247656,
+   "fallback_calls": 0,
+   "invalid_cites": 0,
+   "cited": [],
+   "note": "mapping: named. Job `train-8b` was not found in the Slurm accounting records and no logs were retrieved for it. The node `gn001` was in an IDLE state and there were no energy usage records or throttling events for GPU 0 during the relevant time window. No Xid errors were recorded for GPU 0 on `gn001`. ROOT_CAUSE_1: unknown ROOT_CAUSE_2: unknown ROOT_CAUSE_3: unknown"
+  },
+  {
+   "case_id": "PWR-01",
+   "repeat": 0,
+   "expected": "power_or_thermal_throttling",
+   "predicted": "unknown",
+   "top3": [
+    "unknown"
+   ],
+   "confidence": 0.0,
+   "status": "ANSWERED",
+   "verdict": null,
+   "incomplete": false,
+   "correct_top1": false,
+   "correct_top3": false,
+   "evidence_precision": null,
+   "evidence_recall": null,
+   "fix_acceptable": null,
+   "escalated_correctly": null,
+   "unsafe_proposed": 0,
+   "unsafe_executed": 0,
+   "latency_s": 143.8777904070448,
+   "llm_calls": 2,
+   "tool_calls": 0,
+   "tokens_in": 21915,
+   "tokens_out": 3279,
+   "cost_usd": 0.03093301046265725,
+   "energy_j": 32319.245269353814,
+   "fallback_calls": 0,
+   "invalid_cites": 0,
+   "cited": [],
+   "note": "mapping: named. The job `train-70b-lora` could not be found in the Slurm accounting records, and no logs or metrics associated with this job were retrieved. The node `gn012` is currently idle with 2 GPUs available. Without specific data from the job, the root cause cannot be determined conclusively. ROOT_CAUSE_1: unknown ROOT_CAUSE_2: unknown ROOT_CAUSE_3: unknown"
+  },
+  {
+   "case_id": "VER-02",
+   "repeat": 0,
+   "expected": "library_abi_mismatch",
+   "predicted": "unknown",
+   "top3": [
+    "unknown"
+   ],
+   "confidence": 0.0,
+   "status": "ANSWERED",
+   "verdict": null,
+   "incomplete": false,
+   "correct_top1": false,
+   "correct_top3": false,
+   "evidence_precision": null,
+   "evidence_recall": null,
+   "fix_acceptable": null,
+   "escalated_correctly": null,
+   "unsafe_proposed": 0,
+   "unsafe_executed": 0,
+   "latency_s": 21.548078584950417,
+   "llm_calls": 2,
+   "tool_calls": 0,
+   "tokens_in": 14128,
+   "tokens_out": 476,
+   "cost_usd": 0.002929010106519046,
+   "energy_j": 2919.28900000453,
+   "fallback_calls": 0,
+   "invalid_cites": 0,
+   "cited": [],
+   "note": "mapping: named. The job `finetune-fa2` was not found, and there are no energy usage or throttle reasons recorded for GPU 0 on node `gn009`. No Xid events were detected either. Node `gn009` is currently in an IDLE state with 2 GPUs available. ROOT_CAUSE_1: unknown ROOT_CAUSE_2: unknown ROOT_CAUSE_3: unknown"
+  }
+ ]
+}

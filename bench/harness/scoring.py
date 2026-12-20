@@ -11,6 +11,8 @@ from pydantic import BaseModel, ConfigDict
 from clustermedic.core.state import State
 from clustermedic.schemas import IncidentIn, RootCause
 
+SPLITS = Path(__file__).resolve().parents[1] / "splits.yaml"
+
 
 class CaseSpec(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -58,15 +60,21 @@ class CaseResult(BaseModel):
     note: str = ""
 
 
+def split_ids(names: set[str]) -> set[str]:
+    """Replace the names ``study`` and ``held_back`` by their case IDs. See bench/splits.yaml."""
+    splits: dict[str, list[str]] = yaml.safe_load(SPLITS.read_text(encoding="utf-8"))
+    return {case_id for name in names for case_id in splits.get(name, [name])}
+
+
 def load_cases(root: Path, select: str = "all") -> list[CaseSpec]:
-    """``select`` is all, a tag, a provenance, or comma-separated case IDs."""
+    """``select`` is all, study, held_back, a tag, a provenance, or comma-separated case IDs."""
     cases = [
         CaseSpec.model_validate(yaml.safe_load(p.read_text(encoding="utf-8")))
         for p in sorted(root.glob("*/case.yaml"))
     ]
     if select == "all":
         return cases
-    wanted = {s.strip() for s in select.split(",")}
+    wanted = split_ids({s.strip() for s in select.split(",")})
     chosen = [c for c in cases if c.id in wanted or wanted & {*c.tags, c.provenance}]
     if not chosen:
         raise SystemExit(f"no case matches {select!r}")

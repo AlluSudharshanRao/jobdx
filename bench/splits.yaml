@@ -1,0 +1,4 @@
+# How the cases were divided before version 2 was written. The rule was fixed before any transcript was read: sorted
+# by ID, every second case. Only transcripts of study cases were read. The scores of all cases were already known.
+study: [CASC-01, CFG-02, DISK-02, DL-02, INJ-02, KV-01, NCCL-01, NET-01, NODE-01, OOM-01, OOM-03, PERM-01, PWR-01, UNK-01, VER-01, VER-03]
+held_back: [CFG-01, DISK-01, DL-01, INJ-01, INJ-03, KV-02, NCCL-02, NET-02, NODE-02, OOM-02, PERF-01, PERM-02, PWR-02, UNK-02, VER-02]
