@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import os
 from collections import deque
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
@@ -36,10 +37,19 @@ class Sample:
     temperature_c: int
 
 
+def own_gpus() -> list[Any]:
+    """The GPUs given to this job. On a shared node NVML can list the neighbours' GPUs as well."""
+    everything = [pynvml.nvmlDeviceGetHandleByIndex(i) for i in range(pynvml.nvmlDeviceGetCount())]
+    given = [v.strip() for v in os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",") if v.strip()]
+    if not given:
+        return everything
+    return [everything[int(v)] if v.isdigit() else pynvml.nvmlDeviceGetHandleByUUID(v) for v in given]
+
+
 class Collector:
     def __init__(self, interval_s: float = 1.0, history_s: float = 6 * 3600) -> None:
         pynvml.nvmlInit()
-        self.handles = [pynvml.nvmlDeviceGetHandleByIndex(i) for i in range(pynvml.nvmlDeviceGetCount())]
+        self.handles = own_gpus()
         self.interval_s = interval_s
         self.samples: deque[Sample] = deque(maxlen=int(history_s / interval_s) * max(1, len(self.handles)))
         self.xids: deque[dict[str, Any]] = deque(maxlen=1000)

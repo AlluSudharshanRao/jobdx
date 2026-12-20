@@ -5,6 +5,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from clustermedic.observability.energy import UsageMeter
+from mcp_servers import node_agent
 
 
 class World:
@@ -104,3 +105,26 @@ async def test_forget_keeps_memory_bounded() -> None:
         await m.stop(r, 5)
         m.forget(f"g{i}")
     assert not m._intervals and not m._requests
+
+
+@pytest.mark.parametrize(
+    ("visible", "expected"),
+    [("", ["gpu0", "gpu1", "gpu2"]), ("2", ["gpu2"]), ("0,1", ["gpu0", "gpu1"]), ("GPU-abc", ["uuid:GPU-abc"])],
+)
+def test_node_agent_leaves_out_the_neighbours_gpus(
+    monkeypatch: pytest.MonkeyPatch, visible: str, expected: list[str]
+) -> None:
+    monkeypatch.setattr(node_agent.pynvml, "nvmlDeviceGetCount", lambda: 3)
+    monkeypatch.setattr(node_agent.pynvml, "nvmlDeviceGetHandleByIndex", lambda i: f"gpu{i}")
+    monkeypatch.setattr(node_agent.pynvml, "nvmlDeviceGetHandleByUUID", lambda u: f"uuid:{u}")
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", visible)
+    assert node_agent.own_gpus() == expected
+
+
+def test_node_agent_refuses_a_gpu_that_does_not_exist(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No energy figure is better than the figure of somebody else's GPU."""
+    monkeypatch.setattr(node_agent.pynvml, "nvmlDeviceGetCount", lambda: 1)
+    monkeypatch.setattr(node_agent.pynvml, "nvmlDeviceGetHandleByIndex", lambda i: f"gpu{i}")
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "3")
+    with pytest.raises(IndexError):
+        node_agent.own_gpus()
