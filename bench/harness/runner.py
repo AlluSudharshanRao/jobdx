@@ -28,7 +28,7 @@ from clustermedic.config import ROOT, AppConfig, load_config, prompt_hashes
 from clustermedic.core.orchestrator import Context, Orchestrator
 from clustermedic.db.models import EvalResultRow, EvalRunRow, LlmResponseRow
 from clustermedic.db.store import Store
-from clustermedic.gateway.client import ModelGateway
+from clustermedic.gateway.client import LLMReply, Message, ModelGateway
 from clustermedic.kb.retrieval import KnowledgeBase
 from clustermedic.tools.toolbox import McpTransport
 from mcp_servers.launch import fake_servers
@@ -75,6 +75,33 @@ def make_client(config: AppConfig) -> httpx.AsyncClient:
     return httpx.AsyncClient(limits=httpx.Limits(max_connections=128))
 
 
+class TranscribingGateway(ModelGateway):
+    """Also writes every prompt and answer to a file. A score says that a case failed, and this says why."""
+
+    path: Path
+
+    async def complete(
+        self,
+        role: str,
+        messages: list[Message],
+        schema_name: str,
+        schema: dict[str, Any],
+        group: str = "",
+        timeout_s: float | None = None,
+    ) -> LLMReply:
+        reply = await super().complete(role, messages, schema_name, schema, group, timeout_s)
+        line = {
+            "incident_id": group,
+            "role": role,
+            "schema": schema_name,
+            "messages": messages,
+            "answer": reply.text,
+        }
+        with self.path.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(line | {"tokens_in": reply.tokens_in, "tokens_out": reply.tokens_out}) + "\n")
+        return reply
+
+
 async def run_eval(
     config_path: Path,
     select: str = "all",
@@ -82,6 +109,7 @@ async def run_eval(
     concurrency: int = 4,
     record: Path | None = None,
     root: Path = CASES,
+    transcripts: Path | None = None,
 ) -> EvalRun:
     config = load_config(config_path)
     config_hash = config.config_hash()
@@ -89,6 +117,10 @@ async def run_eval(
     cases = load_cases(root, select)
     client = make_client(config)
     gateway = ModelGateway(config.gateway, client=client)
+    if transcripts:
+        gateway = TranscribingGateway(config.gateway, client=client)
+        gateway.path = transcripts
+        transcripts.parent.mkdir(parents=True, exist_ok=True)
     async with gateway, Store.temporary() as store:
         kb = KnowledgeBase(store)
         await kb.load_runbooks(ROOT / "docs" / "runbooks")
@@ -140,6 +172,7 @@ async def run_case(orchestrator: Orchestrator, store: Store, spec: CaseSpec, rep
     proposals = [{"action_id": a.action_id, "params": a.params_json} for a in await store.list_actions(row.id)]
     return CaseResult(
         case_id=spec.id,
+        incident_id=str(row.id),
         repeat=repeat,
         expected=spec.category,
         predicted=diagnosis.category,

@@ -28,6 +28,7 @@ class CaseSpec(BaseModel):
 
 class CaseResult(BaseModel):
     case_id: str
+    incident_id: str = ""  # finds this case in the transcripts
     repeat: int
     expected: str
     predicted: str
