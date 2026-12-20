@@ -11,8 +11,7 @@ ln -s "${UV_PROJECT_ENVIRONMENT:-$PWD/.venv}" "$work/cm/venv"
 
 cat >"$work/bin/nvidia-smi" <<'SH'
 #!/bin/sh
-echo "name, driver_version, memory.total [MiB], power.limit [W]"
-echo "rehearsal, no GPU, 0, 0"
+echo "rehearsal, no GPU"
 SH
 cat >"$work/bin/apptainer" <<'SH'
 #!/usr/bin/env bash
@@ -36,7 +35,7 @@ SH
 chmod +x "$work"/bin/* "$work/cm/holmes/bin/holmes"
 
 stages=${STAGES:-"main ablations sweep prefix holmes routed"}
-env -u SLURM_SUBMIT_DIR CM_WORK="$work/cm" SLURM_JOB_ID=rehearsal PATH="$work/bin:$PATH" REPORTS="$work/reports" \
+env -u SLURM_SUBMIT_DIR CM_WORK="$work/cm" SLURM_JOB_ID=rehearsal CUDA_VISIBLE_DEVICES=0,1 PATH="$work/bin:$PATH" REPORTS="$work/reports" \
   CASES="${CASES:-smoke}" REPEATS=1 STAGES="$stages" bash deploy/slurm/eval.sbatch >"$work/out.txt" 2>&1 ||
   { cat "$work/out.txt"; echo "rehearsal FAILED"; exit 1; }
 grep '^===' "$work/out.txt"

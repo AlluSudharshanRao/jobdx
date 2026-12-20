@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 import pynvml
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 Rows = list[dict[str, Any]]
 REASONS = {
@@ -54,8 +54,9 @@ class Collector:
         self.samples: deque[Sample] = deque(maxlen=int(history_s / interval_s) * max(1, len(self.handles)))
         self.xids: deque[dict[str, Any]] = deque(maxlen=1000)
 
-    def total_energy_j(self) -> float:
-        return float(sum(pynvml.nvmlDeviceGetTotalEnergyConsumption(h) for h in self.handles)) / 1000.0
+    def total_energy_j(self, gpu: int | None = None) -> float:
+        handles = self.handles if gpu is None else [self.handles[gpu]]
+        return float(sum(pynvml.nvmlDeviceGetTotalEnergyConsumption(h) for h in handles)) / 1000.0
 
     def sample(self) -> None:
         for i, h in enumerate(self.handles):
@@ -139,8 +140,11 @@ def create_app(collector: Collector | None = None) -> FastAPI:
     app = FastAPI(title="ClusterMedic node agent", lifespan=lifespan)
 
     @app.get("/energy_total")
-    async def energy_total() -> dict[str, float]:
-        return {"energy_j": source.total_energy_j()}
+    async def energy_total(gpu: int | None = None) -> dict[str, float]:
+        """Two model servers on one node must each name their own GPU, or both are charged for both."""
+        if gpu is not None and not 0 <= gpu < len(source.handles):
+            raise HTTPException(404, f"this agent has {len(source.handles)} GPUs")
+        return {"energy_j": source.total_energy_j(gpu)}
 
     @app.get("/energy")
     async def energy(gpu: int | None = None, start: str | None = None, end: str | None = None) -> Rows:

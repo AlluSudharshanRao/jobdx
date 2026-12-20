@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import httpx
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -128,3 +129,17 @@ def test_node_agent_refuses_a_gpu_that_does_not_exist(monkeypatch: pytest.Monkey
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "3")
     with pytest.raises(IndexError):
         node_agent.own_gpus()
+
+
+async def test_each_model_server_can_read_its_own_gpu(monkeypatch: pytest.MonkeyPatch) -> None:
+    joules = {"gpu0": 5_000, "gpu1": 7_000}  # millijoules, as NVML reports them
+    monkeypatch.setattr(node_agent.pynvml, "nvmlInit", lambda: None)
+    monkeypatch.setattr(node_agent.pynvml, "nvmlDeviceGetCount", lambda: 2)
+    monkeypatch.setattr(node_agent.pynvml, "nvmlDeviceGetHandleByIndex", lambda i: f"gpu{i}")
+    monkeypatch.setattr(node_agent.pynvml, "nvmlDeviceGetTotalEnergyConsumption", joules.__getitem__)
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    app = node_agent.create_app(node_agent.Collector())
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://agent") as client:
+        answers = [await client.get(f"/energy_total{query}") for query in ("", "?gpu=0", "?gpu=1", "?gpu=2")]
+    assert [a.json().get("energy_j") for a in answers] == [12.0, 5.0, 7.0, None]
+    assert answers[-1].status_code == 404
