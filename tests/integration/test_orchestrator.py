@@ -198,6 +198,29 @@ async def test_runbooks_alone_are_not_proof(make: Make, cases: Cases) -> None:
     assert state is State.ESCALATED and ctx.verdict and "runbooks" in ctx.verdict.reason
 
 
+@pytest.mark.parametrize("decision", ["accept", "need_more_evidence"])
+async def test_a_diagnosis_left_with_only_runbooks_is_refused(make: Make, cases: Cases, decision: str) -> None:
+    """A real model disowned the only log line and accepted anyway, so only the runbook was left as evidence."""
+
+    def brain(schema: str, prompt: str) -> Any:
+        answer = keyword_brain(schema, prompt)
+        if schema == "DiagnosisDraft":
+            return answer | {"cites": [*answer["cites"], "K1"]}
+        if schema == "AgentTurnDraft" and "[K1]" in prompt:
+            claim = {"claim": "A runbook matches.", "cites": ["K1"], "confidence": 0.9}
+            return {"reasoning": "", "tool_calls": [], "findings": [claim], "done": True}
+        if schema == "VerdictDraft":
+            labels = re.findall(r"^\[(\w+)\]", prompt, re.M)
+            assert {label[0] for label in labels} > {"K"}, "a runbook and something else"
+            checks = [{"cite": c, "shows": "s", "supports": c[0] == "K"} for c in dict.fromkeys(labels)]
+            return answer | {"checks": checks, "decision": decision, "contradicted_by": []}
+        return answer
+
+    _, state, ctx = await investigate(make(brain), cases["OOM-01"])
+    assert state is State.ESCALATED
+    assert any("Only runbooks are cited" in r for r in [*ctx.rejections, ctx.escalation_reason or ""])
+
+
 @pytest.mark.parametrize(
     "limits",
     [{"max_llm_calls": 4}, {"max_tool_calls": 2}, {"max_tokens": 150}, {"wall_clock_s": 0.05}],

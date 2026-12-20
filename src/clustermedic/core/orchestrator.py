@@ -21,7 +21,7 @@ from clustermedic.agents.remediation import plan_remediation
 from clustermedic.agents.runtime import Deps, StepFailed, StepUsage
 from clustermedic.agents.specialists import SpecialistRun
 from clustermedic.agents.supervisor import default_plan, make_plan, partial_diagnosis, synthesize
-from clustermedic.agents.verifier import read_blind, verify
+from clustermedic.agents.verifier import check_rules, read_blind, verify
 from clustermedic.config import AppConfig
 from clustermedic.core.budget import Budget, BudgetExceeded, Usage
 from clustermedic.core.state import WORKER_STATES, State
@@ -290,6 +290,16 @@ class Orchestrator:
             # A second investigation came to the same answer, and still no line speaks against it. Wanting more
             # detail is then no reason to hold it back: a person decides about the fix.
             ctx.verdict.decision = "accept"
+        if ctx.verdict.decision == "accept":
+            # Keep only evidence the verifier stands behind, and see whether that is still enough.
+            kept = [e for e in ctx.evidence.values() if e.id in ctx.diagnosis.evidence_ids]
+            kept = [e for e in kept if e.alias not in ctx.verdict.unsupported]
+            if ruled := check_rules(kept, []):
+                ruled.unsupported = ctx.verdict.unsupported
+                ctx.verdict = ruled
+            else:
+                ids = {e.id for e in kept}
+                ctx.diagnosis.evidence_ids = [i for i in ctx.diagnosis.evidence_ids if i in ids]
         if ctx.verdict.decision == "accept" and self.config.pipeline.blind_check:
             async with self._step(deps, AgentName.VERIFIER, State.VERIFYING, 100 + ctx.round, request) as step:
                 objection = await read_blind(deps, ctx.diagnosis, ctx.evidence, step.usage)
@@ -297,9 +307,6 @@ class Orchestrator:
             if objection:
                 ctx.verdict = Verdict(decision="reject", reason=objection)
         if ctx.verdict.decision == "accept":
-            # Keep only evidence the verifier stands behind.
-            drop = {ctx.evidence[a].id for a in ctx.verdict.unsupported if a in ctx.evidence}
-            ctx.diagnosis.evidence_ids = [i for i in ctx.diagnosis.evidence_ids if i not in drop]
             await self._save_diagnosis(deps, ctx, "accept")
             return State.PROPOSING
 
