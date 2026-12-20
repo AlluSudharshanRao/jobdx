@@ -371,12 +371,14 @@ The first run creates `.env` with random secrets. Sign in with `CLUSTERMEDIC_API
 
 | File in `deploy/slurm/` | Purpose |
 | --- | --- |
-| `prepare.sh` | Run once on a login or data-transfer node: container, models, packages |
+| `prepare.sh` | Run once on a login or data-transfer node: models and packages |
+| `image.sbatch` | Builds the vLLM container image in a CPU job |
 | `eval.sbatch` | Runs the whole evaluation on one GPU node, including energy |
 | `vllm.sbatch` | Only serves the model, for use through an SSH tunnel |
 | `notify.sh`, `record-env.sh` | Report a failed job, and record its library versions |
 
-Exact commands are in [OWNER_TODO.md](OWNER_TODO.md). On another Linux machine with a GPU use
+Exact commands are in [OWNER_TODO.md](OWNER_TODO.md). `make rehearse` runs `eval.sbatch` on any Linux machine with
+stand-ins for the container, the GPU tools and HolmesGPT, and deletes the reports. On another Linux machine with a GPU use
 `deploy/docker/vllm.compose.yaml`.
 
 ### Kubernetes
@@ -425,7 +427,7 @@ incidents whose message is lost.
 | Load | `tests/load/load_test.py` | 50 incidents at once, none may be lost |
 | Deployment | `tests/deploy/deps.yaml` | Dependencies for trying the chart on a throwaway cluster |
 
-`make check` runs lint, strict type checks and the tests: 129 tests, 92% coverage of `core/` and
+`make check` runs lint, strict type checks and the tests: 138 tests, 92% coverage of `core/` and
 `gateway/`, with a gate at 80%.
 
 GitHub Actions runs the same checks plus the eval gate, the compose stack with the load test, chart

@@ -2,7 +2,7 @@
 
 ## Method
 
-1. The node agent on the serving node reads NVML's cumulative counter,
+1. The node agent on the serving node reads NVML's cumulative counter, only for the GPUs in `CUDA_VISIBLE_DEVICES`,
    `nvmlDeviceGetTotalEnergyConsumption`, in millijoules since the driver loaded.
 2. The gateway reads it when a model request starts and when it ends.
 3. Time is cut into intervals at every start and end of any request. Each interval's energy is divided

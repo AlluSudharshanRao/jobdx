@@ -304,7 +304,8 @@ They are in the order in which they appeared.
   have the same 18.
 - **Second.** It seemed to need 40.18 s for an easy case. Almost all of that was the start of the program.
   **Solution:** measure from the first model request to the last answer, which gave 0.76 s.
-- **Lesson.** When your system looks much better than the baseline, check the measurement first.
+- **Lesson.** When your system looks much better than the baseline, check the measurement first. Problem 13 found two
+  more errors of this kind.
 
 ### Problem 10: a misleading reason
 
@@ -314,7 +315,47 @@ They are in the order in which they appeared.
 - **Solution.** The reason now names the sources that could not be read. For the person on call, "the tools are
   down" and "this is a hard case" need different reactions.
 
-### Problem 11: small things on the way
+### Problem 11: the login node killed the image build
+
+- **Symptom.** Building the container image on the cluster's login node ended with the word "Killed". A few minutes
+  later `holmes version`, which only prints a number, was killed too.
+- **Cause.** On that node each user has 3 GB of memory, and `/tmp` is kept in memory, so files in it count. The
+  half-unpacked image filled 2.8 GB, and it stayed there after the build had died. Every later program had almost
+  nothing left.
+- **How we found it.** Linux keeps the limit, the current use and the number of killed programs for each user in
+  `/sys/fs/cgroup`. The numbers explained both failures at once.
+- **Solution.** We removed the leftover files. The image is now built by a CPU job, `image.sbatch`.
+- **Lesson.** Clean up after a failed step before you study the next failure. Here the first one caused the second.
+
+### Problem 12: the cluster's own settings won over ours
+
+- **Symptom.** 9.4 GB of image layers were saved outside the project folder.
+- **Cause.** Our scripts said "use the cache folder from the environment, or else ours". This cluster sets that
+  variable in every new shell, so "or else" never happened. The folder for models had the same problem: the GPU
+  job would have looked in the wrong place, with downloads switched off.
+- **Solution.** The scripts set both folders themselves. The model server also starts with a clean environment, so
+  that packages and variables of the user do not reach it.
+
+### Problem 13: what a rehearsal found before the GPU job
+
+A GPU job can wait for a day, so an error in its script is expensive. We read the scripts again with what we now
+knew about the cluster. We also wrote `scripts/rehearse_slurm.sh`, which runs the complete job on a laptop with
+stand-ins for the container, the GPU tools and HolmesGPT.
+
+| What was wrong | What it would have done | Fix |
+| --- | --- | --- |
+| Energy was added up over every GPU that NVML lists | On a shared node, possibly counted other people's GPUs | Only the GPUs given to the job. If that GPU is not found, there is no figure |
+| HolmesGPT's time limit included its start, which took 43 s on the cluster | Timeouts that have nothing to do with diagnosis | The limit starts with its first model request |
+| Our measuring proxy did not repeat a dropped connection. Our own gateway does | HolmesGPT could lose a case through our fault | The proxy repeats the request |
+| Slurm writes its output file into the repository | Every report marked as made from modified code | Git ignores these files |
+
+- **The third one was not easy to see.** The rehearsal failed in about one run of five. Our stand-in sent a request
+  that the mock model did not know, the mock crashed and closed the connection, and sometimes the next request was
+  already on it. After the fix we repeated that stage eight times without a failure.
+- **Lesson.** Rehearse an expensive step with cheap stand-ins. Repeat a test that failed once, and do not call it
+  bad luck. Two of these errors would have made our own system look better, which is why nobody would have complained.
+
+### Problem 14: small things on the way
 
 | What happened | Cause | Solution |
 | --- | --- | --- |
@@ -427,7 +468,8 @@ a model.
 - The benchmark is too easy for keywords.
 - The ablations say little without a real model.
 - Live cases have no metrics, because the containers had no GPU work.
-- We could not start the cluster job. The NYU login needs the owner's password and second factor.
+- The evaluation on the cluster has not run yet. The login needs the owner's password and second factor, the image
+  build needed a second way, and GPU jobs wait in a queue.
 
 **We do not know yet**
 
@@ -439,7 +481,7 @@ a model.
 
 **Next, in this order**
 
-1. Run `deploy/slurm/eval.sbatch` on NYU HPC ([OWNER_TODO.md](OWNER_TODO.md)).
+1. Run `image.sbatch` and then `eval.sbatch` on NYU HPC ([OWNER_TODO.md](OWNER_TODO.md)).
 2. Read the failures, not only the score. Change prompts in new versions (`v2`), and keep `v1` for comparison.
 3. Add harder cases: no line names the cause, two faults at once, misleading errors.
 4. Then write the blog post, with whatever the numbers say.

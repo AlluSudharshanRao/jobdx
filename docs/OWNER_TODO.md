@@ -4,29 +4,36 @@ Things that need your account, your hardware or your decision.
 
 ## 1. Run the real evaluation on NYU HPC
 
-This fills every [TBD] in the documentation. The login node answered from this machine on 19 December 2026,
-but it needs your interactive login, so nothing has run there yet.
+This fills every [TBD] in the documentation. On 19 December 2026 the code, the Python environments and both
+models were installed in `$SCRATCH/clustermedic`. The container image and the evaluation have not run yet.
+To start from nothing:
 
 ```bash
 ssh torch                                   # your existing SSH host entry
-cd $SCRATCH && git clone <your repository> clustermedic-repo && cd clustermedic-repo
+mkdir $SCRATCH/clustermedic && cd $SCRATCH/clustermedic && git clone <your repository> repo && cd repo
 sacctmgr -nP show assoc user=$USER format=account,partition     # find your account
 sinfo -o "%P %G %D"                                             # find a GPU partition
-bash deploy/slurm/prepare.sh                                    # about 70 GB in $SCRATCH
-sbatch --account=<account> --partition=<partition> deploy/slurm/eval.sbatch
+bash deploy/slurm/prepare.sh                                    # models and packages
+image=$(sbatch --parsable --account=<account> --partition=<CPU partition> deploy/slurm/image.sbatch)
+sbatch --dependency=afterok:$image --kill-on-invalid-dep=yes \
+  --account=<account> --partition=<GPU partition> deploy/slurm/eval.sbatch
 ```
 
 The GitHub repository is private, so cloning it on the cluster needs your GitHub login there. To avoid that,
 copy it instead, from this folder:
 `git bundle create cm.bundle main`, then `scp cm.bundle dtn.torch.hpc.nyu.edu:`, then on the cluster
-`git clone cm.bundle clustermedic-repo`.
+`git clone cm.bundle repo`.
 
 - The default model, Qwen2.5-14B-Instruct, needs a GPU with about 40 GB or more. On a 24 GB card run
   `MODEL=Qwen/Qwen2.5-7B-Instruct REVISION=a09a35458c702b33eeacc393d103063234e8bc28` before both commands,
   and put the same model in `configs/eval/vllm.yaml`.
 - The job asks for 4 hours. `STAGES="main" sbatch ...` runs only the main evaluation.
-- The scripts assume that compute nodes cannot download, and that Apptainer or Singularity is available.
-  Neither was checked on the cluster.
+- Do not build the container image on a login node. Each user has 3 GB of memory there, files in `/tmp` count as
+  memory, and the build is killed.
+- `image.sbatch` downloads the image, so its node needs internet access, which was not checked. If the layers are
+  already in the cache, `VLLM_IMAGE=oci:$SCRATCH/clustermedic/apptainer-cache/cache/blob` before `sbatch` avoids it.
+- `sbatch --test-only` with the same options prints an estimated start and submits nothing. Waiting times differ
+  by days between partitions.
 - Copy `reports/*` back and commit them. Then fill the tables with `clustermedic compare`.
 
 ## 2. Set the GPU price
