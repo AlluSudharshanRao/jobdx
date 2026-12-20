@@ -17,6 +17,7 @@ import re
 import tempfile
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
@@ -38,6 +39,7 @@ from clustermedic.schemas import RootCause
 from mcp_servers.launch import PORTS, fake_servers
 
 PROXY_PORT = 8199
+START_LIMIT_S = 600.0  # only for loading the program, which takes over a minute from a network disk
 # Every toolset that HolmesGPT 0.50.0 ships. They would inspect the machine the benchmark runs on, and
 # one of them is a shell, which must not be available to a model that reads untrusted logs.
 BUILT_IN_TOOLSETS = [
@@ -150,6 +152,20 @@ class MeteringProxy:
         self.active: dict[str, tuple[float, float]] = {}  # first request and last reply, per case
         self.tools_offered: set[str] = set()
 
+    async def forward(self, body: bytes) -> httpx.Response:
+        """Repeat a request whose connection was dropped. Our own gateway does this for our agents."""
+        config = self.backend.config
+        url = config.base_url.rstrip("/") + "/chat/completions"
+        key = os.environ.get(config.api_key_env or "", "none")
+        headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
+        for attempts_left in (2, 1, 0):
+            try:
+                return await self.backend.client.post(url, content=body, headers=headers, timeout=180)
+            except (httpx.NetworkError, httpx.RemoteProtocolError):
+                if not attempts_left:
+                    raise
+        raise AssertionError("unreachable")
+
     def app(self) -> FastAPI:
         app = FastAPI()
 
@@ -158,19 +174,12 @@ class MeteringProxy:
             case = request.headers.get("authorization", "").removeprefix("Bearer ")
             body = await request.body()
             self.tools_offered |= {t["function"]["name"] for t in json.loads(body).get("tools") or []}
-            first = self.active.get(case, (time.perf_counter(), 0.0))[0]
-            url = self.backend.config.base_url.rstrip("/") + "/chat/completions"
-            key = os.environ.get(self.backend.config.api_key_env or "", "none")
+            first, _last = self.active.setdefault(case, (time.perf_counter(), 0.0))
             async with self.backend.slots:
                 started = await self.backend.meter.start(case)
                 tokens_out = 0
                 try:
-                    reply = await self.backend.client.post(
-                        url,
-                        content=body,
-                        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
-                        timeout=180,
-                    )
+                    reply = await self.forward(body)
                     if reply.status_code == 200:
                         usage = reply.json().get("usage") or {}
                         tokens_out = int(usage.get("completion_tokens") or 0)
@@ -198,7 +207,16 @@ def holmes_config() -> dict[str, Any]:
     return {"mcp_servers": servers, "toolsets": {name: {"enabled": False} for name in BUILT_IN_TOOLSETS}}
 
 
-async def ask_holmes(binary: str, config: Path, model: str, spec: CaseSpec, tag: str, limit_s: float) -> str:
+async def ask_holmes(
+    binary: str,
+    config: Path,
+    model: str,
+    spec: CaseSpec,
+    tag: str,
+    limit_s: float,
+    first_request: Callable[[], float | None],
+) -> str:
+    """Returns the answer, or nothing after ``limit_s``, counted from the first model request."""
     folder = Path(tempfile.mkdtemp(prefix="holmes-"))
     prompt, output = folder / "prompt.txt", folder / "out.json"
     prompt.write_text(question(spec), encoding="utf-8")
@@ -210,6 +228,7 @@ async def ask_holmes(binary: str, config: Path, model: str, spec: CaseSpec, tag:
         "PYTHONUTF8": "1",
         "TEMPERATURE": "0",
         "ENABLED_SCHEDULED_PROMPTS": "false",
+        "LITELLM_LOCAL_MODEL_COST_MAP": "True",  # do not fetch a price list from the internet at every start
     }
     process = await asyncio.create_subprocess_exec(
         binary, "ask", "--prompt-file", str(prompt), "--model", f"openai/{model}", "--config", str(config),
@@ -217,13 +236,17 @@ async def ask_holmes(binary: str, config: Path, model: str, spec: CaseSpec, tag:
         stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
         env=env,
     )  # fmt: skip
-    try:
-        async with asyncio.timeout(limit_s):
-            printed, _ = await process.communicate()
-    except TimeoutError:
-        process.kill()
-        await process.wait()
-        return ""
+    launched = time.perf_counter()
+    finished = asyncio.create_task(process.communicate())
+    while not (await asyncio.wait({finished}, timeout=0.5))[0]:
+        begun = first_request()
+        since, allowed = (launched, START_LIMIT_S) if begun is None else (begun, limit_s)
+        if time.perf_counter() - since > allowed:
+            process.kill()
+            finished.cancel()  # a child of the program may still hold the output open
+            await process.wait()
+            return ""
+    printed, _ = finished.result()
     if output.exists():
         answer = json.loads(output.read_text(encoding="utf-8")).get("result")
         if answer:
@@ -262,11 +285,21 @@ async def run(args: argparse.Namespace) -> EvalRun:
             tag = f"{spec.id}:{repeat}"
             async with slots:
                 limit = config.budgets.wall_clock_s
-                text = await ask_holmes(args.holmes, config_path, model.model_id, spec, tag, limit)
+                text = await ask_holmes(
+                    args.holmes,
+                    config_path,
+                    model.model_id,
+                    spec,
+                    tag,
+                    limit,
+                    lambda: proxy.active.get(tag, (None,))[0],
+                )
+            if not proxy.usage[tag]["llm_calls"]:
+                raise RuntimeError(f"HolmesGPT did not call the model for {tag}. It printed: {text[-2000:]}")
             top3, how = to_categories(text)
             top1_ok, top3_ok = is_correct(spec, top3[0], top3)
             # From the first model request to the last reply: the command's slow start is not diagnosis.
-            first, last = proxy.active.get(tag, (0.0, limit))
+            first, last = proxy.active[tag]
             used, share = proxy.usage[tag], backend.meter.share(group=tag)
             return CaseResult(
                 case_id=spec.id,
@@ -278,7 +311,7 @@ async def run(args: argparse.Namespace) -> EvalRun:
                 status="ANSWERED" if text else "TIMEOUT",
                 correct_top1=top1_ok,
                 correct_top3=top3_ok,
-                latency_s=last - first,
+                latency_s=last - first if text else limit,
                 llm_calls=used["llm_calls"],
                 tokens_in=used["tokens_in"],
                 tokens_out=used["tokens_out"],

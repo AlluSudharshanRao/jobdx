@@ -18,7 +18,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 
 from clustermedic.config import ModelConfig
 from clustermedic.gateway.client import cache_key
@@ -258,7 +258,10 @@ def create_app(latency_s: float | None = None, recordings: Path | None = None) -
             text, tokens_in, tokens_out = hit["text"], hit["tokens_in"], hit["tokens_out"]
         else:
             user = "\n".join(m["content"] for m in body["messages"] if m["role"] == "user")
-            text = json.dumps(ANSWERS[body["response_format"]["json_schema"]["name"]](user))
+            schema = ((body.get("response_format") or {}).get("json_schema") or {}).get("name")
+            if schema not in ANSWERS:
+                raise HTTPException(400, f"the mock model has no answer for the schema {schema}")
+            text = json.dumps(ANSWERS[schema](user))
             tokens_in, tokens_out = len(prompt) // 4, len(text) // 4  # rough estimate, not a tokenizer
         return {
             "model": body["model"],
