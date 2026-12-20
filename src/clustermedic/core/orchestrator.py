@@ -59,6 +59,7 @@ class Context(BaseModel):
     degraded: list[str] = Field(default_factory=list)
     diagnosis: Diagnosis | None = None
     verdict: Verdict | None = None
+    doubted: RootCause | None = None  # the last diagnosis for which the verifier only wanted more evidence
     blocked_actions: list[str] = Field(default_factory=list)
     invalid_cites: int = 0
     diagnosed_after_s: float | None = None
@@ -280,6 +281,14 @@ class Orchestrator:
         async with self._step(deps, AgentName.VERIFIER, State.VERIFYING, ctx.round, request) as step:
             ctx.verdict, step.records = await verify(deps, ctx.diagnosis, ctx.findings, ctx.evidence, step.usage)
             step.output = ctx.verdict.model_dump(mode="json")
+        if (
+            ctx.verdict.decision == "need_more_evidence"
+            and ctx.verdict.nothing_against
+            and ctx.doubted == ctx.diagnosis.category
+        ):
+            # A second investigation came to the same answer, and still no line speaks against it. Wanting more
+            # detail is then no reason to hold it back: a person decides about the fix.
+            ctx.verdict.decision = "accept"
         if ctx.verdict.decision == "accept":
             # Keep only evidence the verifier stands behind.
             drop = {ctx.evidence[a].id for a in ctx.verdict.unsupported if a in ctx.evidence}
@@ -289,6 +298,7 @@ class Orchestrator:
 
         await self._save_diagnosis(deps, ctx, ctx.verdict.decision)
         ctx.rejects += int(ctx.verdict.decision == "reject")
+        ctx.doubted = ctx.diagnosis.category if ctx.verdict.decision == "need_more_evidence" else None
         limits = self.config.pipeline
         if ctx.rejects >= limits.max_rejects or ctx.round >= limits.max_investigation_loops:
             ctx.escalation_reason = f"verifier did not accept the diagnosis: {ctx.verdict.reason}"

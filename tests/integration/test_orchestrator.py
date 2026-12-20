@@ -88,13 +88,27 @@ async def test_followup_question_reaches_the_chosen_specialist(make: Make, cases
     assert state is State.AWAITING_APPROVAL and "seen" in asked and ctx.rejects == 0 and ctx.round == 1
 
 
-async def test_a_wish_for_more_detail_does_not_block_a_supported_diagnosis(make: Make, cases: Cases) -> None:
+async def test_the_same_answer_twice_with_nothing_against_it_is_accepted(make: Make, cases: Cases) -> None:
     def hesitant(schema: str, prompt: str) -> Any:
         answer = keyword_brain(schema, prompt)
         return answer | {"decision": "need_more_evidence"} if schema == "VerdictDraft" else answer
 
     _, state, ctx = await investigate(make(hesitant), cases["OOM-01"])
-    assert state is State.AWAITING_APPROVAL and ctx.round == 0
+    assert state is State.AWAITING_APPROVAL and ctx.round == 1, "one second look, not endless ones"
+
+
+async def test_a_different_answer_after_a_doubt_is_not_accepted_at_once(make: Make, cases: Cases) -> None:
+    given: list[str] = []
+
+    def wavering(schema: str, prompt: str) -> Any:
+        answer = keyword_brain(schema, prompt)
+        if schema == "DiagnosisDraft":
+            given.append("cuda_oom_seq_len" if given and given[-1] == "cuda_oom_batch" else "cuda_oom_batch")
+            return answer | {"category": given[-1], "alternatives": []}
+        return answer | {"decision": "need_more_evidence"} if schema == "VerdictDraft" else answer
+
+    _, state, _ = await investigate(make(wavering), cases["OOM-01"])
+    assert state is State.ESCALATED and len(given) == 3
 
 
 async def test_a_line_against_the_diagnosis_does_block_it(make: Make, cases: Cases) -> None:

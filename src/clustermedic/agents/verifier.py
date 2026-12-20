@@ -95,9 +95,13 @@ async def verify(
     if decision == "accept" and all(e.alias in unsupported for e in cited):
         decision = "reject"  # accepting a cause while disowning all of its evidence is a contradiction
     supported = any(check.supports and check.cite in {e.alias for e in cited} for check in draft.checks)
-    if decision == "need_more_evidence" and supported and not any(c in evidence for c in draft.contradicted_by):
-        decision = "accept"  # wanting more detail is no objection; a person still decides about the fix
-    verdict = Verdict(decision=decision, reason=draft.reason, unsupported=unsupported, followups=draft.followups)
+    verdict = Verdict(
+        decision=decision,
+        reason=draft.reason,
+        unsupported=unsupported,
+        followups=draft.followups,
+        nothing_against=supported and not any(c in evidence for c in draft.contradicted_by),
+    )
     return verdict, toolbox.records
 
 

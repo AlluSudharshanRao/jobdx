@@ -294,6 +294,7 @@ class Verdict(BaseModel):
     unsupported: list[str] = Field(default_factory=list)
     followups: list[Assignment] = Field(default_factory=list)
     by: Literal["rules", "model"] = "model"
+    nothing_against: bool = False  # a cited line supports the diagnosis and no known line contradicts it
 
 
 class ActionProposal(BaseModel):
