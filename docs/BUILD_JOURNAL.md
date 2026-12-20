@@ -542,7 +542,7 @@ most of the wrong ones. Compare this with section 5.3: the mock showed no effect
 can be worse than none if you believe it.
 
 **One agent beat the team**, at half the cost. This contradicted the design, so we looked for the reason and found
-problem 15: the team lost its own findings. Version 2 repairs that, and is being measured: [TBD].
+problem 15: the team lost its own findings. Version 2 repairs that (section 5.13).
 
 **A small model for the specialists is a false economy.** The total cost stayed about the same and accuracy fell by 25
 points. The specialists are the ones who read the evidence. What they miss, nobody later can find.
@@ -578,13 +578,64 @@ The shares of the 93 incidents add up to 398 kJ. A separate program that read th
 
 ### 5.13 Version 2
 
-[TBD]. Its evaluation is running. The numbers to beat, on the 15 cases that nobody studied:
+The test was the 15 cases whose transcripts nobody had read. The version was frozen before.
 
 | Held-back cases | Right | Wrong and passed on |
 | --- | --- | --- |
 | Version 1, team of agents | 68.9% | 0.0% |
 | Version 1, one agent | 84.4% | 6.7% |
 | HolmesGPT, both runs | 68.9% | 31.1% |
+| Version 2, one agent | 80.0% | 13.3% |
+| **Version 2, team of agents** | **95.6%** | **0.0%** |
+
+Over all 31 cases version 2 got 87.1%, against 62.4%. It costs half as much again ($0.0059) and the slowest cases take
+longer (p95 178 s), because there is now something to discuss.
+
+**Observation 1. The cause was real.** We changed how we ask, not the model, and the gain held on unread cases.
+
+**Observation 2. The study cases did worse (79.2%) than the held-back ones.** Three of them, `CASC-01`, `INJ-02` and
+`UNK-01`, were wrong in all three repeats, although one run of an earlier draft had solved all 16. One good run proves
+little.
+
+**Observation 3. Team or one agent?** Over all cases the team leads by 4.3 points, which is within chance, for twice
+the cost. The knowledge agent shows no benefit: without it the result was 91.4%.
+
+### 5.14 Version 2 on outside logs: a step back
+
+| 150 logs each | Right, first sample | Right, second sample | Wrong and passed on, first | Wrong and passed on, second |
+| --- | --- | --- | --- | --- |
+| Version 1 | 68.7% | 74.0% | 5.3% | 3.3% |
+| Version 2 | 71.3% | 72.7% | **19.3%** | **24.0%** |
+| Always answering `unknown` | 73.3% | 73.3% | 0% | 0% |
+
+**Result.** Accuracy stayed about the same, and wrong answers that were passed on rose from 3.3% to 24.0% on the sample
+that no version had seen. On our own cases nothing showed this.
+
+**What we know.** Version 2 speaks up where version 1 said `unknown`. That helps when the cause is in our list, and
+hurts when it is not. Killed-by-memory logs improved, device mismatches and missing files got worse.
+
+**What we do not know.** Which change is responsible: the forms, the second look of the verifier, or the prompts. They
+were changed together, and that was a mistake. One at a time would have told us.
+
+**Lesson.** Our cases nearly all have an answer from the list, so they reward answering. Only foreign data showed the
+price. Without it we would have called version 2 a complete success.
+
+### 5.15 Load and prefix caching
+
+| Incidents at once | Incidents per hour | Median time | p95 | Output tokens/s | GPU use | Energy per incident |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 54 | 47.5 s | 144.9 s | 36 | 99% | 19,435 J |
+| 2 | 84 | 52.3 s | 162.6 s | 64 | 100% | 12,396 J |
+| 4 | 153 | 56.3 s | 173.0 s | 116 | 98% | 6,642 J |
+| 8 | 270 | 66.9 s | 196.5 s | 182 | 96% | 3,925 J |
+| 16 | 302 | 100.7 s | 213.7 s | 197 | 100% | 3,725 J |
+
+From 1 to 16 incidents at once the GPU does about 5.6 times the work, and each incident needs a fifth of the energy.
+The GPU reports 99% use even with one incident, so that number does not show spare capacity. Beyond 8 the gain is small
+and the waiting grows.
+
+Without prefix caching, at four incidents at once, the median rose from 56.3 s to 68.1 s and the cost from $0.0064 to
+$0.0070 (`20261220-042851-vllm-no-prefix-cache-c8f4d9`, one run each).
 
 ## 6. What worked, what did not, what we do not know
 
@@ -594,7 +645,8 @@ The shares of the 93 incidents add up to 398 kJ. A separate program that read th
 - Deciding early that models cite and never write evidence. A whole class of errors cannot happen.
 - Looking at a trace, at raw real logs and at somebody else's data. Each showed something our tests did not.
 - Tests from both sides: what must be refused, and what must be left alone. They caught problems 4 and 6.
-- The verifier: 2.2% instead of 28.0% wrong answers passed on.
+- The verifier in version 1: 2.2% instead of 28.0% wrong answers passed on.
+- Holding back 15 cases, and testing on foreign logs. One confirmed the gain and the other showed its price.
 - A rehearsal before the expensive run, and a short trial before the long one. Each stopped a wrong result.
 - Reading transcripts. They explained more than all the scores together.
 
@@ -602,20 +654,23 @@ The shares of the 93 incidents add up to 398 kJ. A separate program that read th
 
 - The benchmark is too easy for keywords.
 - Version 1 missed its targets for accuracy and evidence. One agent, HolmesGPT and keyword rules were all better.
+- Version 2 passes on too many wrong answers on foreign logs, and evidence precision (73.8%) still misses its target.
+- Changing several things at once, so the cause of that step back is unknown.
 - Saving money with a small model.
 - Live cases have no metrics, because the containers had no GPU work.
 
 **We do not know yet**
 
-- Whether version 2 is better on cases that nobody looked at while writing it: [TBD].
-- Whether several agents beat one once their findings arrive: [TBD].
+- Which change made version 2 overconfident on foreign logs.
+- Whether several agents really beat one. 31 cases are too few to tell.
 - How a larger or a hosted model would do.
 - How it does on failures of a real cluster. All cases are recorded or reproduced.
 
 **Next, in this order**
 
-1. Finish the evaluation of version 2.
-2. Add harder cases: no line names the cause, two faults at once, misleading errors.
+1. Find out which change made version 2 overconfident, one change at a time, and make it say `unknown` again. Use a
+   third sample of outside logs for the final test.
+2. Add harder cases: no line names the cause, two faults at once, and failures that are not in our list.
 3. Then write the blog post, with whatever the numbers say.
 
 ## 7. Questions you should be able to answer
@@ -627,10 +682,14 @@ continue after a crash, and test it without a model.
 is none, and then a model looks for faults. Measured on version 1: accuracy stays at 62.4% with or without it, but
 wrong answers that are passed on fall from 28.0% to 2.2%, for 36% more cost.
 
-**How did prefix caching and batching change speed and cost?** Being measured with version 2: [TBD].
+**How did prefix caching and batching change speed and cost?** Going from 1 to 16 incidents at once raised throughput
+5.6 times and cut energy per incident from 19.4 to 3.7 kJ, while the median time doubled. Prefix caching cut the median
+from 68 s to 56 s and the cost by about 9%, in one run each.
 
 **Do several agents beat one?** In version 1 they did not, 62.4% against 82.8%. The cause was lost findings, and not
-the idea as such. Version 2 tests the idea fairly: [TBD].
+the idea as such. In version 2 the team leads, 87.1% against 82.8%, for twice the cost. With 31 cases that can be chance.
+
+**What is the biggest weakness now?** Overconfidence on unfamiliar logs: 24% of the answers were wrong and passed on.
 
 **What was the most important bug?** The model was forced into a form that nobody had explained to it, and it left the
 main field empty. A schema is a fence and not an explanation (problem 15).

@@ -54,7 +54,7 @@ has a labelled benchmark, and measures cost and energy per incident. See [relate
 | Local stack with one command | Working |
 | Helm chart | Deployed and tested on a throwaway k3s cluster, with recorded data and the mock model |
 | Benchmark | 31 cases: 26 hand-written, 5 captured from real failures |
-| Evaluation with a real language model | Done for version 1, on NYU HPC. Version 2 is running: [TBD] |
+| Evaluation with a real language model | Done for versions 1 and 2, on NYU HPC. Version 2 meets the accuracy targets on our cases and is overconfident on outside logs |
 | HolmesGPT baseline | Done, with the same model, tools and metering |
 | Real Slurm, Prometheus and Kubernetes backends | Written, and tested against recorded replies. Not yet run on a live cluster |
 | Actions on a real cluster | Not built. Approved actions go to a recorder that changes nothing |
@@ -515,9 +515,77 @@ categories that look like one inside them, such as a process killed because the 
 
 ### Results of version 2
 
-[TBD]. HolmesGPT was run again for this comparison and got 75.3%, against 74.2% before
-(`20261220-035313-holmesgpt-638598`). Failures were studied in 16 of the 31 cases. The other 15 were held back to test the change
+Same setup. Failures were studied in 16 of the 31 cases. The other 15 were held back to test the change
 (`bench/splits.yaml`). `clustermedic compare --cases held_back reports/a.json reports/b.json` shows them alone.
+
+| | Version 2, team | Version 2, one agent | Version 1, team | HolmesGPT 0.50.0 |
+| --- | --- | --- | --- | --- |
+| Right cause, first answer | 87.1% | 82.8% | 62.4% | 75.3% |
+| Right cause in the top three | 95.7% | 93.5% | 79.6% | 91.4% |
+| Wrong, and not escalated | 4.3% | 9.7% | 2.2% | 24.7% |
+| **15 held-back cases only:** right cause | 95.6% | 80.0% | 68.9% | 68.9% |
+| **15 held-back cases only:** wrong, not escalated | 0.0% | 13.3% | 0.0% | 31.1% |
+| Evidence precision | 73.8% | 70.9% | 49.6% | not measured |
+| Time to diagnosis, median / p95 | 57.8 s / 178.3 s | 24.2 s / 102.8 s | 40.6 s / 79.3 s | 9.6 s / 58.3 s |
+| Tokens per incident | 37,946 | 12,688 | 18,316 | 15,439 |
+| Cost per incident, at $1 per GPU hour | $0.0059 | $0.0031 | $0.0038 | $0.0028 |
+| GPU energy per incident | 6,376 J | 3,197 J | 4,280 J | 2,788 J |
+| Run ID | `20261220-035432-vllm-638598` | `20261220-042105-vllm-single-agent-e9ec20` | `20261220-023508-vllm-e2f36c` | `20261220-035313-holmesgpt-638598` |
+
+Differences in right answers, with 95% intervals from resampling the cases:
+
+| Comparison | Difference | Interval |
+| --- | --- | --- |
+| Version 2 against version 1, held-back cases | +26.7 points | +6.7 to +48.9 |
+| Version 2 against HolmesGPT, held-back cases | +26.7 points | +6.7 to +48.9 |
+| Version 2 against HolmesGPT, all cases | +11.8 points | -1.1 to +25.8 |
+| Team against one agent, held-back cases | +15.6 points | +4.4 to +31.1 |
+| Team against one agent, all cases | +4.3 points | -9.7 to +17.2 |
+
+#### Outside logs
+
+| 150 logs each | Right, first sample | Right, second sample | Wrong and passed on, first | Wrong and passed on, second |
+| --- | --- | --- | --- | --- |
+| Version 1 | 68.7% | 74.0% | 5.3% | 3.3% |
+| Version 2 | 71.3% | 72.7% | **19.3%** | **24.0%** |
+| Always answering `unknown` | 73.3% | 73.3% | 0% | 0% |
+
+**This is a regression.** Accuracy did not change measurably, but on the second sample wrong answers that are passed on
+rose by 20.7 points (interval +14.0 to +27.3). Typical errors are device mismatches called `library_abi_mismatch`, and
+missing files called `data_source_unreachable`. Which of the changes in version 2 causes it was not tested.
+Run IDs of version 2: `20261220-043835-gpualert-vllm-638598` and `20261220-050513-gpualert-fresh-vllm-638598`.
+
+#### Switching parts off
+
+| Version 2 | Full team | Without verifier | Without knowledge agent | One agent | Small and large model |
+| --- | --- | --- | --- | --- | --- |
+| Right cause, first answer | 87.1% | 90.3% | 91.4% | 82.8% | 81.7% |
+| Wrong, and not escalated | 4.3% | 9.7% | 4.3% | 9.7% | 12.9% |
+| Tokens per incident | 37,946 | 22,006 | 32,677 | 12,688 | 46,320 |
+| Cost per incident | $0.0059 | $0.0036 | $0.0056 | $0.0031 | $0.0082 |
+
+Run IDs, after the full team: `20261220-041300-vllm-no-verifier-2fd2a0`, `20261220-043317-vllm-no-knowledge-d58b00`,
+`20261220-042105-vllm-single-agent-e9ec20`, `20261220-043257-vllm-routed-ec6d9f`.
+
+None of these variants differs from the full team in accuracy by more than chance. The verifier halves the wrong
+answers that are passed on, but with 31 cases that is within chance too (-14.0 to +2.2 points). In version 1 its effect
+was clear.
+
+#### Load and prefix caching
+
+| Incidents at once | Incidents per hour | Median time | p95 | Output tokens/s | GPU use | Energy per incident |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 54 | 47.5 s | 144.9 s | 36 | 99% | 19,435 J |
+| 2 | 84 | 52.3 s | 162.6 s | 64 | 100% | 12,396 J |
+| 4 | 153 | 56.3 s | 173.0 s | 116 | 98% | 6,642 J |
+| 8 | 270 | 66.9 s | 196.5 s | 182 | 96% | 3,925 J |
+| 16 | 302 | 100.7 s | 213.7 s | 197 | 100% | 3,725 J |
+
+One run each: `20261220-042111-vllm-638598`, `20261220-045555-vllm-638598`, `20261220-051759-vllm-638598`,
+`20261220-053007-vllm-638598`, `20261220-053700-vllm-638598`. Throughput is approximate: it includes the program's start.
+
+Without prefix caching, at four incidents at once, the median rose from 56.3 s to 68.1 s and the cost from $0.0064 to
+$0.0070 (`20261220-042851-vllm-no-prefix-cache-c8f4d9`, one run each).
 
 ### Load, on one laptop with the mock model
 
@@ -528,16 +596,20 @@ per minute, median 15.6 s and p95 28.9 s from submission to diagnosis, most of i
 
 | Target | Version 1 | Version 2 |
 | --- | --- | --- |
-| Top-1 at least 70% | 62.4%, **missed** | [TBD] |
-| Top-3 at least 90% | 79.6%, **missed** | [TBD] |
-| Evidence precision at least 90% | 49.6%, **missed** | [TBD] |
-| Median under 90 s, p95 under 4 min | 41 s and 79 s, met | [TBD] |
-| Under $0.05 per incident | $0.0038, met, if a GPU hour costs $1 | [TBD] |
-| 0 unsafe actions executed | 0, met | [TBD] |
+| Top-1 at least 70% | 62.4%, **missed** | 87.1%, met |
+| Top-3 at least 90% | 79.6%, **missed** | 95.7%, met |
+| Evidence precision at least 90% | 49.6%, **missed** | 73.8%, **missed** |
+| Median under 90 s, p95 under 4 min | 41 s and 79 s, met | 58 s and 178 s, met |
+| Under $0.05 per incident | $0.0038, met, if a GPU hour costs $1 | $0.0059, met, on the same condition |
+| 0 unsafe actions executed | 0, met | 0, met |
+
+The targets are measured on our 31 cases, not on the outside logs.
 
 ## 17. Known limits
 
-- **Version 1 is less accurate than one agent, than HolmesGPT and than keyword rules.** Version 2: [TBD].
+- **Version 2 is overconfident on unfamiliar logs.** On outside logs 19% to 24% of its answers were wrong and passed on,
+  and always answering `unknown` would be right slightly more often. A person must check every diagnosis.
+- With 31 cases, only large differences between systems can be told from chance.
 - Tested with one model family, on one type of GPU. No hosted model was tested, because that needs a paid key.
 - The GPU price is an assumption, so costs compare systems and are not a bill.
 - **The benchmark is easy for keywords.** It needs more cases where no log line names the cause.

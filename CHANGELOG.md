@@ -16,7 +16,8 @@ After the first evaluation with a real model.
 - NYU HPC: the container image is built in a CPU job. All downloads stay in one folder.
 - CI: the Trivy action is pinned to a patched release.
 
-Results of version 1 are in the README. Results of version 2: [TBD].
+Result: 87.1% right, against 62.4% before, and 95.6% against 68.9% on held-back cases. Known regression: on outside
+logs, wrong answers that are passed on rose from 3.3% to 24.0%.
 
 ## 0.1.0 (19 December 2026)
 

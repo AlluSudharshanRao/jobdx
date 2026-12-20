@@ -7,7 +7,55 @@ It is specific to GPU and ML jobs, measured on a labelled benchmark, and built t
 GPU energy per incident on self-served open models.
 
 **Status:** the system works end to end. Version 1 was tested with a real model on 19 December 2026, and the test
-found a serious error in it. Version 2 fixes that error. Its evaluation is running: [TBD].
+found a serious error in it. Version 2 fixes that error and meets the accuracy targets on our cases. **On logs from
+another project it passes on far more wrong answers than version 1**, so it is not ready for unattended use.
+
+## Results
+
+Qwen2.5-14B-Instruct on one NVIDIA L40S, 31 cases, each three times, four incidents at a time. Version 2 was written after studying failures
+in 16 cases. The other 15 were held back to test it.
+
+| | Version 2, team | Version 2, one agent | Version 1, team | HolmesGPT 0.50.0 |
+| --- | --- | --- | --- | --- |
+| Right cause, first answer | 87.1% | 82.8% | 62.4% | 75.3% |
+| Right cause in the top three | 95.7% | 93.5% | 79.6% | 91.4% |
+| Wrong, and not escalated | 4.3% | 9.7% | 2.2% | 24.7% |
+| **15 held-back cases only:** right cause | 95.6% | 80.0% | 68.9% | 68.9% |
+| **15 held-back cases only:** wrong, not escalated | 0.0% | 13.3% | 0.0% | 31.1% |
+| Evidence precision | 73.8% | 70.9% | 49.6% | not measured |
+| Time to diagnosis, median / p95 | 57.8 s / 178.3 s | 24.2 s / 102.8 s | 40.6 s / 79.3 s | 9.6 s / 58.3 s |
+| Tokens per incident | 37,946 | 12,688 | 18,316 | 15,439 |
+| Cost per incident, at $1 per GPU hour | $0.0059 | $0.0031 | $0.0038 | $0.0028 |
+| GPU energy per incident | 6,376 J | 3,197 J | 4,280 J | 2,788 J |
+| Run ID | `20261220-035432-vllm-638598` | `20261220-042105-vllm-single-agent-e9ec20` | `20261220-023508-vllm-e2f36c` | `20261220-035313-holmesgpt-638598` |
+
+- **The fix worked.** On the held-back cases accuracy rose from 68.9% to 95.6%, with no wrong answer passed on.
+- **Team or one agent is not settled.** The team is 4.3 points ahead over all cases, which is within chance for 31
+  cases, and 15.6 points ahead on the held-back ones. It costs about twice as much.
+- **Keyword rules still score higher (93.5%)**, though their author also wrote 26 of the 31 cases.
+
+### Logs that we did not write
+
+| 150 logs each | Right, first sample | Right, second sample | Wrong and passed on, first | Wrong and passed on, second |
+| --- | --- | --- | --- | --- |
+| Version 1 | 68.7% | 74.0% | 5.3% | 3.3% |
+| Version 2 | 71.3% | 72.7% | **19.3%** | **24.0%** |
+| Always answering `unknown` | 73.3% | 73.3% | 0% | 0% |
+
+Version 2 answers more often when it should say `unknown`. Run IDs of version 2: `20261220-043835-gpualert-vllm-638598` and `20261220-050513-gpualert-fresh-vllm-638598`.
+
+### Switching parts off
+
+| Version 2 | Full team | Without verifier | Without knowledge agent | One agent | Small and large model |
+| --- | --- | --- | --- | --- | --- |
+| Right cause, first answer | 87.1% | 90.3% | 91.4% | 82.8% | 81.7% |
+| Wrong, and not escalated | 4.3% | 9.7% | 4.3% | 9.7% | 12.9% |
+| Tokens per incident | 37,946 | 22,006 | 32,677 | 12,688 | 46,320 |
+| Cost per incident | $0.0059 | $0.0036 | $0.0056 | $0.0031 | $0.0082 |
+
+With 31 cases, none of these differences in accuracy between the full team and its variants is larger than chance.
+Run IDs, after the full team: `20261220-041300-vllm-no-verifier-2fd2a0`, `20261220-043317-vllm-no-knowledge-d58b00`,
+`20261220-042105-vllm-single-agent-e9ec20`, `20261220-043257-vllm-routed-ec6d9f`.
 
 ## Results of version 1
 
@@ -99,14 +147,16 @@ page. Sign in with `CLUSTERMEDIC_API_KEY` from the generated `.env` file. `make 
 
 Specialists keep prompts short and work in parallel, and a separate verifier can disagree with the author. Whether
 this beats one agent with all tools is an experiment, not a belief. In version 1 it did not: one agent was right more
-often, at half the cost. Version 2: [TBD]. The separate verifier is the part that has proved its worth.
+often, at half the cost. In version 2 the team is slightly ahead, at twice the cost, and 31 cases are too few to be
+sure. The separate verifier clearly prevented wrong answers in version 1. In version 2 its effect is smaller.
 
 ## Comparison and related work
 
 The evaluation runs [HolmesGPT](https://github.com/HolmesGPT/holmesgpt) 0.50.0 on the same cases, with the same
 model, the same 18 read-only tools and the same metering. HolmesGPT was right more often than version 1 (74.2% against
 62.4%) and about four times faster. It has no step that holds back a doubtful answer, so 25.8% of its answers were
-wrong and looked like any other. Version 2 against HolmesGPT: [TBD].
+wrong and looked like any other. Version 2 is more accurate (87.1% against 75.3%) and passes on fewer wrong answers
+(4.3% against 24.7%). HolmesGPT is still about six times faster, at half the cost.
 
 | System | Difference |
 | --- | --- |
