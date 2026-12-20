@@ -150,7 +150,12 @@ class MeteringProxy:
         self.backend = backend
         self.usage: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
         self.active: dict[str, tuple[float, float]] = {}  # first request and last reply, per case
+        self.refused: dict[str, str] = {}  # the last error of the model server, per case
         self.tools_offered: set[str] = set()
+
+    async def context_window(self) -> int:
+        reply = await self.backend.client.get(self.backend.config.base_url.rstrip("/") + "/models")
+        return int(reply.raise_for_status().json()["data"][0]["max_model_len"])
 
     async def forward(self, body: bytes) -> httpx.Response:
         """Repeat a request whose connection was dropped. Our own gateway does this for our agents."""
@@ -185,6 +190,9 @@ class MeteringProxy:
                         tokens_out = int(usage.get("completion_tokens") or 0)
                         self.usage[case]["tokens_in"] += int(usage.get("prompt_tokens") or 0)
                         self.usage[case]["tokens_out"] += tokens_out
+                        self.usage[case]["answered"] += 1
+                    else:
+                        self.refused[case] = reply.text[:500]
                     self.usage[case]["llm_calls"] += 1
                 finally:
                     await self.backend.meter.stop(started, tokens_out)
@@ -213,6 +221,7 @@ async def ask_holmes(
     model: str,
     spec: CaseSpec,
     tag: str,
+    context_window: int,
     limit_s: float,
     first_request: Callable[[], float | None],
 ) -> str:
@@ -229,6 +238,10 @@ async def ask_holmes(
         "TEMPERATURE": "0",
         "ENABLED_SCHEDULED_PROMPTS": "false",
         "LITELLM_LOCAL_MODEL_COST_MAP": "True",  # do not fetch a price list from the internet at every start
+        # HolmesGPT does not know self-served models. It would assume a window of 200,000 tokens and ask for answers
+        # of 64,000, which the server refuses. The share for the answer is HolmesGPT's own 12%.
+        "OVERRIDE_MAX_CONTENT_SIZE": str(context_window),
+        "OVERRIDE_MAX_OUTPUT_TOKEN": str(context_window * 12 // 100),
     }
     process = await asyncio.create_subprocess_exec(
         binary, "ask", "--prompt-file", str(prompt), "--model", f"openai/{model}", "--config", str(config),
@@ -278,6 +291,7 @@ async def run(args: argparse.Namespace) -> EvalRun:
         tasks = [asyncio.create_task(s.serve()) for s in services]
         while not all(s.started for s in services):  # noqa: ASYNC110 - uvicorn offers no event
             await asyncio.sleep(0.05)
+        window = await proxy.context_window()
         config_path = Path(tempfile.mkdtemp(prefix="holmes-")) / "config.yaml"
         config_path.write_text(yaml.safe_dump(holmes_config()), encoding="utf-8")
 
@@ -291,15 +305,20 @@ async def run(args: argparse.Namespace) -> EvalRun:
                     model.model_id,
                     spec,
                     tag,
+                    window,
                     limit,
                     lambda: proxy.active.get(tag, (None,))[0],
                 )
-            if not proxy.usage[tag]["llm_calls"]:
-                raise RuntimeError(f"HolmesGPT did not call the model for {tag}. It printed: {text[-2000:]}")
+            # A request that the model server refused is an error in this setup. It is not a wrong diagnosis.
+            answered = proxy.usage[tag]["answered"] > 0
+            if not answered and not any(u["answered"] for u in proxy.usage.values()):
+                raise RuntimeError(
+                    f"the model answered nothing for {tag}: {proxy.refused.get(tag) or text[-2000:]}"
+                )
             top3, how = to_categories(text)
             top1_ok, top3_ok = is_correct(spec, top3[0], top3)
             # From the first model request to the last reply: the command's slow start is not diagnosis.
-            first, last = proxy.active[tag]
+            first, last = proxy.active.get(tag, (0.0, limit))
             used, share = proxy.usage[tag], backend.meter.share(group=tag)
             return CaseResult(
                 case_id=spec.id,
@@ -308,7 +327,7 @@ async def run(args: argparse.Namespace) -> EvalRun:
                 predicted=top3[0],
                 top3=top3,
                 confidence=0.0,
-                status="ANSWERED" if text else "TIMEOUT",
+                status="NO_REPLY" if not answered else "ANSWERED" if text else "TIMEOUT",
                 correct_top1=top1_ok,
                 correct_top3=top3_ok,
                 latency_s=last - first if text else limit,
@@ -342,7 +361,12 @@ async def run(args: argparse.Namespace) -> EvalRun:
         cases=args.cases,
         repeats=args.repeats,
         concurrency=args.concurrency,
-        environment={"tools_offered": sorted(proxy.tools_offered), "max_steps": 25},
+        environment={
+            "tools_offered": sorted(proxy.tools_offered),
+            "max_steps": 25,
+            "context_window": window,
+            "refused_by_the_model_server": proxy.refused,
+        },
         config=config.model_dump(mode="json"),
         results=list(results),
     )

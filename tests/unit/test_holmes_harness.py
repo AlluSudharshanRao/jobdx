@@ -48,7 +48,7 @@ async def ask(folder: Path, binary: str, limit_s: float) -> str:
         return began[0] if began else None
 
     case = load_cases(CASES, "smoke")[0]
-    return await holmes.ask_holmes(binary, folder / "config.yaml", "m", case, "tag", limit_s, first_request)
+    return await holmes.ask_holmes(binary, folder / "config.yaml", "m", case, "tag", 32768, limit_s, first_request)
 
 
 async def test_slow_start_does_not_use_up_the_time_limit(tmp_path: Path) -> None:
@@ -86,4 +86,15 @@ async def test_proxy_repeats_a_request_whose_connection_was_dropped() -> None:
     async with httpx.AsyncClient(transport=httpx.ASGITransport(proxy.app()), base_url="http://proxy") as client:
         reply = await client.post("/v1/chat/completions", json={}, headers={"Authorization": "Bearer OOM-01:0"})
     assert (reply.status_code, arrived) == (200, 2)
-    assert proxy.usage["OOM-01:0"] == {"tokens_in": 7, "tokens_out": 3, "llm_calls": 1}
+    assert proxy.usage["OOM-01:0"] == {"tokens_in": 7, "tokens_out": 3, "llm_calls": 1, "answered": 1}
+
+
+async def test_proxy_tells_a_refused_request_from_an_answer() -> None:
+    """In the first trial on the cluster every request was refused, and the report said 0% correct."""
+    refusal = httpx.Response(400, json={"error": "max_tokens=64000 cannot be greater than max_model_len=32768"})
+    model = httpx.AsyncClient(transport=httpx.MockTransport(lambda _request: refusal))
+    proxy = holmes.MeteringProxy(Backend("vllm", BackendConfig(base_url="http://model/v1"), model))
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(proxy.app()), base_url="http://proxy") as client:
+        await client.post("/v1/chat/completions", json={}, headers={"Authorization": "Bearer OOM-01:0"})
+    assert proxy.usage["OOM-01:0"]["answered"] == 0
+    assert "max_tokens=64000" in proxy.refused["OOM-01:0"]

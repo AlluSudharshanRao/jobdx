@@ -22,7 +22,8 @@ SH
 cat >"$work/cm/holmes/bin/holmes" <<SH
 #!$work/cm/venv/bin/python
 import json, os, sys, urllib.error, urllib.request
-body = {"model": "stand-in", "messages": [{"role": "user", "content": "rehearsal"}]}
+known = {"type": "json_schema", "json_schema": {"name": os.environ.get("STAND_IN_SCHEMA", "PlanDraft"), "schema": {}}}
+body = {"model": "stand-in", "messages": [{"role": "user", "content": "rehearsal"}], "response_format": known}
 headers = {"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["OPENAI_API_KEY"]}
 url = os.environ["OPENAI_API_BASE"] + "/chat/completions"
 try:

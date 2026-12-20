@@ -247,6 +247,10 @@ def create_app(latency_s: float | None = None, recordings: Path | None = None) -
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.get("/v1/models")
+    async def models() -> dict[str, Any]:
+        return {"object": "list", "data": [{"id": "mock-rules-v1", "object": "model", "max_model_len": 32768}]}
+
     @app.post("/v1/chat/completions")
     async def chat(request: Request) -> dict[str, Any]:
         body = await request.json()
