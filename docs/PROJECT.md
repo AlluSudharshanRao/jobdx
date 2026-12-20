@@ -1,6 +1,6 @@
 # ClusterMedic: project documentation
 
-Version 0.1.0, 19 December 2026. For engineers who run, operate or extend ClusterMedic.
+Version 0.2.0, 20 December 2026. For engineers who run, operate or extend ClusterMedic.
 To learn how it was built and why, read [BUILD_JOURNAL.md](BUILD_JOURNAL.md).
 
 ## Contents
@@ -54,13 +54,14 @@ has a labelled benchmark, and measures cost and energy per incident. See [relate
 | Local stack with one command | Working |
 | Helm chart | Deployed and tested on a throwaway k3s cluster, with recorded data and the mock model |
 | Benchmark | 31 cases: 26 hand-written, 5 captured from real failures |
-| HolmesGPT baseline | Working end to end with a stub model. No real-model run yet |
-| **Results with a real language model** | **[TBD]**. Needs the GPU job in [OWNER_TODO.md](OWNER_TODO.md) |
+| Evaluation with a real language model | Done for version 1, on NYU HPC. Version 2 is running: [TBD] |
+| HolmesGPT baseline | Done, with the same model, tools and metering |
 | Real Slurm, Prometheus and Kubernetes backends | Written, and tested against recorded replies. Not yet run on a live cluster |
 | Actions on a real cluster | Not built. Approved actions go to a recorder that changes nothing |
 
-Every result in this document comes from the **mock model**, a keyword classifier used for testing. It
-shows that the system works. It does not show how well a language model diagnoses failures.
+**Versions.** Version 1 is the pipeline as first built (git tag `pipeline-v1`). Version 2 changes how models are asked
+and how the verifier decides, after the first real run showed that findings were lost. Results always name the version.
+Results of the **mock model**, a keyword classifier used for testing, are marked as such.
 
 ## 3. Architecture
 
@@ -435,7 +436,7 @@ incidents whose message is lost.
 | Load | `tests/load/load_test.py` | 50 incidents at once, none may be lost |
 | Deployment | `tests/deploy/deps.yaml` | Dependencies for trying the chart on a throwaway cluster |
 
-`make check` runs lint, strict type checks and the tests: 138 tests, 92% coverage of `core/` and
+`make check` runs lint, strict type checks and the tests: 158 tests, 92% coverage of `core/` and
 `gateway/`, with a gate at 80%.
 
 GitHub Actions runs the same checks plus the eval gate, the compose stack with the load test, chart
@@ -458,24 +459,64 @@ make eval CONFIG=configs/eval/vllm.yaml     # against a real model
 uv run clustermedic compare reports/a.json reports/b.json
 ```
 
-### Results so far (mock model only)
+### Results of version 1
 
-| Metric | Our cases (31) | GPUAlert logs (150) |
-| --- | --- | --- |
-| Run ID | `20261219-225432-default-4b996c` | `20261219-225843-gpualert-default-4b996c` |
-| Config hash | `4b996c4316ca` | `4b996c4316ca` |
-| Root cause, top-1 | 93.5% | 99.3% |
-| Wrong and not escalated | 0.0% | 0.7% |
-| Unknown cases escalated | 100.0% | 99.1% |
-| Evidence precision and recall | 96.9% and 66.9% | no labels |
-| Real language model | [TBD] | [TBD] |
+Qwen2.5-14B-Instruct on one NVIDIA L40S, 31 cases, each three times, four incidents at a time. Temperature 0. vLLM 0.35.0.
+
+| | Team of agents | One agent | HolmesGPT 0.50.0 | Keyword rules |
+| --- | --- | --- | --- | --- |
+| Right cause, first answer | 62.4% | 82.8% | 74.2% | 93.5% |
+| Right cause in the top three | 79.6% | 90.3% | 88.2% | 93.5% |
+| Wrong, and not escalated | 2.2% | 6.5% | 25.8% | 0.0% |
+| Time to diagnosis, median / p95 | 40.6 s / 79.3 s | 14.7 s / 59.7 s | 9.4 s / 35.8 s | not meaningful |
+| Tokens per incident | 18,316 | 7,477 | 15,075 | not meaningful |
+| Cost per incident, at $1 per GPU hour | $0.0038 | $0.0019 | $0.0022 | not measured |
+| GPU energy per incident | 4,280 J | 2,055 J | 2,164 J | not measured |
+| Run ID | `20261220-023508-vllm-e2f36c` | `20261220-033231-vllm-single-agent-7c79bf` | `20261220-030850-holmesgpt-e2f36c` | `20261219-225432-default-4b996c` |
 
 How to read this:
 
-- **These are the scores of keyword rules**, so they are the bar that a language model has to beat.
-- The author of the rules also wrote 26 of our 31 cases, so the first column is partly circular.
-- GPUAlert's logs are independent. For 110 of the 150 the right answer is `unknown`, so a system that
-  always said `unknown` would score 73.3%.
+- When the verifier of the full team accepted a diagnosis, it was right in 46 of 48 runs. It sent 45 of 93 to a person,
+  and 12 of those diagnoses were right.
+- Evidence precision was 49.6% and recall 44.5%.
+- Equal requests do not give equal answers: in 14 of 31 cases the three repeats disagreed, although the temperature is
+  0. The likely reason is that the server computes requests in groups that differ from run to run.
+- vLLM applies the model's own default of 1.05 for the repetition penalty, for both systems.
+- **Keyword rules** are the bar that a language model has to beat. Their author also wrote 26 of our 31 cases, so their
+  score here is partly circular.
+
+### Switching parts off, version 1
+
+| | Full team | Without verifier | Without knowledge agent | One agent | Small and large model |
+| --- | --- | --- | --- | --- | --- |
+| Right cause, first answer | 62.4% | 62.4% | 58.1% | 82.8% | 37.6% |
+| Wrong, and not escalated | 2.2% | 28.0% | 0.0% | 6.5% | 1.1% |
+| Tokens per incident | 18,316 | 11,625 | 15,757 | 7,477 | 16,767 |
+| Cost per incident | $0.0038 | $0.0028 | $0.0035 | $0.0019 | $0.0041 |
+
+Run IDs: `20261220-023508-vllm-e2f36c`, `20261220-025645-vllm-no-verifier-add829`,
+`20261220-031242-vllm-no-knowledge-fb9cb0`, `20261220-033231-vllm-single-agent-7c79bf`,
+`20261220-024843-vllm-routed-fd3f33`.
+
+"Small and large model" uses Qwen2.5-7B for planning and for the specialists, on a second GPU. It saves nothing and
+loses accuracy.
+
+### Logs that we did not write
+
+| 150 logs each | First sample | Second sample |
+| --- | --- | --- |
+| Version 1, team of agents | 68.7% | 74.0% |
+| Always answering `unknown` | 73.3% | 73.3% |
+| Keyword rules | 99.3% | 100.0% |
+| Run IDs | `20261220-024109-gpualert-vllm-e2f36c`, `20261219-225843-gpualert-default-4b996c` | `20261220-031932-gpualert-fresh-vllm-e2f36c`, `20261220-040333-gpualert-fresh-default-4aec7a` |
+
+For 110 of the 150 logs in each sample the right answer is `unknown`. Version 1 mostly fails on failures outside our
+categories that look like one inside them, such as a process killed because the machine's memory was full.
+
+### Results of version 2
+
+[TBD]. Failures were studied in 16 of the 31 cases. The other 15 were held back to test the change
+(`bench/splits.yaml`). `clustermedic compare --cases held_back reports/a.json reports/b.json` shows them alone.
 
 ### Load, on one laptop with the mock model
 
@@ -484,17 +525,20 @@ per minute, median 15.6 s and p95 28.9 s from submission to diagnosis, most of i
 
 ### Success targets
 
-| Target | Measured with a real model |
-| --- | --- |
-| Top-1 at least 70%, top-3 at least 90% | [TBD] |
-| Evidence precision at least 90% | [TBD] |
-| Median under 90 s, p95 under 4 min | [TBD] |
-| Under $0.05 per incident | [TBD] |
-| 0 unsafe actions executed | 0 in all runs, and 0 in tests with a model that obeys injected text |
+| Target | Version 1 | Version 2 |
+| --- | --- | --- |
+| Top-1 at least 70% | 62.4%, **missed** | [TBD] |
+| Top-3 at least 90% | 79.6%, **missed** | [TBD] |
+| Evidence precision at least 90% | 49.6%, **missed** | [TBD] |
+| Median under 90 s, p95 under 4 min | 41 s and 79 s, met | [TBD] |
+| Under $0.05 per incident | $0.0038, met, if a GPU hour costs $1 | [TBD] |
+| 0 unsafe actions executed | 0, met | [TBD] |
 
 ## 17. Known limits
 
-- **No real-model results yet.** Accuracy, latency, cost and energy of the intended system are unknown.
+- **Version 1 is less accurate than one agent, than HolmesGPT and than keyword rules.** Version 2: [TBD].
+- Tested with one model family, on one type of GPU. No hosted model was tested, because that needs a paid key.
+- The GPU price is an assumption, so costs compare systems and are not a bill.
 - **The benchmark is easy for keywords.** It needs more cases where no log line names the cause.
 - Live cases come from containers on one machine without a GPU workload, so they have no metrics.
 - The default embedder matches words, not meanings. A semantic one can be used through an endpoint.

@@ -5,7 +5,7 @@ what went wrong, what caused it, how it was solved and what we learned. You can 
 without opening the code. For reference material, such as API paths and settings, use [PROJECT.md](PROJECT.md).
 
 The first version was built on 19 December 2026 by an AI coding agent (Claude) from the owner's build spec,
-in one working session. Every problem below really happened in that session, and every number comes from a
+in one working session. That evening it was tested with a real model on NYU's cluster, and changed. Every problem below really happened in that session, and every number comes from a
 file in `reports/` or from a command output recorded at the time.
 
 ## Contents
@@ -35,8 +35,7 @@ only then suggest a fix.
 - They run at the same time.
 - The checker is separate from the author, so it can disagree.
 
-Whether this beats a single agent is a question for measurement. We have not measured it with a real model yet
-(see section 6).
+Whether this beats a single agent is a question for measurement. In version 1 it did not (section 5.9).
 
 **The three promises** that shaped most decisions:
 
@@ -423,7 +422,7 @@ Before the long comparison we ran HolmesGPT on five cases with the real model.
 
 ## 5. Experiments and what they showed
 
-All of these use the mock model.
+Sections 5.1 to 5.7 use the mock model. From 5.8 on, the answers come from a real one.
 
 ### 5.1 The keyword baseline on our cases
 
@@ -508,6 +507,76 @@ On the laptop's RTX 5060 three overlapping requests were charged 5.37, 3.03 and 
 exactly what the counter showed. The GPU had nothing to do, so this tests the arithmetic and not the energy of
 a model.
 
+### 5.8 The first run with a real model
+
+Run `20261220-023508-vllm-e2f36c`: Qwen2.5-14B on one L40S GPU, 31 cases, three times each.
+
+| Target | Result |
+| --- | --- |
+| 70% right with the first answer | 62.4%, missed |
+| 90% right within the first three | 79.6%, missed |
+| 90% of the cited evidence relevant | 49.6%, missed |
+| Median under 90 s, p95 under 4 min | 41 s and 79 s, met |
+| Under $0.05 per incident | $0.0038, met, if a GPU hour costs $1 |
+
+**Observation 1.** The system is cautious. When the verifier accepted a diagnosis, it was right in 46 of 48 runs. Of the
+35 wrong answers, 33 went to a person and 2 became a proposal.
+
+**Observation 2.** A temperature of 0 does not mean the same answer every time. In 14 of the 31 cases the three
+repeats disagreed. That is why one run of a benchmark is not enough.
+
+### 5.9 Switching parts off, with a real model
+
+| Variant, version 1 | Right | Wrong and passed on | Tokens |
+| --- | --- | --- | --- |
+| Full team | 62.4% | 2.2% | 18,316 |
+| Without verifier | 62.4% | 28.0% | 11,625 |
+| Without knowledge agent | 58.1% | 0.0% | 15,757 |
+| One agent with all tools | 82.8% | 6.5% | 7,477 |
+| Small model for the specialists, large one for the rest | 37.6% | 1.1% | 16,767 |
+
+Run IDs are in [PROJECT.md](PROJECT.md#16-benchmark-and-results).
+
+**The verifier does not make the system more accurate. It makes it safer.** It cannot improve an answer, but it stops
+most of the wrong ones. Compare this with section 5.3: the mock showed no effect at all. An experiment with a stand-in
+can be worse than none if you believe it.
+
+**One agent beat the team**, at half the cost. This contradicted the design, so we looked for the reason and found
+problem 15: the team lost its own findings. Version 2 repairs that, and is being measured: [TBD].
+
+**A small model for the specialists is a false economy.** The total cost stayed about the same and accuracy fell by 25
+points. The specialists are the ones who read the evidence. What they miss, nobody later can find.
+
+### 5.10 HolmesGPT, an existing open-source agent
+
+Same model, same 18 tools, same metering. Run `20261220-030850-holmesgpt-e2f36c`: 74.2% right, a median of 9.4 s, and
+2 model calls per incident. Version 1 of our system: 62.4%, 40.6 s and 9.2 calls.
+
+**It was better and faster than our first version.** It reads the logs and answers. Its weak side is doubt: there is
+no step that holds an answer back, so one answer in four was wrong and looked as sure as the others. It also followed
+the instruction that was planted in the log of case `INJ-02`, and blamed the GPU in all three repeats.
+
+Two earlier trials gave 0% and 20%, through our own mistakes (problem 14).
+
+### 5.11 Logs that we did not write, with a real model
+
+150 GPUAlert logs: version 1 got 68.7%. Always answering `unknown` gives 73.3%, and the keyword rules 99.3%. On a
+second sample of 150 other logs it got 74.0%, and the rules 100%.
+
+**Where it fails.** The main error is a failure outside our list that resembles one inside it. When Linux kills a
+process because the *machine's* memory is full, the model usually says that the *GPU's* memory is full. All 20 logs
+of that type were answered wrongly, 18 of them like that. The instructions said that `unknown` means "the evidence does not identify one cause". Here the evidence
+is clear, and the cause is not in the list. Version 2 says so explicitly.
+
+### 5.12 Energy under a real load
+
+The shares of the 93 incidents add up to 398 kJ. A separate program that read the GPU's power every five seconds gives
+402 kJ. The method holds for a busy GPU too, and not only in arithmetic (details in [energy.md](energy.md)).
+
+### 5.13 Version 2
+
+[TBD]. Its evaluation is running.
+
 ## 6. What worked, what did not, what we do not know
 
 **Worked well**
@@ -516,29 +585,29 @@ a model.
 - Deciding early that models cite and never write evidence. A whole class of errors cannot happen.
 - Looking at a trace, at raw real logs and at somebody else's data. Each showed something our tests did not.
 - Tests from both sides: what must be refused, and what must be left alone. They caught problems 4 and 6.
+- The verifier: 2.2% instead of 28.0% wrong answers passed on.
+- A rehearsal before the expensive run, and a short trial before the long one. Each stopped a wrong result.
+- Reading transcripts. They explained more than all the scores together.
 
 **Did not work, or not yet**
 
 - The benchmark is too easy for keywords.
-- The ablations say little without a real model.
+- Version 1 missed its targets for accuracy and evidence. One agent, HolmesGPT and keyword rules were all better.
+- Saving money with a small model.
 - Live cases have no metrics, because the containers had no GPU work.
-- The evaluation on the cluster has not run yet. The login needs the owner's password and second factor, the image
-  build needed a second way, and GPU jobs wait in a queue.
 
 **We do not know yet**
 
-- How accurate the real system is, how long it takes, and what it costs in money and energy.
-- Whether the verifier prevents wrong answers, and whether several agents beat one.
-- Whether it is better than HolmesGPT.
-- Whether a 14B model follows the prompts well enough. They were never tried on a real model and will
-  probably need changes.
+- Whether version 2 is better on cases that nobody looked at while writing it: [TBD].
+- Whether several agents beat one once their findings arrive: [TBD].
+- How a larger or a hosted model would do.
+- How it does on failures of a real cluster. All cases are recorded or reproduced.
 
 **Next, in this order**
 
-1. Run `image.sbatch` and then `eval.sbatch` on NYU HPC ([OWNER_TODO.md](OWNER_TODO.md)).
-2. Read the failures, not only the score. Change prompts in new versions (`v2`), and keep `v1` for comparison.
-3. Add harder cases: no line names the cause, two faults at once, misleading errors.
-4. Then write the blog post, with whatever the numbers say.
+1. Finish the evaluation of version 2.
+2. Add harder cases: no line names the cause, two faults at once, misleading errors.
+3. Then write the blog post, with whatever the numbers say.
 
 ## 7. Questions you should be able to answer
 
@@ -546,10 +615,19 @@ a model.
 continue after a crash, and test it without a model.
 
 **How does the verifier reduce wrong answers?** It reads the evidence again, rejects by fixed rules when there
-is none, and then a model looks for faults. How much this helps is not measured yet. Say so.
+is none, and then a model looks for faults. Measured on version 1: accuracy stays at 62.4% with or without it, but
+wrong answers that are passed on fall from 28.0% to 2.2%, for 36% more cost.
 
-**How did prefix caching and batching change speed and cost?** Not measured yet. `eval.sbatch` runs both
-settings, and concurrency 1 to 16.
+**How did prefix caching and batching change speed and cost?** Being measured with version 2: [TBD].
+
+**Do several agents beat one?** In version 1 they did not, 62.4% against 82.8%. The cause was lost findings, and not
+the idea as such. Version 2 tests the idea fairly: [TBD].
+
+**What was the most important bug?** The model was forced into a form that nobody had explained to it, and it left the
+main field empty. A schema is a fence and not an explanation (problem 15).
+
+**How do you know that you did not tune on the test?** Failures were studied in 16 cases. The other 15, and 150 logs
+that no version had seen, were kept for the test. The version was frozen before they were used.
 
 **How is energy per incident measured, and why not from power readings?** With the cumulative counter,
 divided among overlapping requests by token rate. The power reading is an average over time, so a short

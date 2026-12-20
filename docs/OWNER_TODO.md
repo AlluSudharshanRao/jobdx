@@ -2,11 +2,10 @@
 
 Things that need your account, your hardware or your decision.
 
-## 1. Run the real evaluation on NYU HPC
+## 1. Repeat the evaluation on NYU HPC
 
-This fills every [TBD] in the documentation. On 19 December 2026 the code, the Python environments and both
-models were installed in `$SCRATCH/clustermedic`. The container image and the evaluation have not run yet.
-To start from nothing:
+Version 1 was evaluated there on 19 December 2026, and version 2 is running: [TBD]. Everything is in
+`$SCRATCH/clustermedic`. You only need this section to run it again. To start from nothing:
 
 ```bash
 ssh torch                                   # your existing SSH host entry
@@ -30,8 +29,8 @@ copy it instead, from this folder:
 - The job asks for 4 hours. `STAGES="main" sbatch ...` runs only the main evaluation.
 - Do not build the container image on a login node. Each user has 3 GB of memory there, files in `/tmp` count as
   memory, and the build is killed.
-- `image.sbatch` downloads the image, so its node needs internet access, which was not checked. If the layers are
-  already in the cache, `VLLM_IMAGE=oci:$SCRATCH/clustermedic/apptainer-cache/cache/blob` before `sbatch` avoids it.
+- `image.sbatch` built the image in 4 minutes from layers that were already in the cache. Whether CPU nodes can
+  download it was not checked. With the layers in the cache, `VLLM_IMAGE=oci:$SCRATCH/clustermedic/apptainer-cache/cache/blob` before `sbatch` avoids it.
 - `sbatch --test-only` with the same options prints an estimated start and submits nothing. Waiting times differ
   by days between partitions.
 - Copy `reports/*` back and commit them. Then fill the tables with `clustermedic compare`.
@@ -40,20 +39,23 @@ copy it instead, from this folder:
 
 `gpu_hourly_usd: 1.00` in `configs/eval/vllm.yaml` is an assumption. Use your real figure before quoting cost.
 
-## 3. Human checks that the spec asks for
+## 3. Experiments that need a decision
+
+- **A hosted model against the self-served one.** The spec asks for it. It needs an API key and costs money.
+
+## 4. Human checks that the spec asks for
 
 - Read the HolmesGPT answers where its category was mapped by the rubric and not named (`note` in the report).
 - Label 20 diagnosis summaries if you want a model to judge summary quality. That judge is not built.
 
-## 4. Before publishing
+## 5. Before publishing
 
 - **The name is taken.** At least two GitHub repositories are already called `clustermedic`. The name is free
   on PyPI.
-- Push to GitHub so that CI runs for the first time.
 - Docker's saved login for `ghcr.io` on this laptop is refused. `docker logout ghcr.io` or a new login fixes it.
-- The blog post, LinkedIn post and demo video (milestone 4) should wait for real results.
+- The blog post, LinkedIn post and demo video (milestone 4) are not done. They should wait for version 2.
 
-## 5. Real cluster access
+## 6. Real cluster access
 
 - Slurm: set `CLUSTERMEDIC_SLURM_PREFIX`, for example to `ssh login-node`, with a read-only account.
 - Decide whether approved actions should ever run for real. Today they are only recorded.
