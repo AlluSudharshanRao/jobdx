@@ -31,6 +31,7 @@ from fastapi import FastAPI, Request, Response
 from bench.harness import report
 from bench.harness.runner import CASES, EvalRun, git_sha
 from bench.harness.scoring import CaseResult, CaseSpec, is_correct, load_cases
+from clustermedic.agents.runtime import render_incident
 from clustermedic.config import ROOT, AppConfig, load_config, load_prompt
 from clustermedic.db.store import Store
 from clustermedic.gateway.client import Backend, cost_usd
@@ -115,11 +116,10 @@ RUBRIC: list[tuple[RootCause, str]] = [
 
 
 def question(spec: CaseSpec) -> str:
-    """Give HolmesGPT the incident and the same list of categories that our agents see."""
+    """Give HolmesGPT the incident in the same words, and the same list of categories, that our agents see."""
     shared = load_prompt("supervisor_plan").split("Root cause categories:", 1)[1].split("\n\n", 1)[0]
-    facts = "\n".join(f"{k}: {v}" for k, v in spec.incident.model_dump(mode="json", exclude_none=True).items())
     return (
-        f"Find the root cause of this incident.\n{facts}\n"
+        f"Find the root cause of this incident.\n{render_incident(spec.incident)}\n"
         'Every Prometheus query needs the label job_id, for example {job_id="123"}.\n\n'
         f"Root cause categories:{shared}\n\n"
         "End your answer with exactly three lines, most likely first:\n"

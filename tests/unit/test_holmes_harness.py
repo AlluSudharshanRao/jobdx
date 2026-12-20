@@ -12,6 +12,7 @@ import pytest
 from bench.harness import holmes
 from bench.harness.runner import CASES
 from bench.harness.scoring import load_cases
+from clustermedic.agents.runtime import render_incident
 from clustermedic.config import BackendConfig
 from clustermedic.gateway.client import Backend
 
@@ -98,3 +99,10 @@ async def test_proxy_tells_a_refused_request_from_an_answer() -> None:
         await client.post("/v1/chat/completions", json={}, headers={"Authorization": "Bearer OOM-01:0"})
     assert proxy.usage["OOM-01:0"]["answered"] == 0
     assert "max_tokens=64000" in proxy.refused["OOM-01:0"]
+
+
+def test_holmesgpt_reads_the_incident_in_the_same_words_as_our_agents() -> None:
+    """It was once given "external_ref" where our agents read "job_id", and searched for the job by its name."""
+    case = load_cases(CASES, "smoke")[0]
+    assert render_incident(case.incident) in holmes.question(case)
+    assert f"job_id: {case.incident.external_ref}" in holmes.question(case)

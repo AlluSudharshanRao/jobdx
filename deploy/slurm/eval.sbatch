@@ -36,7 +36,7 @@ nvidia-smi -i "$GPUS" --query-gpu=timestamp,index,utilization.gpu,power.draw,mem
 export CUDA_VISIBLE_DEVICES=${GPUS%%,*}  # the large model gets the first one
 
 start_vllm "$MODEL" "$REVISION" 8000 0.90 --enable-prefix-caching || exit 1
-curl -sf http://127.0.0.1:9410/energy_total || echo "WARNING: no energy counter on this GPU; energy will be reported as not measured"
+echo "energy counter: $(curl -sf http://127.0.0.1:9410/energy_total || echo "MISSING, so energy will be reported as not measured")"
 wants main && evaluate vllm --repeats "$REPEATS"
 if wants ablations; then
   for name in vllm-no-verifier vllm-no-knowledge vllm-single-agent; do
