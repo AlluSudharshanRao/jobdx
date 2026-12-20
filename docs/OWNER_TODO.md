@@ -4,7 +4,7 @@ Things that need your account, your hardware or your decision.
 
 ## 1. Repeat the evaluation on NYU HPC
 
-Versions 1 and 2 were evaluated there on 19 and 20 December 2026. Everything is in
+Versions 1, 2 and 3 were evaluated there on 19 and 20 December 2026. Everything is in
 `$SCRATCH/clustermedic`. You only need this section to run it again. To start from nothing:
 
 ```bash
@@ -53,7 +53,8 @@ copy it instead, from this folder:
 - **The name is taken.** At least two GitHub repositories are already called `clustermedic`. The name is free
   on PyPI.
 - Docker's saved login for `ghcr.io` on this laptop is refused. `docker logout ghcr.io` or a new login fixes it.
-- The blog post, LinkedIn post and demo video (milestone 4) are not done. The results for them are ready.
+- The blog post, LinkedIn post and demo video (milestone 4) are not done. The results for them are ready. Use version 3
+  together with its result on outside logs, and not the 89.2% alone.
 
 ## 6. Real cluster access
 

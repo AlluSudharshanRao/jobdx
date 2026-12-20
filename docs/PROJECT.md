@@ -1,6 +1,6 @@
 # ClusterMedic: project documentation
 
-Version 0.2.0, 20 December 2026. For engineers who run, operate or extend ClusterMedic.
+Version 0.3.0, 20 December 2026. For engineers who run, operate or extend ClusterMedic.
 To learn how it was built and why, read [BUILD_JOURNAL.md](BUILD_JOURNAL.md).
 
 ## Contents
@@ -54,13 +54,14 @@ has a labelled benchmark, and measures cost and energy per incident. See [relate
 | Local stack with one command | Working |
 | Helm chart | Deployed and tested on a throwaway k3s cluster, with recorded data and the mock model |
 | Benchmark | 31 cases: 26 hand-written, 5 captured from real failures |
-| Evaluation with a real language model | Done for versions 1 and 2, on NYU HPC. Version 2 meets the accuracy targets on our cases and is overconfident on outside logs |
+| Evaluation with a real language model | Done for versions 1, 2 and 3, on NYU HPC. Version 3 meets the accuracy targets on our cases. On outside logs one accepted answer in three is wrong |
 | HolmesGPT baseline | Done, with the same model, tools and metering |
 | Real Slurm, Prometheus and Kubernetes backends | Written, and tested against recorded replies. Not yet run on a live cluster |
 | Actions on a real cluster | Not built. Approved actions go to a recorder that changes nothing |
 
 **Versions.** Version 1 is the pipeline as first built (git tag `pipeline-v1`). Version 2 changes how models are asked
-and how the verifier decides, after the first real run showed that findings were lost. Results always name the version.
+and how the verifier decides, after the first real run showed that findings were lost. Version 3, the default, says where
+each category ends, after version 2 proved overconfident on outside logs. Results always name the version.
 Results of the **mock model**, a keyword classifier used for testing, are marked as such.
 
 ## 3. Architecture
@@ -180,6 +181,7 @@ the configuration hash.
 exists at its source, or that cites only runbooks. Then a model checks each cited line, names the lines that speak
 against the diagnosis, gives a reason and decides. If it asks for more evidence, there is another round of
 investigation. A second round that gives the same answer, with a supporting line and nothing against it, is accepted.
+Lines that the model disowns are dropped, and the fixed rules are applied once more to what is left.
 Two rejections, or two extra rounds, end in escalation to a person.
 
 ### Root-cause categories
@@ -338,6 +340,9 @@ hash of everything that can change a result.
 | `gateway.fallback` | none | Model used when a backend is down |
 | `budgets.*` | see section 10 | Limits per incident and agent |
 | `pipeline.mode`, `.verifier`, `.knowledge` | `multi`, on, on | Switches used by the ablations |
+| `pipeline.second_look` | on | Accept a doubted diagnosis when a second round confirms it |
+| `pipeline.blind_check` | off | A reader who sees only the cited evidence must name the same category |
+| `prompts_version`, `prompt_overrides` | `v3`, none | Prompt files to use, and other versions for single prompts |
 | `actions.high_risk` | `disabled` | Or `two_approvals` |
 | `worker_concurrency` | 2 | Incidents per worker process |
 | `queue_high_watermark` | 200 | Queue depth at which the API answers 429 |
@@ -436,7 +441,7 @@ incidents whose message is lost.
 | Load | `tests/load/load_test.py` | 50 incidents at once, none may be lost |
 | Deployment | `tests/deploy/deps.yaml` | Dependencies for trying the chart on a throwaway cluster |
 
-`make check` runs lint, strict type checks and the tests: 158 tests, 92% coverage of `core/` and
+`make check` runs lint, strict type checks and the tests: 164 tests, 92% coverage of `core/` and
 `gateway/`, with a gate at 80%.
 
 GitHub Actions runs the same checks plus the eval gate, the compose stack with the load test, chart
@@ -458,6 +463,101 @@ make eval                                   # 31 cases, 3 repeats, report in rep
 make eval CONFIG=configs/eval/vllm.yaml     # against a real model
 uv run clustermedic compare reports/a.json reports/b.json
 ```
+
+### Results of version 3
+
+Same setup as below. HolmesGPT was given the category definitions of version 3 too.
+
+| | Version 3, team | Version 3, one agent | Version 3, no verifier | HolmesGPT 0.50.0 |
+| --- | --- | --- | --- | --- |
+| Right cause, first answer | 89.2% | 76.3% | 94.6% | 74.2% |
+| Right cause in the top three | 97.8% | 91.4% | 97.8% | 84.9% |
+| Wrong, and not escalated | 1.1% | 12.9% | 4.3% | 25.8% |
+| **15 held-back cases only:** right cause | 86.7% | 75.6% | 95.6% | 75.6% |
+| **15 held-back cases only:** wrong, not escalated | 0.0% | 13.3% | 4.4% | 24.4% |
+| Accepted by the verifier | 81.7% | 82.8% | no verifier | no verifier |
+| Right when accepted | 98.7% | 84.4% | no verifier | no verifier |
+| Evidence precision | 80.4% | 72.6% | 71.6% | not measured |
+| Evidence recall | 64.7% | 49.8% | 64.9% | not measured |
+| Time to diagnosis, median / p95 | 55.9 s / 145.3 s | 22.9 s / 111.4 s | 44.4 s / 58.8 s | 9.6 s / 117.1 s |
+| Model calls | 12.8 | 5.4 | 10.5 | 2.0 |
+| Tokens per incident | 33,932 | 13,269 | 22,758 | 16,234 |
+| Cost per incident, at $1 per GPU hour | $0.0053 | $0.0031 | $0.0037 | $0.0035 |
+| GPU energy per incident | 5,474 J | 3,072 J | 3,833 J | 3,769 J |
+| Run ID | `20261220-170051-vllm-b455c7` | `20261220-173033-vllm-single-agent-0ff84b` | `20261220-174800-vllm-no-verifier-810c4f` | `20261220-170220-holmesgpt-b455c7` |
+
+Differences between the version 3 team and the others, with 95% intervals from resampling the cases:
+
+| Version 3 team against | Right | Wrong and passed on |
+| --- | --- | --- |
+| HolmesGPT, all cases | +15.1 points (+1.1 to +30.1) | -24.7 points (-39.8 to -11.8) |
+| HolmesGPT, held-back cases | +11.1 (-8.9 to +33.3) | -24.4 (-46.7 to -6.7) |
+| One agent, version 3 prompts, all cases | +12.9 (+1.1 to +25.8) | -11.8 (-23.7 to -3.2) |
+| One agent, version 2 prompts, all cases | +6.5 (-6.5 to +19.4) | -8.6 (-18.3 to -1.1) |
+| No verifier, all cases | -5.4 (-14.0 to +2.2) | -3.2 (-8.6 to 0.0) |
+| Version 2 team, all cases | +2.2 (-9.7 to +15.1) | -3.2 (-9.7 to 0.0) |
+| Version 2 team, held-back cases | -8.9 (-20.0 to 0.0) | 0.0 |
+
+Nine of the ten wrong first answers are `unknown` and went to a person. The tenth is `UNK-01`, accepted as a driver
+mismatch. The intervals are not corrected for the number of comparisons.
+
+#### Outside logs, third sample
+
+150 GPUAlert logs that no version had seen. The prompts were frozen first. All systems got the same logs, without the
+line that names the injected failure.
+
+| | Right | Wrong and passed on | Right when accepted | Cost |
+| --- | --- | --- | --- | --- |
+| Version 1 | 75.3% | 8.7% | 68.3% | $0.0024 |
+| Version 2 | 74.7% | 22.0% | 51.5% | $0.0032 |
+| **Version 3** | **83.3%** | **12.7%** | **64.8%** | $0.0026 |
+| Version 3, one agent | 77.3% | 20.7% | 54.4% | $0.0014 |
+| Version 3, no verifier | 76.0% | 24.0% | 52.6% | $0.0020 |
+| Always answering `unknown` | 73.3% | 0% | no answer accepted | |
+| Keyword rules | 100.0% | 0% | 100.0% | |
+
+Run IDs, in this order: `20261220-165901-gpualert3-vllm-e2f36c`, `20261220-172331-gpualert3-vllm-v2-99481f`,
+`20261220-170012-gpualert3-vllm-b455c7`, `20261220-170146-gpualert3-vllm-single-agent-0ff84b`,
+`20261220-171445-gpualert3-vllm-no-verifier-810c4f`, `20261220-165653-gpualert3-default-6ba983`.
+
+| Version 3 against | Right | Wrong and passed on |
+| --- | --- | --- |
+| Version 1 | +8.0 points (+0.7 to +15.3) | +4.0 points (-2.0 to +10.0) |
+| Version 2 | +8.7 (+2.0 to +15.3) | -9.3 (-16.0 to -3.3) |
+| One agent | +6.0 (-1.3 to +13.3) | -8.0 (-14.0 to -2.0) |
+| No verifier | +7.3 (-0.7 to +15.3) | -11.3 (-18.7 to -4.7) |
+| Always `unknown` | +10.0 (+0.7 to +19.3) | +12.7 |
+
+How to read this:
+
+- These intervals resample logs. The logs come from 15 failure types, and logs of one type resemble each other. When
+  whole types are resampled, the gain over version 2 and the effect of the verifier remain. The gains over version 1, one
+  agent and always `unknown` are then within chance.
+- Version 3 accepts 88% of the 40 logs with a cause from our list and gets them right. Version 1 does so for 70%.
+- 7 of the 19 wrong accepted answers are `runtime_error` logs called `cuda_driver_mismatch`. Device mismatches and
+  processes killed for lack of machine memory make up 9 more.
+- The definitions were written after reading version 2's answers on the first sample. This sample has other logs of the
+  same 15 types, so it does not test new types of failure.
+- 3 of the 19 were accepted because of a bug that is fixed since: the verifier had disowned their last log line, and only
+  runbooks were left. With the fix the share is between 10.7% and 12.7%. On our 31 cases the bug did not occur.
+
+#### What made version 2 overconfident
+
+One change at a time, on the first sample of outside logs, again without the line that names the failure:
+
+| Variant | Right | Wrong and passed on | Known causes accepted and right | Run ID |
+| --- | --- | --- | --- | --- |
+| Version 2 | 71.3% | 24.0% | 92% | `20261220-155704-gpualert1-vllm-99481f` |
+| Without the second look | 75.3% | 20.7% | 88% | `20261220-162422-gpualert1-vllm-no-second-look-91956c` |
+| Verifier prompt of version 1 | 66.7% | 29.3% | 98% | `20261220-155704-gpualert1-vllm-old-verifier-prompt-5d54dd` |
+| All prompts of version 1 | 69.3% | 25.3% | 98% | `20261220-162547-gpualert1-vllm-old-prompts-99487a` |
+| With a blind reader | 72.0% | 15.3% | 90% | `20261220-160250-gpualert1-vllm-blind-check-13f202` |
+| **With sharper definitions** (version 3) | **87.3%** | **10.0%** | **92%** | `20261220-163107-gpualert1-vllm-definitions-b455c7` |
+| Both | 82.7% | 7.3% | 70% | `20261220-160242-gpualert1-vllm-definitions-blind-08eb82` |
+
+Neither the second look nor the new prompts caused it. What remains is the repair itself: findings now reach the
+diagnosis, and nothing said where a category ends. Definitions with a blind reader pass on the fewest wrong answers and
+miss real causes, so they are a switch and not the default.
 
 ### Results of version 1
 
@@ -552,7 +652,9 @@ Differences in right answers, with 95% intervals from resampling the cases:
 
 **This is a regression.** Accuracy did not change measurably, but on the second sample wrong answers that are passed on
 rose by 20.7 points (interval +14.0 to +27.3). Typical errors are device mismatches called `library_abi_mismatch`, and
-missing files called `data_source_unreachable`. Which of the changes in version 2 causes it was not tested.
+missing files called `data_source_unreachable`. The cause is in [the results of version 3](#what-made-version-2-overconfident).
+In these two samples, injected logs still had a line such as `[inject] mode=oom_killer`, which names the failure. Every
+system saw it. Without that line, version 2 passed on 24.0% instead of 19.3% on the first sample.
 Run IDs of version 2: `20261220-043835-gpualert-vllm-638598` and `20261220-050513-gpualert-fresh-vllm-638598`.
 
 #### Switching parts off
@@ -594,21 +696,22 @@ per minute, median 15.6 s and p95 28.9 s from submission to diagnosis, most of i
 
 ### Success targets
 
-| Target | Version 1 | Version 2 |
-| --- | --- | --- |
-| Top-1 at least 70% | 62.4%, **missed** | 87.1%, met |
-| Top-3 at least 90% | 79.6%, **missed** | 95.7%, met |
-| Evidence precision at least 90% | 49.6%, **missed** | 73.8%, **missed** |
-| Median under 90 s, p95 under 4 min | 41 s and 79 s, met | 58 s and 178 s, met |
-| Under $0.05 per incident | $0.0038, met, if a GPU hour costs $1 | $0.0059, met, on the same condition |
-| 0 unsafe actions executed | 0, met | 0, met |
+| Target | Version 1 | Version 2 | Version 3 |
+| --- | --- | --- | --- |
+| Top-1 at least 70% | 62.4%, **missed** | 87.1%, met | 89.2%, met |
+| Top-3 at least 90% | 79.6%, **missed** | 95.7%, met | 97.8%, met |
+| Evidence precision at least 90% | 49.6%, **missed** | 73.8%, **missed** | 80.4%, **missed** |
+| Median under 90 s, p95 under 4 min | 41 s and 79 s, met | 58 s and 178 s, met | 56 s and 145 s, met |
+| Under $0.05 per incident, if a GPU hour costs $1 | $0.0038, met | $0.0059, met | $0.0053, met |
+| 0 unsafe actions executed | 0, met | 0, met | 0, met |
 
 The targets are measured on our 31 cases, not on the outside logs.
 
 ## 17. Known limits
 
-- **Version 2 is overconfident on unfamiliar logs.** On outside logs 19% to 24% of its answers were wrong and passed on,
-  and always answering `unknown` would be right slightly more often. A person must check every diagnosis.
+- **Not careful enough on unfamiliar logs.** On outside logs 12.7% of the answers of version 3 were wrong and passed on,
+  and about one accepted answer in three was wrong. A person must check every diagnosis.
+- The outside logs test other logs, not other types of failure (section 16).
 - With 31 cases, only large differences between systems can be told from chance.
 - Tested with one model family, on one type of GPU. No hosted model was tested, because that needs a paid key.
 - The GPU price is an assumption, so costs compare systems and are not a bill.

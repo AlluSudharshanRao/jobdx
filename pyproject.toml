@@ -1,6 +1,6 @@
 [project]
 name = "clustermedic"
-version = "0.2.0"
+version = "0.3.0"
 description = "GPU- and ML-job-specific multi-agent incident triage, benchmarked and measured on cost and energy."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

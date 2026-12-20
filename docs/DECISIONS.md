@@ -75,3 +75,9 @@ The stories behind many of them are in [BUILD_JOURNAL.md](BUILD_JOURNAL.md).
 | 40 | Energy is read only from the GPUs of the job, and each model server names its own | Sum over the node | A shared node would add other people's work |
 | 41 | The container image is built in a CPU job | On the login node | Login nodes allow 3 GB of memory per user |
 | 42 | Version 1 stays available: prompts `*.v1.md` and the git tag `pipeline-v1` | Replace it | Its results can be reproduced |
+| 43 | Each category says what does not belong to it (prompts version 3) | A blind reader, no second look, older prompts | Tested one at a time. It lowered wrong answers most without losing known causes |
+| 44 | The blind reader is a switch, off by default | On | It let the fewest wrong answers through, and blocked real GPU memory errors |
+| 45 | The line that names the injected failure is removed from outside logs | Keep the logs as published | It gives the answer away |
+| 46 | All three versions were measured again on a third sample of outside logs | Compare with earlier numbers | Only equal logs, without that line, give a fair comparison |
+| 47 | The fixed evidence rules run again after the verifier has dropped lines | Only before the model is asked | A diagnosis could end with only a runbook as evidence |
+| 48 | The results of version 3 stay as measured, with the effect of fix 47 given as a range | Run again after the fix | The third sample is no longer unseen, and the fix changes at most 3 of its 150 answers |

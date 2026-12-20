@@ -5,7 +5,8 @@ what went wrong, what caused it, how it was solved and what we learned. You can 
 without opening the code. For reference material, such as API paths and settings, use [PROJECT.md](PROJECT.md).
 
 The first version was built on 19 December 2026 by an AI coding agent (Claude) from the owner's build spec,
-in one working session. That evening it was tested with a real model on NYU's cluster, and changed. Every problem below really happened in that session, and every number comes from a
+in one working session. From that evening until the next day it was tested with a real model on NYU's cluster, and
+changed twice. Every problem below really happened in that work, and every number comes from a
 file in `reports/` or from a command output recorded at the time.
 
 ## Contents
@@ -35,7 +36,8 @@ only then suggest a fix.
 - They run at the same time.
 - The checker is separate from the author, so it can disagree.
 
-Whether this beats a single agent is a question for measurement. In version 1 it did not (section 5.9).
+Whether this beats a single agent is a question for measurement. In version 1 it did not (section 5.9), in version 3 it
+did on our cases (section 5.17).
 
 **The three promises** that shaped most decisions:
 
@@ -151,7 +153,7 @@ investigation. The same answer twice, with nothing against it, is accepted (prob
 **Why.** The most expensive mistake is a confident wrong answer, because people act on it.
 
 **Worth knowing.** A runbook alone is never accepted as proof. It says what a symptom *can* mean, not what
-happened here.
+happened here. Until version 0.3.0 there was a hole in this rule (problem 19).
 
 ### 3.7 Tools and MCP servers (`mcp_servers/`, `tools/toolbox.py`)
 
@@ -418,7 +420,48 @@ Before the long comparison we ran HolmesGPT on five cases with the real model.
 | The Helm chart did not parse | Multi-line output inside `{...}` | Normal YAML blocks |
 | Secret scan found 3 "leaks" | Invented tokens in the redaction test | An exception for that one file |
 | The first GitHub Actions run failed in the image job | We had written a Trivy action version, `0.33.1`, that no longer exists under that name. The renamed `v0.33.1` has a published script-injection flaw | Use v0.36.0, pinned to its commit, so a moved tag cannot change what runs |
+| We committed version 3 although one test failed | The script ran the tests and did not stop at the failure. One experiment had become identical to the new default | Removed the duplicate. The jobs that were already waiting were not affected |
 | A command hung for 150 s | An empty Python call opened an interactive prompt | Stopped it. Our own typing mistake |
+
+### Problem 18: version 2 called everything by a name it knew
+
+- **Symptom.** On outside logs version 2 passed on 19% to 24% wrong answers (section 5.14).
+- **Wrong suspicions.** We suspected the second look of the verifier and the new prompts. We switched each of them back,
+  one at a time. The wrong answers stayed between 20.7% and 29.3% (section 5.16).
+- **Cause.** The repair itself. In version 1 findings were lost, so the system often said `unknown`, and that was right by
+  accident. In version 2 the findings arrive, and the model looks for the closest name in our list. Our list said what
+  belongs to a category, and not what does not.
+- **Solution.** Each category now says where it ends. For example, GPU memory: "A process killed because the machine's own
+  memory is full does not belong here". And `unknown` is described as a right answer, not a defeat.
+- **What we did not take.** A second reader who sees only the evidence and must come to the same category. With it the
+  fewest wrong answers got through (7.3%), but it also blocked real GPU memory errors.
+- **Lesson.** Fixing one fault can uncover another that it was hiding. And a list of names needs its borders written down.
+
+### Problem 19: the last piece of evidence was taken away, and nobody looked again
+
+- **Symptom.** While writing up version 3 we looked at one wrong answer. It had been accepted, and the only thing it cited
+  was a runbook. Our documents said that this cannot happen.
+- **Cause.** The order of the steps. The fixed rule checked the evidence first. Then the model went through the lines,
+  disowned the only log line, and accepted all the same. We then dropped that line, as intended, and only the runbook was
+  left. Nothing checked the rest.
+- **How often.** 8 accepted answers in all our runs with a verifier, one of them with no evidence at all. All 8 are outside
+  logs, and all 8 were wrong. Three are in the final run of version 3.
+- **Solution.** The fixed rules run again on what is left. The new test failed on the old code, both for a direct
+  acceptance and for one by the second look.
+- **What it means for the results.** They were measured before the fix and we did not change them. With it, 10.7% to 12.7%
+  of the outside answers would be wrong and passed on. On our own 31 cases it never happened, so those numbers stand.
+- **Lesson.** Check a rule on the final result, not on the way to it. And look at single answers, not only at averages: no
+  score showed this.
+
+### Problem 20: the outside logs told us the answer too
+
+- **Symptom.** Reading the outside logs line by line, we found `[inject] mode=oom_killer` at the top of some.
+- **Cause.** The project that made them injects failures on purpose, and its script prints which one. It is problem 2
+  again, in somebody else's data.
+- **Solution.** We remove that line. From the study in section 5.16 on, no system sees it.
+- **What it means.** The results on samples 1 and 2 in sections 5.11 and 5.14 were measured with the line. Without it,
+  version 2 passed on 24.0% wrong answers on the first sample instead of 19.3%. The keyword rules still got 100% on the
+  third sample, so they did not need it.
 
 ## 5. Experiments and what they showed
 
@@ -614,8 +657,8 @@ that no version had seen. On our own cases nothing showed this.
 **What we know.** Version 2 speaks up where version 1 said `unknown`. That helps when the cause is in our list, and
 hurts when it is not. Killed-by-memory logs improved, device mismatches and missing files got worse.
 
-**What we do not know.** Which change is responsible: the forms, the second look of the verifier, or the prompts. They
-were changed together, and that was a mistake. One at a time would have told us.
+**What we did not know then.** Which change is responsible: the forms, the second look of the verifier, or the prompts.
+They were changed together, and that was a mistake. Section 5.16 tests them one at a time.
 
 **Lesson.** Our cases nearly all have an answer from the list, so they reward answering. Only foreign data showed the
 price. Without it we would have called version 2 a complete success.
@@ -637,6 +680,55 @@ and the waiting grows.
 Without prefix caching, at four incidents at once, the median rose from 56.3 s to 68.1 s and the cost from $0.0064 to
 $0.0070 (`20261220-042851-vllm-no-prefix-cache-c8f4d9`, one run each).
 
+### 5.16 What made version 2 overconfident
+
+150 outside logs, the first sample, without the line that names the failure. One change at a time:
+
+| Variant | Right | Wrong and passed on | Known causes accepted and right |
+| --- | --- | --- | --- |
+| Version 2 | 71.3% | 24.0% | 92% |
+| Without the second look | 75.3% | 20.7% | 88% |
+| Verifier prompt of version 1 | 66.7% | 29.3% | 98% |
+| All prompts of version 1 | 69.3% | 25.3% | 98% |
+| With a blind reader | 72.0% | 15.3% | 90% |
+| **With sharper definitions** | **87.3%** | **10.0%** | **92%** |
+| Both | 82.7% | 7.3% | 70% |
+
+The last column is about the 40 logs whose cause is in our list. It shows the price of being careful.
+
+**Result.** No single change of version 2 is to blame. Sharper definitions helped most and cost nothing on known causes, so
+they became version 3. Run IDs are in [PROJECT.md](PROJECT.md#what-made-version-2-overconfident).
+
+### 5.17 Version 3
+
+It was frozen before the final runs. The outside logs were a third sample that no version had seen.
+
+| | Version 1 | Version 2 | Version 3 |
+| --- | --- | --- | --- |
+| Right, our 31 cases | 62.4% | 87.1% | 89.2% |
+| Wrong and passed on, our 31 cases | 2.2% | 4.3% | 1.1% |
+| Right, 15 held-back cases | 68.9% | 95.6% | 86.7% |
+| Right, outside logs | 75.3% | 74.7% | 83.3% |
+| Wrong and passed on, outside logs | 8.7% | 22.0% | 12.7% |
+
+**Observation 1. It worked, but not fully.** Compared with version 2, 9.3 points fewer wrong answers get through (interval
+3.3 to 16.0). Version 1 still let fewer through, because it said little. About one accepted answer in three is wrong.
+
+**Observation 2. Caution has a price.** On the held-back cases accuracy fell from 95.6% to 86.7%. All the lost answers are
+`unknown`, so a person gets them. None became a wrong answer that was passed on.
+
+**Observation 3. The team now beats one agent on our cases**, 89.2% against 76.3% with the same prompts. Part of that is the
+single agent getting worse: with the prompts of version 2 it had 82.8%, and against that the lead is within chance.
+
+**Observation 4. The verifier earns its place on foreign logs.** Without it 24.0% instead of 12.7% wrong answers get
+through. On our cases alone we could not have seen that.
+
+**Observation 5. HolmesGPT did not gain from the sharper definitions**: 74.2%, after 74.2% and 75.3%.
+
+**What this does not show.** The definitions were written after reading answers on the same 15 types of failure. The logs
+were new and the types were not. When whole types are resampled instead of logs, only the gain over version 2 and the
+effect of the verifier remain certain.
+
 ## 6. What worked, what did not, what we do not know
 
 **Worked well**
@@ -645,7 +737,10 @@ $0.0070 (`20261220-042851-vllm-no-prefix-cache-c8f4d9`, one run each).
 - Deciding early that models cite and never write evidence. A whole class of errors cannot happen.
 - Looking at a trace, at raw real logs and at somebody else's data. Each showed something our tests did not.
 - Tests from both sides: what must be refused, and what must be left alone. They caught problems 4 and 6.
-- The verifier in version 1: 2.2% instead of 28.0% wrong answers passed on.
+- The verifier. In version 1, 2.2% instead of 28.0% wrong answers were passed on. In version 3 on outside logs, 12.7%
+  instead of 24.0%.
+- Changing one thing at a time. It showed that both our suspicions were wrong.
+- Saying what does not belong to a category.
 - Holding back 15 cases, and testing on foreign logs. One confirmed the gain and the other showed its price.
 - A rehearsal before the expensive run, and a short trial before the long one. Each stopped a wrong result.
 - Reading transcripts. They explained more than all the scores together.
@@ -654,24 +749,24 @@ $0.0070 (`20261220-042851-vllm-no-prefix-cache-c8f4d9`, one run each).
 
 - The benchmark is too easy for keywords.
 - Version 1 missed its targets for accuracy and evidence. One agent, HolmesGPT and keyword rules were all better.
-- Version 2 passes on too many wrong answers on foreign logs, and evidence precision (73.8%) still misses its target.
-- Changing several things at once, so the cause of that step back is unknown.
+- Version 3 still passes on too many wrong answers on foreign logs (12.7%), and evidence precision (80.4%) still misses
+  its target.
+- Changing several things at once in version 2. A separate study was needed to find out why it stepped back.
 - Saving money with a small model.
 - Live cases have no metrics, because the containers had no GPU work.
 
 **We do not know yet**
 
-- Which change made version 2 overconfident on foreign logs.
-- Whether several agents really beat one. 31 cases are too few to tell.
+- How version 3 does on types of failure that nobody here has seen. Our outside logs always have the same 15.
+- Whether several agents beat the best possible single agent. With equal prompts they do, on our cases.
 - How a larger or a hosted model would do.
 - How it does on failures of a real cluster. All cases are recorded or reproduced.
 
 **Next, in this order**
 
-1. Find out which change made version 2 overconfident, one change at a time, and make it say `unknown` again. Use a
-   third sample of outside logs for the final test.
+1. Find logs with types of failure that are in nobody's list here, and test version 3 on them.
 2. Add harder cases: no line names the cause, two faults at once, and failures that are not in our list.
-3. Then write the blog post, with whatever the numbers say.
+3. Write the blog post, with these numbers.
 
 ## 7. Questions you should be able to answer
 
@@ -680,22 +775,29 @@ continue after a crash, and test it without a model.
 
 **How does the verifier reduce wrong answers?** It reads the evidence again, rejects by fixed rules when there
 is none, and then a model looks for faults. Measured on version 1: accuracy stays at 62.4% with or without it, but
-wrong answers that are passed on fall from 28.0% to 2.2%, for 36% more cost.
+wrong answers that are passed on fall from 28.0% to 2.2%, for 36% more cost. In version 3 it matters most on outside logs:
+12.7% instead of 24.0%.
 
 **How did prefix caching and batching change speed and cost?** Going from 1 to 16 incidents at once raised throughput
 5.6 times and cut energy per incident from 19.4 to 3.7 kJ, while the median time doubled. Prefix caching cut the median
 from 68 s to 56 s and the cost by about 9%, in one run each.
 
 **Do several agents beat one?** In version 1 they did not, 62.4% against 82.8%. The cause was lost findings, and not
-the idea as such. In version 2 the team leads, 87.1% against 82.8%, for twice the cost. With 31 cases that can be chance.
+the idea as such. In version 3 the team leads with equal prompts, 89.2% against 76.3% (interval 1.1 to 25.8 points), for
+1.7 times the cost. The best single agent we measured had 82.8%, and against that the lead can be chance.
 
-**What is the biggest weakness now?** Overconfidence on unfamiliar logs: 24% of the answers were wrong and passed on.
+**What is the biggest weakness now?** Unfamiliar logs. 12.7% of the answers were wrong and passed on, and about one accepted
+answer in three was wrong.
+
+**Why was version 2 overconfident?** Its repair worked: findings reached the diagnosis, and the model chose the closest name
+in our list. Nothing said where a name ends (problem 18).
 
 **What was the most important bug?** The model was forced into a form that nobody had explained to it, and it left the
 main field empty. A schema is a fence and not an explanation (problem 15).
 
 **How do you know that you did not tune on the test?** Failures were studied in 16 cases. The other 15, and 150 logs
-that no version had seen, were kept for the test. The version was frozen before they were used.
+that no version had seen, were kept for the test. The version was frozen before they were used. For version 3 we took a third sample of logs, because
+the first had been studied. One limit remains: its types of failure are the same.
 
 **How is energy per incident measured, and why not from power readings?** With the cumulative counter,
 divided among overlapping requests by token rate. The power reading is an average over time, so a short
