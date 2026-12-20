@@ -515,7 +515,8 @@ categories that look like one inside them, such as a process killed because the 
 
 ### Results of version 2
 
-[TBD]. Failures were studied in 16 of the 31 cases. The other 15 were held back to test the change
+[TBD]. HolmesGPT was run again for this comparison and got 75.3%, against 74.2% before
+(`20261220-035313-holmesgpt-638598`). Failures were studied in 16 of the 31 cases. The other 15 were held back to test the change
 (`bench/splits.yaml`). `clustermedic compare --cases held_back reports/a.json reports/b.json` shows them alone.
 
 ### Load, on one laptop with the mock model

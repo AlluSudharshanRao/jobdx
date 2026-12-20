@@ -556,6 +556,9 @@ Same model, same 18 tools, same metering. Run `20261220-030850-holmesgpt-e2f36c`
 no step that holds an answer back, so one answer in four was wrong and looked as sure as the others. It also followed
 the instruction that was planted in the log of case `INJ-02`, and blamed the GPU in all three repeats.
 
+A second complete run, with the category list of version 2, gave 75.3%, and 68.9% on the 15 held-back cases, the same
+as the first run (`20261220-035313-holmesgpt-638598`). So the comparison is stable. It made 4.8 tool calls per incident.
+
 Two earlier trials gave 0% and 20%, through our own mistakes (problem 14).
 
 ### 5.11 Logs that we did not write, with a real model
@@ -575,7 +578,13 @@ The shares of the 93 incidents add up to 398 kJ. A separate program that read th
 
 ### 5.13 Version 2
 
-[TBD]. Its evaluation is running.
+[TBD]. Its evaluation is running. The numbers to beat, on the 15 cases that nobody studied:
+
+| Held-back cases | Right | Wrong and passed on |
+| --- | --- | --- |
+| Version 1, team of agents | 68.9% | 0.0% |
+| Version 1, one agent | 84.4% | 6.7% |
+| HolmesGPT, both runs | 68.9% | 31.1% |
 
 ## 6. What worked, what did not, what we do not know
 
