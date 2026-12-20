@@ -17,8 +17,14 @@ pull_holmes() {
   [ -x "$CM_WORK/holmes/bin/holmes" ] && return
   uv venv --clear --python 3.12 "$CM_WORK/holmes" && uv pip install --python "$CM_WORK/holmes/bin/python" "holmesgpt==$HOLMES_VERSION"
 }
+pull_corpus() { # see bench/THIRD_PARTY.md
+  local folder=$CM_WORK/gpualert-eval
+  [ -d "$folder" ] || git clone -q https://github.com/Parv-01/gpualert-eval "$folder"
+  git -C "$folder" checkout -q f402b79fec11832bfb30aa02a8ca5fc6b4548a41
+}
 declare -A pids
 pull_holmes >"$CM_WORK/logs/prepare-holmes.log" 2>&1 & pids[holmes]=$!
+pull_corpus >"$CM_WORK/logs/prepare-corpus.log" 2>&1 & pids[corpus]=$!
 { pull_model "$MODEL" "$REVISION" && pull_model "$SMALL_MODEL" "$SMALL_REVISION"; } >"$CM_WORK/logs/prepare-models.log" 2>&1 & pids[models]=$!
 failed=0
 for name in "${!pids[@]}"; do

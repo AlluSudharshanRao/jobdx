@@ -10,11 +10,12 @@
 # reports carry a clean git SHA:
 #   sbatch --account=<account> --partition=<GPU partition> deploy/slurm/eval.sbatch
 # scripts/rehearse_slurm.sh runs this file without a cluster.
-# STAGES picks what to run: main ablations sweep prefix holmes routed (routed needs about 48 GB of GPU memory).
+# STAGES picks what to run: main ablations sweep holmes external prefix routed. Routed serves two models and needs
+# more than 48 GB of GPU memory.
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"
 source deploy/slurm/common.sh
-STAGES=${STAGES:-"main ablations sweep prefix holmes"}
+STAGES=${STAGES:-"main ablations sweep holmes external prefix"}
 REPEATS=${REPEATS:-3}
 CASES=${CASES:-all}
 REPORTS=${REPORTS:-reports}
@@ -30,10 +31,9 @@ wants() { [[ " $STAGES " == *" $1 "* ]]; }
 nvidia-smi -i "${CUDA_VISIBLE_DEVICES:-0}" --query-gpu=name,driver_version,memory.total,power.limit --format=csv |
   tee "$REPORTS/gpu-$SLURM_JOB_ID.csv"
 "$CM" node-agent >"$CM_WORK/logs/node-agent-$SLURM_JOB_ID.log" 2>&1 &
-sleep 3
-curl -sf http://127.0.0.1:9410/energy_total || echo "WARNING: no energy counter on this GPU; energy will be reported as not measured"
 
 start_vllm "$MODEL" "$REVISION" 8000 0.90 --enable-prefix-caching || exit 1
+curl -sf http://127.0.0.1:9410/energy_total || echo "WARNING: no energy counter on this GPU; energy will be reported as not measured"
 wants main && evaluate vllm --repeats "$REPEATS"
 if wants ablations; then
   for name in vllm-no-verifier vllm-no-knowledge vllm-single-agent; do
@@ -43,6 +43,8 @@ fi
 wants sweep && for n in 1 2 4 8 16; do evaluate vllm --repeats 1 --concurrency $n; done
 wants holmes && run "$UV_PROJECT_ENVIRONMENT/bin/python" -m bench.harness.holmes --holmes "$CM_WORK/holmes/bin/holmes" \
   --version "$HOLMES_VERSION" --eval-config configs/eval/vllm.yaml --repeats "$REPEATS" --cases "$CASES" --out "$REPORTS"
+wants external && run "$UV_PROJECT_ENVIRONMENT/bin/python" -m bench.harness.external "$CM_WORK/gpualert-eval" \
+  --eval-config configs/eval/vllm.yaml --out "$REPORTS"
 if wants prefix; then
   kill "$VLLM_PID"; wait "$VLLM_PID" 2>/dev/null
   start_vllm "$MODEL" "$REVISION" 8000 0.90 --no-enable-prefix-caching &&
