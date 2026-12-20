@@ -19,6 +19,8 @@ jobs:
         run: make test
       - name: Eval smoke with regression gate
         run: make smoke
+      - name: Slurm evaluation job with stand-ins
+        run: make rehearse
       - run: uv run pip-audit
   secrets:
     runs-on: ubuntu-latest
