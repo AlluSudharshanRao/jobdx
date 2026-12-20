@@ -81,3 +81,6 @@ The stories behind many of them are in [BUILD_JOURNAL.md](BUILD_JOURNAL.md).
 | 46 | All three versions were measured again on a third sample of outside logs | Compare with earlier numbers | Only equal logs, without that line, give a fair comparison |
 | 47 | The fixed evidence rules run again after the verifier has dropped lines | Only before the model is asked | A diagnosis could end with only a runbook as evidence |
 | 48 | The results of version 3 stay as measured, with the effect of fix 47 given as a range | Run again after the fix | The third sample is no longer unseen, and the fix changes at most 3 of its 150 answers |
+| 49 | Harder cases live in their own folder | Add them to the 31 | Earlier results stay comparable, and the new set can be reported alone |
+| 50 | Each Slurm job picks free ports, and refuses a port that already answers | Fixed ports | On a shared node another user's server answered on ours |
+| 51 | The demo GIF uses the stand-in keyword model, and says so on every frame | Record the real model | It runs on a laptop without a GPU; real-model numbers are in the tables |

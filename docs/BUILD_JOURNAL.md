@@ -463,6 +463,20 @@ Before the long comparison we ran HolmesGPT on five cases with the real model.
   version 2 passed on 24.0% wrong answers on the first sample instead of 19.3%. The keyword rules still got 100% on the
   third sample, so they did not need it.
 
+### Problem 21: our model server was somebody else's
+
+- **Symptom.** The first run on the hard cases ended after 78 seconds. Every one of 132 incidents was escalated, and each
+  note said that the model server had answered "Unauthorized". We had never set a password on it.
+- **Cause.** GPU nodes are shared. On that node another program already answered on port 8000. Our check "is the server
+  ready?" asked that port, got an answer at once, and the job went on. Every request then went to the other program,
+  which refused it. The port for energy readings was taken too.
+- **Solution.** Each job now asks the system for free ports and passes them to the model server, the energy agent and the
+  configuration. Before it starts the model server, the job refuses a port that already answers. Ready means that our own
+  process is still alive and its port answers. The HolmesGPT harness stops if one of its fixed ports is taken.
+- **What it cost.** One GPU job of about a minute. The four reports are kept in
+  [reports/discarded/](../reports/discarded/), with the reason. No model was asked, so they say nothing about accuracy.
+- **Lesson.** "Something answers" is not "our server answers". On a shared machine, check whose it is.
+
 ## 5. Experiments and what they showed
 
 Sections 5.1 to 5.7 use the mock model. From 5.8 on, the answers come from a real one.

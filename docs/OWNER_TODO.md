@@ -55,7 +55,8 @@ copy it instead, from this folder:
 - Docker's saved login for `ghcr.io` on this laptop is refused. `docker logout ghcr.io` or a new login fixes it.
 - Read and change the drafts of the [blog post](blog.md) and the [LinkedIn post](linkedin.md). They are written in your
   name. Keep the result on outside logs next to the 89.2%.
-- The demo video is not made.
+- A [demo GIF](img/demo.gif) and an [architecture image](img/architecture.svg) are made. The GIF uses the stand-in
+  keyword model on recorded cases, and says so. A video with the real model is not made.
 
 ## 6. Real cluster access
 

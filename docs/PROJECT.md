@@ -66,6 +66,8 @@ Results of the **mock model**, a keyword classifier used for testing, are marked
 
 ## 3. Architecture
 
+![Architecture](img/architecture.svg)
+
 ```mermaid
 flowchart LR
   subgraph Sources
@@ -731,11 +733,11 @@ The targets are measured on our 31 cases, not on the outside logs.
 src/clustermedic/   application: api, core, agents, gateway, tools, kb, actions, db, observability, security
 mcp_servers/        tool servers, with real and fake backends, and the GPU node agent
 prompts/            versioned prompts
-bench/              cases, live reproductions, mock model, evaluation, HolmesGPT baseline
+bench/              cases, hard cases, live reproductions, mock model, evaluation, HolmesGPT baseline
 configs/            app and evaluation configuration
 ui/                 web pages
 deploy/             Docker, Helm, Slurm, Grafana
 tests/              unit, contract, integration, chaos, load, deploy
 reports/            committed evaluation, load and chaos results
-docs/               this document, build journal, decisions, owner tasks, runbooks
+docs/               this document, build journal, decisions, owner tasks, runbooks, blog draft, images
 ```

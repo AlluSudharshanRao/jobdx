@@ -3,6 +3,8 @@
 ClusterMedic investigates failed or slow GPU training and inference jobs, finds the root cause with cited
 evidence, and proposes a fix that a person approves.
 
+![The web page: incidents arrive, a diagnosis cites its evidence, a person approves the fix](docs/img/demo.gif)
+
 It is specific to GPU and ML jobs, measured on a labelled benchmark, and built to report accuracy, time, cost and
 GPU energy per incident on self-served open models.
 
@@ -75,15 +77,7 @@ not count are kept with the reason in [reports/discarded/](reports/discarded/).
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Slurm, Kubernetes, Alertmanager, API] --> B[API] --> Q[[Queue]] --> S[Supervisor]
-  S --> L[Log analyst] & M[Metrics analyst] & C[Config analyst] & K[Knowledge agent]
-  L & M & C & K --> D[Diagnosis] --> V{Verifier}
-  V -- not convinced --> S
-  V -- unknown or rejected twice --> E[Escalate to a person]
-  V -- accepted --> R[Proposed fix] --> H{Person approves?} -- yes --> X[Executor]
-```
+![Architecture: sources, API, orchestrator with supervisor, four specialists, diagnosis and verifier, then a proposed fix that a person approves](docs/img/architecture.svg)
 
 - Agents have read-only tools. They cite evidence by label and cannot write it themselves.
 - The verifier reads the cited evidence again before a diagnosis is accepted.

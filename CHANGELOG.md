@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Eleven harder cases in `bench/cases_hard/`, kept apart from the first 31: no log line names the cause, the words point
+  to a wrong cause, or the cause is not in our list. `clustermedic eval --hard`, and `HARD=1` for the Slurm job.
+- **Fixed:** on a shared GPU node, a job could send its requests to another user's server on the same port. Each job now
+  picks free ports, and refuses a port that already answers.
+- A demo GIF and an architecture image in `docs/img/`.
+
 ## 0.3.0 (20 December 2026)
 
 After the overconfidence of version 2 on outside logs.
