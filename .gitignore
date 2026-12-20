@@ -10,5 +10,7 @@ __pycache__/
 *.db
 *.sqlite
 /var/
+# Slurm job output. Untracked files would mark every report as made from modified code.
+*.out
 *.egg-info/
 dist/
