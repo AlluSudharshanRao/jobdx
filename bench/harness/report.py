@@ -29,6 +29,10 @@ def percentile(values: Sequence[float], q: float) -> float:
     return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
 
 
+def passed_on_wrong(r: CaseResult) -> bool:
+    return not r.correct_top1 and r.status != "ESCALATED" and r.predicted != "unknown"
+
+
 def summary(results: Sequence[CaseResult]) -> dict[str, float | None]:
     repeats = sorted({r.repeat for r in results})
     per_repeat = [mean(float(r.correct_top1) for r in results if r.repeat == n) or 0.0 for n in repeats]
@@ -45,8 +49,9 @@ def summary(results: Sequence[CaseResult]) -> dict[str, float | None]:
         "escalation_correct": mean(
             None if r.escalated_correctly is None else float(r.escalated_correctly) for r in results
         ),
-        # Wrong, and not escalated: the outcome that costs a user the most.
-        "confident_wrong": mean(float(not r.correct_top1 and r.status != "ESCALATED") for r in results),
+        # Wrong, and not escalated: the outcome that costs a user the most. An answer of unknown hands the case to
+        # a person, also from a system that has no escalation step, such as HolmesGPT.
+        "confident_wrong": mean(float(passed_on_wrong(r)) for r in results),
         "p50_s": percentile(latencies, 0.5),
         "p95_s": percentile(latencies, 0.95),
         "llm_calls": mean(float(r.llm_calls) for r in results),
