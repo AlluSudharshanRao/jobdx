@@ -12,7 +12,7 @@ def test_a_job_can_move_the_model_server_without_changing_the_config_hash(monkey
     moved = load_config(path)
     assert moved.gateway.backends["vllm"].base_url == "http://127.0.0.1:41234/v1"
     assert before.gateway.backends["vllm"].base_url == "http://127.0.0.1:8000/v1"
-    assert moved.config_hash() == before.config_hash() == "b455c72025cb"
+    assert moved.config_hash() == before.config_hash() == "7874dda82626"
 
 
 def test_a_taken_port_is_noticed() -> None:

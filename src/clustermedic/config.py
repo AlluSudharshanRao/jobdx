@@ -95,7 +95,8 @@ class AppConfig(Strict):
         """Hash of everything that can change a result. Deployment URLs are excluded."""
         data = self.model_dump(mode="json", exclude={"mcp_servers", "worker_concurrency"})
         for backend in data["gateway"]["backends"].values():
-            for key in ("base_url", "api_key_env", "energy_url"):
+            # Addresses, and the price, which changes cost and nothing else.
+            for key in ("base_url", "api_key_env", "energy_url", "gpu_hourly_usd"):
                 backend.pop(key, None)
         data["prompts"] = prompt_hashes(self.prompts_version)
         for name, version in self.prompt_overrides.items():

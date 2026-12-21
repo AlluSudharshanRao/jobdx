@@ -18,7 +18,7 @@ fix, or not. It runs on an open model, Qwen2.5-14B, on one L40S GPU.
 | Right cause | 89.2% | 76.3% | 74.2% |
 | Wrong, and not flagged as doubtful | 1.1% | 12.9% | 20.4% |
 | Median time | 55.9 s | 22.9 s | 9.6 s |
-| GPU cost, at $1 per hour | $0.0053 | $0.0031 | $0.0035 |
+| GPU cost, at $1.55 per hour | $0.0082 | $0.0048 | $0.0054 |
 
 That table looks like a success. This one is why I would not let it work alone yet. 150 logs from another project, which no
 version had seen:

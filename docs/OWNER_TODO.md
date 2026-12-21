@@ -35,9 +35,10 @@ copy it instead, from this folder:
   by days between partitions.
 - Copy `reports/*` back and commit them. Then fill the tables with `clustermedic compare`.
 
-## 2. Set the GPU price
+## 2. The GPU price
 
-`gpu_hourly_usd: 1.00` in `configs/eval/vllm.yaml` is an assumption. Use your real figure before quoting cost.
+`gpu_hourly_usd: 1.55` in `configs/eval/vllm.yaml`: the median on-demand price of an NVIDIA L40S in December 2026, the owner's choice on 21 December 2026.
+Prices change. Change it there if you quote cost for other hardware or a later date.
 
 ## 3. Experiments that need a decision
 

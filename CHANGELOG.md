@@ -7,6 +7,9 @@
 - **Fixed:** on a shared GPU node, a job could send its requests to another user's server on the same port. Each job now
   picks free ports, and refuses a port that already answers.
 - A demo GIF and an architecture image in `docs/img/`.
+- Costs at $1.55 per GPU hour, the median on-demand price of an L40S in December 2026, instead of $1. Reports were
+  written at $1, and the documents show their costs times 1.55. The price is no longer part of the config hash, so all
+  hashes changed once.
 - **Fixed:** HolmesGPT's answer `unknown` counted as a wrong answer passed on, because it has no escalation step. It now
   counts as escalated, as ours does. Its figures on the 31 cases fall by 1 to 5 points.
 

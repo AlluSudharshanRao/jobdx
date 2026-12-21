@@ -574,7 +574,7 @@ Run `20261220-023508-vllm-e2f36c`: Qwen2.5-14B on one L40S GPU, 31 cases, three 
 | 90% right within the first three | 79.6%, missed |
 | 90% of the cited evidence relevant | 49.6%, missed |
 | Median under 90 s, p95 under 4 min | 41 s and 79 s, met |
-| Under $0.05 per incident | $0.0038, met, if a GPU hour costs $1 |
+| Under $0.05 per incident | $0.0059, met, if a GPU hour costs $1.55 |
 
 **Observation 1.** The system is cautious. When the verifier accepted a diagnosis, it was right in 46 of 48 runs. Of the
 35 wrong answers, 33 went to a person and 2 became a proposal.
@@ -645,7 +645,7 @@ The test was the 15 cases whose transcripts nobody had read. The version was fro
 | Version 2, one agent | 80.0% | 13.3% |
 | **Version 2, team of agents** | **95.6%** | **0.0%** |
 
-Over all 31 cases version 2 got 87.1%, against 62.4%. It costs half as much again ($0.0059) and the slowest cases take
+Over all 31 cases version 2 got 87.1%, against 62.4%. It costs half as much again ($0.0092) and the slowest cases take
 longer (p95 178 s), because there is now something to discuss.
 
 **Observation 1. The cause was real.** We changed how we ask, not the model, and the gain held on unread cases.
@@ -691,8 +691,8 @@ From 1 to 16 incidents at once the GPU does about 5.6 times the work, and each i
 The GPU reports 99% use even with one incident, so that number does not show spare capacity. Beyond 8 the gain is small
 and the waiting grows.
 
-Without prefix caching, at four incidents at once, the median rose from 56.3 s to 68.1 s and the cost from $0.0064 to
-$0.0070 (`20261220-042851-vllm-no-prefix-cache-c8f4d9`, one run each).
+Without prefix caching, at four incidents at once, the median rose from 56.3 s to 68.1 s and the cost from $0.0099 to
+$0.0109 (`20261220-042851-vllm-no-prefix-cache-c8f4d9`, one run each).
 
 ### 5.16 What made version 2 overconfident
 
@@ -758,7 +758,7 @@ frozen before. The first run failed (problem 21).
 | Cause in our list: right (of 21) | 12 | 10 | 18 | 15 | 9 | 9 |
 | Cause not in our list: `unknown` (of 12) | 11 | 8 | 9 | 9 | 6 | 12 |
 | Time to diagnosis, median | 74.5 s | 40.7 s | 46.8 s | 67.0 s | 10.1 s | not measured |
-| Cost per incident, at $1 per GPU hour | $0.0074 | $0.0047 | $0.0036 | $0.0066 | $0.0054 | not measured |
+| Cost per incident, at $1.55 per GPU hour | $0.0115 | $0.0074 | $0.0056 | $0.0102 | $0.0084 | not measured |
 
 **Observation 1. Keywords drop from 93.5% to 63.6%.** The cases do what they were written for.
 

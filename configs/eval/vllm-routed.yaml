@@ -10,7 +10,7 @@ gateway:
       kind: vllm
       max_concurrency: 16
       timeout_s: 60
-      gpu_hourly_usd: 1.00
+      gpu_hourly_usd: 1.55
       energy_url: "http://127.0.0.1:${CM_NODE_AGENT_PORT:-9410}/energy_total?gpu=1"
   models:
     small: {backend: vllm_small, model_id: "Qwen/Qwen2.5-7B-Instruct", revision: a09a35458c702b33eeacc393d103063234e8bc28}

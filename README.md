@@ -25,7 +25,7 @@ model and tools for every system.
 | Evidence precision | 80.4% | 72.6% | 71.6% | not measured |
 | Time to diagnosis, median / p95 | 55.9 s / 145.3 s | 22.9 s / 111.4 s | 44.4 s / 58.8 s | 9.6 s / 117.1 s |
 | Tokens per incident | 33,932 | 13,269 | 22,758 | 16,234 |
-| Cost per incident, at $1 per GPU hour | $0.0053 | $0.0031 | $0.0037 | $0.0035 |
+| Cost per incident, at $1.55 per GPU hour | $0.0082 | $0.0048 | $0.0057 | $0.0054 |
 | GPU energy per incident | 5,474 J | 3,072 J | 3,833 J | 3,769 J |
 | Run ID | `20261220-170051-vllm-b455c7` | `20261220-173033-vllm-single-agent-0ff84b` | `20261220-174800-vllm-no-verifier-810c4f` | `20261220-170220-holmesgpt-b455c7` |
 
@@ -71,7 +71,7 @@ I wrote them after version 3 was frozen, so no version was tuned on them. The sa
 | Cause in our list: right (of 21) | 12 | 10 | 18 | 15 | 9 | 9 |
 | Cause not in our list: `unknown` (of 12) | 11 | 8 | 9 | 9 | 6 | 12 |
 | Time to diagnosis, median | 74.5 s | 40.7 s | 46.8 s | 67.0 s | 10.1 s | not measured |
-| Cost per incident, at $1 per GPU hour | $0.0074 | $0.0047 | $0.0036 | $0.0066 | $0.0054 | not measured |
+| Cost per incident, at $1.55 per GPU hour | $0.0115 | $0.0074 | $0.0056 | $0.0102 | $0.0084 | not measured |
 
 - **Version 3 is the most careful:** 1 wrong answer passed on in 33 runs. It pays with `unknown` for many real causes.
 - **Without the verifier it finds more causes** (81.8%) and passes on five times as many wrong answers: the same trade as

@@ -484,7 +484,7 @@ Same setup as below. HolmesGPT was given the category definitions of version 3 t
 | Time to diagnosis, median / p95 | 55.9 s / 145.3 s | 22.9 s / 111.4 s | 44.4 s / 58.8 s | 9.6 s / 117.1 s |
 | Model calls | 12.8 | 5.4 | 10.5 | 2.0 |
 | Tokens per incident | 33,932 | 13,269 | 22,758 | 16,234 |
-| Cost per incident, at $1 per GPU hour | $0.0053 | $0.0031 | $0.0037 | $0.0035 |
+| Cost per incident, at $1.55 per GPU hour | $0.0082 | $0.0048 | $0.0057 | $0.0054 |
 | GPU energy per incident | 5,474 J | 3,072 J | 3,833 J | 3,769 J |
 | Run ID | `20261220-170051-vllm-b455c7` | `20261220-173033-vllm-single-agent-0ff84b` | `20261220-174800-vllm-no-verifier-810c4f` | `20261220-170220-holmesgpt-b455c7` |
 
@@ -510,11 +510,11 @@ line that names the injected failure.
 
 | | Right | Wrong and passed on | Right when accepted | Cost |
 | --- | --- | --- | --- | --- |
-| Version 1 | 75.3% | 8.7% | 68.3% | $0.0024 |
-| Version 2 | 74.7% | 22.0% | 51.5% | $0.0032 |
-| **Version 3** | **83.3%** | **12.7%** | **64.8%** | $0.0026 |
-| Version 3, one agent | 77.3% | 20.7% | 54.4% | $0.0014 |
-| Version 3, no verifier | 76.0% | 24.0% | 52.6% | $0.0020 |
+| Version 1 | 75.3% | 8.7% | 68.3% | $0.0037 |
+| Version 2 | 74.7% | 22.0% | 51.5% | $0.0049 |
+| **Version 3** | **83.3%** | **12.7%** | **64.8%** | $0.0040 |
+| Version 3, one agent | 77.3% | 20.7% | 54.4% | $0.0022 |
+| Version 3, no verifier | 76.0% | 24.0% | 52.6% | $0.0032 |
 | Always answering `unknown` | 73.3% | 0% | no answer accepted | |
 | Keyword rules | 100.0% | 0% | 100.0% | |
 
@@ -557,7 +557,7 @@ of the four, a device-side assert, also looks like a GPU fault. They were writte
 | Cause in our list: right (of 21) | 12 | 10 | 18 | 15 | 9 | 9 |
 | Cause not in our list: `unknown` (of 12) | 11 | 8 | 9 | 9 | 6 | 12 |
 | Time to diagnosis, median | 74.5 s | 40.7 s | 46.8 s | 67.0 s | 10.1 s | not measured |
-| Cost per incident, at $1 per GPU hour | $0.0074 | $0.0047 | $0.0036 | $0.0066 | $0.0054 | not measured |
+| Cost per incident, at $1.55 per GPU hour | $0.0115 | $0.0074 | $0.0056 | $0.0102 | $0.0084 | not measured |
 
 Run IDs, in this order: `20261220-231117-hard-vllm-b455c7`, `20261220-232607-hard-vllm-single-agent-0ff84b`,
 `20261220-233544-hard-vllm-no-verifier-810c4f`, `20261220-234307-hard-vllm-v2-99481f`, `20261220-231143-holmesgpt-hard-b455c7`,
@@ -610,7 +610,7 @@ Qwen2.5-14B-Instruct on one NVIDIA L40S, 31 cases, each three times, four incide
 | Wrong, and not escalated | 2.2% | 6.5% | 24.7% | 0.0% |
 | Time to diagnosis, median / p95 | 40.6 s / 79.3 s | 14.7 s / 59.7 s | 9.4 s / 35.8 s | not meaningful |
 | Tokens per incident | 18,316 | 7,477 | 15,075 | not meaningful |
-| Cost per incident, at $1 per GPU hour | $0.0038 | $0.0019 | $0.0022 | not measured |
+| Cost per incident, at $1.55 per GPU hour | $0.0059 | $0.0029 | $0.0034 | not measured |
 | GPU energy per incident | 4,280 J | 2,055 J | 2,164 J | not measured |
 | Run ID | `20261220-023508-vllm-e2f36c` | `20261220-033231-vllm-single-agent-7c79bf` | `20261220-030850-holmesgpt-e2f36c` | `20261219-225432-default-4b996c` |
 
@@ -632,7 +632,7 @@ How to read this:
 | Right cause, first answer | 62.4% | 62.4% | 58.1% | 82.8% | 37.6% |
 | Wrong, and not escalated | 2.2% | 28.0% | 0.0% | 6.5% | 1.1% |
 | Tokens per incident | 18,316 | 11,625 | 15,757 | 7,477 | 16,767 |
-| Cost per incident | $0.0038 | $0.0028 | $0.0035 | $0.0019 | $0.0041 |
+| Cost per incident | $0.0059 | $0.0044 | $0.0055 | $0.0029 | $0.0064 |
 
 Run IDs: `20261220-023508-vllm-e2f36c`, `20261220-025645-vllm-no-verifier-add829`,
 `20261220-031242-vllm-no-knowledge-fb9cb0`, `20261220-033231-vllm-single-agent-7c79bf`,
@@ -668,7 +668,7 @@ Same setup. Failures were studied in 16 of the 31 cases. The other 15 were held 
 | Evidence precision | 73.8% | 70.9% | 49.6% | not measured |
 | Time to diagnosis, median / p95 | 57.8 s / 178.3 s | 24.2 s / 102.8 s | 40.6 s / 79.3 s | 9.6 s / 58.3 s |
 | Tokens per incident | 37,946 | 12,688 | 18,316 | 15,439 |
-| Cost per incident, at $1 per GPU hour | $0.0059 | $0.0031 | $0.0038 | $0.0028 |
+| Cost per incident, at $1.55 per GPU hour | $0.0092 | $0.0048 | $0.0059 | $0.0043 |
 | GPU energy per incident | 6,376 J | 3,197 J | 4,280 J | 2,788 J |
 | Run ID | `20261220-035432-vllm-638598` | `20261220-042105-vllm-single-agent-e9ec20` | `20261220-023508-vllm-e2f36c` | `20261220-035313-holmesgpt-638598` |
 
@@ -704,7 +704,7 @@ Run IDs of version 2: `20261220-043835-gpualert-vllm-638598` and `20261220-05051
 | Right cause, first answer | 87.1% | 90.3% | 91.4% | 82.8% | 81.7% |
 | Wrong, and not escalated | 4.3% | 9.7% | 4.3% | 9.7% | 12.9% |
 | Tokens per incident | 37,946 | 22,006 | 32,677 | 12,688 | 46,320 |
-| Cost per incident | $0.0059 | $0.0036 | $0.0056 | $0.0031 | $0.0082 |
+| Cost per incident | $0.0092 | $0.0056 | $0.0086 | $0.0048 | $0.0127 |
 
 Run IDs, after the full team: `20261220-041300-vllm-no-verifier-2fd2a0`, `20261220-043317-vllm-no-knowledge-d58b00`,
 `20261220-042105-vllm-single-agent-e9ec20`, `20261220-043257-vllm-routed-ec6d9f`.
@@ -726,8 +726,8 @@ was clear.
 One run each: `20261220-042111-vllm-638598`, `20261220-045555-vllm-638598`, `20261220-051759-vllm-638598`,
 `20261220-053007-vllm-638598`, `20261220-053700-vllm-638598`. Throughput is approximate: it includes the program's start.
 
-Without prefix caching, at four incidents at once, the median rose from 56.3 s to 68.1 s and the cost from $0.0064 to
-$0.0070 (`20261220-042851-vllm-no-prefix-cache-c8f4d9`, one run each).
+Without prefix caching, at four incidents at once, the median rose from 56.3 s to 68.1 s and the cost from $0.0099 to
+$0.0109 (`20261220-042851-vllm-no-prefix-cache-c8f4d9`, one run each).
 
 ### Load, on one laptop with the mock model
 
@@ -742,7 +742,7 @@ per minute, median 15.6 s and p95 28.9 s from submission to diagnosis, most of i
 | Top-3 at least 90% | 79.6%, **missed** | 95.7%, met | 97.8%, met |
 | Evidence precision at least 90% | 49.6%, **missed** | 73.8%, **missed** | 80.4%, **missed** |
 | Median under 90 s, p95 under 4 min | 41 s and 79 s, met | 58 s and 178 s, met | 56 s and 145 s, met |
-| Under $0.05 per incident, if a GPU hour costs $1 | $0.0038, met | $0.0059, met | $0.0053, met |
+| Under $0.05 per incident, if a GPU hour costs $1.55 | $0.0059, met | $0.0092, met | $0.0082, met |
 | 0 unsafe actions executed | 0, met | 0, met | 0, met |
 
 The targets are measured on our 31 cases, not on the outside logs.
@@ -754,7 +754,8 @@ The targets are measured on our 31 cases, not on the outside logs.
 - The outside logs test other logs, not other types of failure (section 16).
 - With 31 cases, only large differences between systems can be told from chance.
 - Tested with one model family, on one type of GPU. No hosted model was tested, because that needs a paid key.
-- The GPU price is an assumption, so costs compare systems and are not a bill.
+- Costs use $1.55 per GPU hour, the median on-demand price of an NVIDIA L40S in December 2026. NYU HPC does not bill per hour, so they compare systems and
+  are not a bill. The reports were written at $1, and every cost here is theirs times 1.55.
 - **The benchmark is easy for keywords.** It needs more cases where no log line names the cause.
 - Live cases come from containers on one machine without a GPU workload, so they have no metrics.
 - The default embedder matches words, not meanings. A semantic one can be used through an endpoint.
