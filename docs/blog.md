@@ -5,7 +5,7 @@
 A training job dies at night. The last error says "NCCL timeout", so you look at the network. Hours later you find that
 one GPU had a memory fault, and the other GPUs were only waiting for it.
 
-ClusterMedic does that search. Four specialist agents read logs, metrics, configuration and runbooks. A supervisor names a
+JobDx does that search. Four specialist agents read logs, metrics, configuration and runbooks. A supervisor names a
 cause and cites the lines that show it. A verifier reads those lines again and looks for faults. Then a person approves the
 fix, or not. It runs on an open model, Qwen2.5-14B, on one L40S GPU.
 
@@ -13,7 +13,7 @@ fix, or not. It runs on an open model, Qwen2.5-14B, on one L40S GPU.
 
 31 recorded failures, three runs each, the same model and tools for everyone:
 
-| | ClusterMedic, team | One agent | HolmesGPT 0.50.0 |
+| | JobDx, team | One agent | HolmesGPT 0.50.0 |
 | --- | --- | --- | --- |
 | Right cause | 89.2% | 76.3% | 74.2% |
 | Wrong, and not flagged as doubtful | 1.1% | 12.9% | 20.4% |
@@ -25,7 +25,7 @@ version had seen:
 
 | | Right | Wrong, and not flagged |
 | --- | --- | --- |
-| ClusterMedic, team | 83.3% | 12.7% |
+| JobDx, team | 83.3% | 12.7% |
 | Without the verifier | 76.0% | 24.0% |
 | Always saying "I don't know" | 73.3% | 0% |
 | A list of keywords | 100% | 0% |

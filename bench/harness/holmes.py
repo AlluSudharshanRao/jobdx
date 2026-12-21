@@ -2,7 +2,7 @@
 
 HolmesGPT runs as its own command-line program in its own virtual environment. It reads the cases
 through the same fake MCP servers, over HTTP. Its model calls pass through a small proxy that meters
-tokens, time and energy with the code ClusterMedic uses, so both systems are measured alike.
+tokens, time and energy with the code JobDx uses, so both systems are measured alike.
 
 Run: python -m bench.harness.holmes --holmes <path to holmes> --eval-config configs/eval/vllm.yaml
 """
@@ -32,12 +32,12 @@ from fastapi import FastAPI, Request, Response
 from bench.harness import report
 from bench.harness.runner import CASES, EvalRun, git_sha
 from bench.harness.scoring import CaseResult, CaseSpec, is_correct, load_cases
-from clustermedic.agents.runtime import render_incident
-from clustermedic.config import ROOT, AppConfig, load_config, load_prompt
-from clustermedic.db.store import Store
-from clustermedic.gateway.client import Backend, cost_usd
-from clustermedic.kb.retrieval import KnowledgeBase
-from clustermedic.schemas import RootCause
+from jobdx.agents.runtime import render_incident
+from jobdx.config import ROOT, AppConfig, load_config, load_prompt
+from jobdx.db.store import Store
+from jobdx.gateway.client import Backend, cost_usd
+from jobdx.kb.retrieval import KnowledgeBase
+from jobdx.schemas import RootCause
 from mcp_servers.launch import PORTS, fake_servers
 
 PROXY_PORT = 8199

@@ -1,4 +1,4 @@
-"""Generate deploy/grafana/dashboards/clustermedic.json. Edit the list below, not the JSON."""
+"""Generate deploy/grafana/dashboards/jobdx.json. Edit the list below, not the JSON."""
 
 import json
 from pathlib import Path
@@ -73,12 +73,12 @@ for i, (title, unit, queries) in enumerate(PANELS):
         }
     )  # fmt: skip
 dashboard = {
-    "uid": "clustermedic",
-    "title": "ClusterMedic",
+    "uid": "jobdx",
+    "title": "JobDx",
     "schemaVersion": 39,
     "refresh": "10s",
     "time": {"from": "now-1h", "to": "now"},
     "panels": panels,
 }
-out = Path(__file__).resolve().parents[1] / "deploy" / "grafana" / "dashboards" / "clustermedic.json"
+out = Path(__file__).resolve().parents[1] / "deploy" / "grafana" / "dashboards" / "jobdx.json"
 out.write_text(json.dumps(dashboard, indent=1) + "\n", encoding="utf-8", newline="\n")

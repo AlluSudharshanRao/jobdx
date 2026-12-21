@@ -1,5 +1,5 @@
 [project]
-name = "clustermedic"
+name = "jobdx"
 version = "0.3.0"
 description = "GPU- and ML-job-specific multi-agent incident triage, benchmarked and measured on cost and energy."
 readme = "README.md"
@@ -30,7 +30,7 @@ dependencies = [
 gpu = ["nvidia-ml-py>=13"]
 
 [project.scripts]
-clustermedic = "clustermedic.cli:main"
+jobdx = "jobdx.cli:main"
 
 [dependency-groups]
 dev = [
@@ -52,7 +52,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/clustermedic", "mcp_servers", "bench"]
+packages = ["src/jobdx", "mcp_servers", "bench"]
 
 [tool.ruff]
 line-length = 115
@@ -73,7 +73,7 @@ ignore = ["S311", "RUF001", "RUF002", "RUF003", "B008"]
 [tool.mypy]
 strict = true
 exclude = ["bench/live/"]
-packages = ["clustermedic", "mcp_servers", "bench"]
+packages = ["jobdx", "mcp_servers", "bench"]
 mypy_path = "src"
 plugins = ["pydantic.mypy"]
 
@@ -90,4 +90,4 @@ markers = ["compose: needs the docker compose stack", "load: load tests"]
 
 [tool.coverage.run]
 branch = true
-source = ["clustermedic.core", "clustermedic.gateway"]
+source = ["jobdx.core", "jobdx.gateway"]

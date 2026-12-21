@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#SBATCH --job-name=clustermedic-eval
+#SBATCH --job-name=jobdx-eval
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
@@ -21,7 +21,7 @@ STAGES=${STAGES:-"main ablations sweep holmes external prefix"}
 REPEATS=${REPEATS:-3}
 CASES=${CASES:-all}
 REPORTS=${REPORTS:-reports}
-CM="$UV_PROJECT_ENVIRONMENT/bin/clustermedic"
+CM="$UV_PROJECT_ENVIRONMENT/bin/jobdx"
 export LOG_LEVEL=WARNING
 mkdir -p "$CM_WORK/logs" "$REPORTS"
 trap 'kill $(jobs -p) 2>/dev/null' EXIT

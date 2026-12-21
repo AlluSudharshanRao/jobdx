@@ -1,6 +1,6 @@
-# ClusterMedic
+# JobDx
 
-ClusterMedic investigates failed or slow GPU training and inference jobs, finds the root cause with cited
+JobDx investigates failed or slow GPU training and inference jobs, finds the root cause with cited
 evidence, and proposes a fix that a person approves.
 
 ![The web page: incidents arrive, a diagnosis cites its evidence, a person approves the fix](docs/img/demo.gif)
@@ -118,7 +118,7 @@ make demo        # Windows: .\make.ps1 demo
 ```
 
 This starts the whole system with recorded failures and the mock model, submits three incidents and opens the web
-page. Sign in with `CLUSTERMEDIC_API_KEY` from the generated `.env` file. `make eval` runs the benchmark.
+page. Sign in with `JOBDX_API_KEY` from the generated `.env` file. `make eval` runs the benchmark.
 
 ## Documentation
 
@@ -147,7 +147,7 @@ also much faster. It was not run on the outside logs.
 
 | System | Difference |
 | --- | --- |
-| HolmesGPT, K8sGPT | General Kubernetes troubleshooting. ClusterMedic covers GPU and ML failures |
-| TSGuard, GPUAlert, AMD MaxText-Slurm | Closest in topic. ClusterMedic adds an open benchmark, a verifier and approved actions |
+| HolmesGPT, K8sGPT | General Kubernetes troubleshooting. JobDx covers GPU and ML failures |
+| TSGuard, GPUAlert, AMD MaxText-Slurm | Closest in topic. JobDx adds an open benchmark, a verifier and approved actions |
 
 More in [docs/related-work.md](docs/related-work.md).

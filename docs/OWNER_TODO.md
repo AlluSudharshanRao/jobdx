@@ -33,7 +33,7 @@ copy it instead, from this folder:
   download it was not checked. With the layers in the cache, `VLLM_IMAGE=oci:$SCRATCH/clustermedic/apptainer-cache/cache/blob` before `sbatch` avoids it.
 - `sbatch --test-only` with the same options prints an estimated start and submits nothing. Waiting times differ
   by days between partitions.
-- Copy `reports/*` back and commit them. Then fill the tables with `clustermedic compare`.
+- Copy `reports/*` back and commit them. Then fill the tables with `jobdx compare`.
 
 ## 2. The GPU price
 
@@ -51,8 +51,9 @@ Prices change. Change it there if you quote cost for other hardware or a later d
 
 ## 5. Before publishing
 
-- **The name is taken.** At least two GitHub repositories are already called `clustermedic`. The name is free
-  on PyPI.
+- **The name.** The project was called ClusterMedic until 21 December 2026. That name was taken on GitHub, so the owner
+  chose JobDx ("Dx" for diagnosis). No repository or PyPI package of that name was found then. Trademarks were not
+  checked.
 - Docker's saved login for `ghcr.io` on this laptop is refused. `docker logout ghcr.io` or a new login fixes it.
 - Read and change the drafts of the [blog post](blog.md) and the [LinkedIn post](linkedin.md). They are written in your
   name. Keep the result on outside logs next to the 89.2%.
@@ -61,5 +62,5 @@ Prices change. Change it there if you quote cost for other hardware or a later d
 
 ## 6. Real cluster access
 
-- Slurm: set `CLUSTERMEDIC_SLURM_PREFIX`, for example to `ssh login-node`, with a read-only account.
+- Slurm: set `JOBDX_SLURM_PREFIX`, for example to `ssh login-node`, with a read-only account.
 - Decide whether approved actions should ever run for real. Today they are only recorded.

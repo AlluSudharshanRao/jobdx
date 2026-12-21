@@ -14,7 +14,7 @@ GPU time, and so the cost of a self-served model, is attributed in the same way.
 **Example.** Two requests overlap for one second while the GPU uses 100 J. One generates 300 tokens, the other
 100. They are charged 75 J and 25 J.
 
-Code: `src/clustermedic/observability/energy.py`. A property test checks that the shares always add up to the
+Code: `src/jobdx/observability/energy.py`. A property test checks that the shares always add up to the
 energy used while the GPU was busy.
 
 ## Why not average power

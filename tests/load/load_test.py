@@ -22,18 +22,18 @@ import httpx
 
 from bench.harness.report import percentile
 from bench.harness.scoring import load_cases
-from clustermedic.config import ROOT
+from jobdx.config import ROOT
 
 DONE = {"AWAITING_APPROVAL", "ESCALATED", "CLOSED"}
 
 
 def api_key() -> str:
-    if key := os.environ.get("CLUSTERMEDIC_API_KEY"):
+    if key := os.environ.get("JOBDX_API_KEY"):
         return key
     for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
-        if line.startswith("CLUSTERMEDIC_API_KEY="):
+        if line.startswith("JOBDX_API_KEY="):
             return line.partition("=")[2].strip("'")
-    sys.exit("set CLUSTERMEDIC_API_KEY")
+    sys.exit("set JOBDX_API_KEY")
 
 
 async def main(args: argparse.Namespace) -> None:

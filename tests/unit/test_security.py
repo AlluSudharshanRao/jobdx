@@ -4,11 +4,11 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from clustermedic.actions.catalog import validate_params, vet
-from clustermedic.agents.runtime import defang
-from clustermedic.config import ActionPolicy
-from clustermedic.schemas import ActionDraft, IncidentIn
-from clustermedic.security.redaction import redact
+from jobdx.actions.catalog import validate_params, vet
+from jobdx.agents.runtime import defang
+from jobdx.config import ActionPolicy
+from jobdx.schemas import ActionDraft, IncidentIn
+from jobdx.security.redaction import redact
 
 INCIDENT = IncidentIn(source="slurm", external_ref="48137", title="t", node="gn001")
 

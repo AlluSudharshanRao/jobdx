@@ -1,4 +1,4 @@
-# How ClusterMedic was built
+# How JobDx was built
 
 This document explains every part of the system in plain words: what it is, why it exists, what we tried,
 what went wrong, what caused it, how it was solved and what we learned. You can read it from start to end
@@ -8,6 +8,10 @@ The first version was built on 19 December 2026 by an AI coding agent (Claude) f
 in one working session. From that evening until the next day it was tested with a real model on NYU's cluster, and
 changed twice. Every problem below really happened in that work, and every number comes from a
 file in `reports/` or from a command output recorded at the time.
+
+The project was called ClusterMedic until 21 December 2026. That name was already taken on GitHub. Reports written
+before the rename name the system `clustermedic`. The prompts of versions 1 to 3 still say ClusterMedic, so that they
+stay exactly as they were measured.
 
 ## Contents
 
@@ -221,7 +225,7 @@ calculates the line number, so the answer key always matches the text.
 ### 3.14 The mock model (`bench/mock_llm.py`)
 
 **What.** A stand-in for the language model: a list of keyword rules that answers in the same format. It lets
-us test everything without a GPU. **It is not a language model**, and its scores are not ClusterMedic's scores.
+us test everything without a GPU. **It is not a language model**, and its scores are not JobDx's scores.
 
 **Why it turned out to be useful.** It is an honest lower bar. If a 14-billion-parameter model does not beat
 a list of keywords, the list is the better product.
@@ -780,7 +784,7 @@ very large to show.
 - **What changed.** Only HolmesGPT's numbers. On the 31 cases its wrong answers passed on fall from 25.8% to 20.4% in the
   last run, and from 24.7% to 19.4% in the second. Version 3 still passes on fewer: 19.4 points fewer, interval 8.6 to
   31.2. All documents now use the fair count. The report files of HolmesGPT were written before the fix and still
-  show the old one. Their results are unchanged, so `clustermedic compare` gives the fair count from them.
+  show the old one. Their results are unchanged, so `jobdx compare` gives the fair count from them.
 - **Lesson.** A baseline that has no part of your design is scored by rules written for your design. Check that they
   mean the same for it.
 

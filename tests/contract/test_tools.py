@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from clustermedic.schemas import ToolResult
-from clustermedic.tools.toolbox import READ_ONLY_SERVERS, McpTransport
+from jobdx.schemas import ToolResult
+from jobdx.tools.toolbox import READ_ONLY_SERVERS, McpTransport
 
 SLURM = {"job_id": "48137", "node": "gn001"}  # OOM-01
 POD = {"namespace": "ml-serving", "pod": "vllm-serve-48248"}  # KV-01

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#SBATCH --job-name=clustermedic-image
+#SBATCH --job-name=jobdx-image
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=96G
 #SBATCH --time=01:00:00
@@ -11,7 +11,7 @@ set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"
 source deploy/slurm/common.sh
 [ ! -f "$VLLM_SIF" ] || { echo "already built: $VLLM_SIF"; exit 0; }
-APPTAINER_TMPDIR=$(mktemp -d "${SLURM_TMPDIR:-/tmp}/clustermedic-image.XXXXXX")
+APPTAINER_TMPDIR=$(mktemp -d "${SLURM_TMPDIR:-/tmp}/jobdx-image.XXXXXX")
 export APPTAINER_TMPDIR
 trap 'chmod -R u+rwX "$APPTAINER_TMPDIR"; rm -rf "$APPTAINER_TMPDIR"' EXIT
 df -hT "$APPTAINER_TMPDIR"

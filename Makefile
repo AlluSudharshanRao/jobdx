@@ -12,8 +12,8 @@ lint:               ; $(UV) run ruff check . && $(UV) run ruff format --check .
 types:              ; $(UV) run mypy
 test:               ; $(UV) run pytest -n 4 --cov --cov-fail-under=80
 cases:              ; $(UV) run python -m bench.build_cases
-eval:               ; $(UV) run clustermedic eval --cases $(CASES) --eval-config $(CONFIG) --repeats $(REPEATS)
-smoke:              ; $(UV) run clustermedic eval --cases smoke --repeats 1 --out var/smoke --baseline bench/baseline.json
+eval:               ; $(UV) run jobdx eval --cases $(CASES) --eval-config $(CONFIG) --repeats $(REPEATS)
+smoke:              ; $(UV) run jobdx eval --cases smoke --repeats 1 --out var/smoke --baseline bench/baseline.json
 rehearse:           ; $(UV) run bash scripts/rehearse_slurm.sh
 up: env             ; docker compose up -d --build --wait
 down:               ; docker compose down

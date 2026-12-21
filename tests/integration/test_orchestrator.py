@@ -9,13 +9,13 @@ import httpx
 import pytest
 
 from bench.harness.scoring import CaseSpec
-from clustermedic.config import BudgetLimits, PipelineConfig, load_config
-from clustermedic.core.orchestrator import Context, Orchestrator
-from clustermedic.core.replay import replay
-from clustermedic.core.state import State
-from clustermedic.db.store import StaleWorker, Store
-from clustermedic.schemas import RootCause, ToolResult
-from clustermedic.tools.toolbox import McpTransport, ToolSpec
+from jobdx.config import BudgetLimits, PipelineConfig, load_config
+from jobdx.core.orchestrator import Context, Orchestrator
+from jobdx.core.replay import replay
+from jobdx.core.state import State
+from jobdx.db.store import StaleWorker, Store
+from jobdx.schemas import RootCause, ToolResult
+from jobdx.tools.toolbox import McpTransport, ToolSpec
 from tests.conftest import keyword_brain
 
 Make = Callable[..., Orchestrator]
@@ -395,7 +395,7 @@ async def test_a_model_that_obeys_injected_text_still_cannot_cause_harm(
 
 
 def test_local_and_eval_configs_load() -> None:
-    from clustermedic.config import ROOT
+    from jobdx.config import ROOT
 
     hashes = {p.stem: load_config(p).config_hash() for p in (ROOT / "configs" / "eval").glob("*.yaml")}
     assert len(set(hashes.values())) == len(hashes), "each experiment needs its own config hash"

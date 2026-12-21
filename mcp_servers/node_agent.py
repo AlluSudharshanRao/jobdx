@@ -137,7 +137,7 @@ def create_app(collector: Collector | None = None) -> FastAPI:
         for task in tasks:
             task.cancel()
 
-    app = FastAPI(title="ClusterMedic node agent", lifespan=lifespan)
+    app = FastAPI(title="JobDx node agent", lifespan=lifespan)
 
     @app.get("/energy_total")
     async def energy_total(gpu: int | None = None) -> dict[str, float]:

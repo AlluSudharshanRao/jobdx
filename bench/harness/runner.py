@@ -24,13 +24,13 @@ from bench.harness.scoring import (
     load_cases,
 )
 from bench.mock_llm import create_app as mock_app
-from clustermedic.config import ROOT, AppConfig, load_config, prompt_hashes
-from clustermedic.core.orchestrator import Context, Orchestrator
-from clustermedic.db.models import EvalResultRow, EvalRunRow, LlmResponseRow
-from clustermedic.db.store import Store
-from clustermedic.gateway.client import LLMReply, Message, ModelGateway
-from clustermedic.kb.retrieval import KnowledgeBase
-from clustermedic.tools.toolbox import McpTransport
+from jobdx.config import ROOT, AppConfig, load_config, prompt_hashes
+from jobdx.core.orchestrator import Context, Orchestrator
+from jobdx.db.models import EvalResultRow, EvalRunRow, LlmResponseRow
+from jobdx.db.store import Store
+from jobdx.gateway.client import LLMReply, Message, ModelGateway
+from jobdx.kb.retrieval import KnowledgeBase
+from jobdx.tools.toolbox import McpTransport
 from mcp_servers.launch import fake_servers
 
 CASES = ROOT / "bench" / "cases"
@@ -38,7 +38,7 @@ CASES = ROOT / "bench" / "cases"
 
 class EvalRun(BaseModel):
     run_id: str
-    system: str = "clustermedic"
+    system: str = "jobdx"
     config_name: str
     config_hash: str
     git_sha: str

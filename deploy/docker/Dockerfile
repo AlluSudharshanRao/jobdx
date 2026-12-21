@@ -12,8 +12,8 @@ RUN uv sync --frozen --no-dev --extra gpu --no-editable
 FROM python:3.12-slim-bookworm
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --uid 10001 --no-create-home clustermedic \
-    && mkdir -p /app/var && chown clustermedic /app/var
+    && useradd --uid 10001 --no-create-home jobdx \
+    && mkdir -p /app/var && chown jobdx /app/var
 WORKDIR /app
 COPY --from=build /venv /venv
 COPY configs configs
@@ -21,6 +21,6 @@ COPY prompts prompts
 COPY ui ui
 COPY docs/runbooks docs/runbooks
 COPY bench/cases bench/cases
-ENV PATH=/venv/bin:$PATH CLUSTERMEDIC_ROOT=/app PYTHONUNBUFFERED=1
+ENV PATH=/venv/bin:$PATH JOBDX_ROOT=/app PYTHONUNBUFFERED=1
 USER 10001
-ENTRYPOINT ["clustermedic"]
+ENTRYPOINT ["jobdx"]

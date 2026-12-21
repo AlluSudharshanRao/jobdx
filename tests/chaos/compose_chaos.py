@@ -17,7 +17,7 @@ from typing import Any
 import httpx
 
 from bench.harness.scoring import load_cases
-from clustermedic.config import ROOT
+from jobdx.config import ROOT
 
 DONE = {"AWAITING_APPROVAL", "ESCALATED", "CLOSED"}
 
@@ -31,7 +31,7 @@ def compose(*args: str, **env: str) -> str:
 
 
 def client() -> httpx.Client:
-    line = next(x for x in (ROOT / ".env").read_text().splitlines() if x.startswith("CLUSTERMEDIC_API_KEY="))
+    line = next(x for x in (ROOT / ".env").read_text().splitlines() if x.startswith("JOBDX_API_KEY="))
     key = line.partition("=")[2].strip("'")
     return httpx.Client(base_url="http://localhost:8080", headers={"X-API-Key": key}, timeout=20)
 
@@ -71,7 +71,7 @@ def report(name: str, rows: dict[str, dict[str, Any]], began: float, **extra: An
 
 def worker_killed(api: httpx.Client) -> dict[str, Any]:
     """SIGKILL the only worker while it is busy, then start a new one."""
-    compose("up", "-d", "--no-deps", "worker", CLUSTERMEDIC_VISIBILITY_MS="5000")
+    compose("up", "-d", "--no-deps", "worker", JOBDX_VISIBILITY_MS="5000")
     time.sleep(2)
     began = time.monotonic()
     ids = submit(api, 8)
@@ -82,7 +82,7 @@ def worker_killed(api: httpx.Client) -> dict[str, Any]:
     compose("kill", "-s", "SIGKILL", "worker")
     rows = {r["id"]: r for r in api.get("/v1/incidents").json() if r["id"] in ids}
     cut = [i for i, r in rows.items() if r["status"] not in DONE | {"RECEIVED"}]
-    compose("up", "-d", "--no-deps", "worker", CLUSTERMEDIC_VISIBILITY_MS="5000")
+    compose("up", "-d", "--no-deps", "worker", JOBDX_VISIBILITY_MS="5000")
     rows = wait(api, ids, 60)
     steps = [s["id"] for i in cut for s in api.get(f"/v1/incidents/{i}/timeline").json()["steps"]]
     reused = compose("logs", "worker").count('"event": "step_reused"')

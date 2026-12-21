@@ -6,8 +6,8 @@ from typing import Protocol
 
 from mcp.server import MCPServer
 
-from clustermedic.kb.retrieval import KnowledgeBase
-from clustermedic.schemas import EvidenceKind, ToolItem, ToolResult
+from jobdx.kb.retrieval import KnowledgeBase
+from jobdx.schemas import EvidenceKind, ToolItem, ToolResult
 from mcp_servers.contract import (
     READ_ONLY,
     NotFound,

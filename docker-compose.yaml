@@ -1,15 +1,15 @@
 # The whole system on one machine, with the mock LLM and recorded data. Start it with `make up`.
 # Host ports avoid common defaults, so it can run next to other stacks.
-name: clustermedic
+name: jobdx
 
 x-app: &app
-  image: clustermedic:${TAG:-dev}
+  image: jobdx:${TAG:-dev}
   restart: unless-stopped
   environment: &env
-    DATABASE_URL: postgresql+asyncpg://clustermedic:${POSTGRES_PASSWORD:?run make env first}@postgres:5432/clustermedic
+    DATABASE_URL: postgresql+asyncpg://jobdx:${POSTGRES_PASSWORD:?run make env first}@postgres:5432/jobdx
     REDIS_URL: redis://redis:6379/0
     OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
-    CLUSTERMEDIC_CONFIG: ${CLUSTERMEDIC_CONFIG:-/app/configs/app.yaml}
+    JOBDX_CONFIG: ${JOBDX_CONFIG:-/app/configs/app.yaml}
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]
@@ -18,9 +18,9 @@ x-app: &app
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    environment: {POSTGRES_USER: clustermedic, POSTGRES_DB: clustermedic, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}"}
+    environment: {POSTGRES_USER: jobdx, POSTGRES_DB: jobdx, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}"}
     volumes: [pgdata:/var/lib/postgresql/data]
-    healthcheck: {test: [CMD-SHELL, pg_isready -U clustermedic], interval: 2s, timeout: 3s, retries: 30}
+    healthcheck: {test: [CMD-SHELL, pg_isready -U jobdx], interval: 2s, timeout: 3s, retries: 30}
 
   redis:
     image: redis:7-alpine
@@ -40,9 +40,9 @@ services:
     command: [api, --host, 0.0.0.0]
     environment:
       <<: *env
-      CLUSTERMEDIC_API_KEYS: ${CLUSTERMEDIC_API_KEYS:?}
-      CLUSTERMEDIC_SESSION_SECRET: ${CLUSTERMEDIC_SESSION_SECRET:?}
-      CLUSTERMEDIC_RATE_LIMIT: ${CLUSTERMEDIC_RATE_LIMIT:-600}
+      JOBDX_API_KEYS: ${JOBDX_API_KEYS:?}
+      JOBDX_SESSION_SECRET: ${JOBDX_SESSION_SECRET:?}
+      JOBDX_RATE_LIMIT: ${JOBDX_RATE_LIMIT:-600}
     ports: ["127.0.0.1:8080:8080"]
     depends_on: {migrate: {condition: service_completed_successfully}, redis: {condition: service_healthy}}
     healthcheck:
@@ -56,7 +56,7 @@ services:
     command: [worker]
     environment:
       <<: *env
-      CLUSTERMEDIC_VISIBILITY_MS: ${CLUSTERMEDIC_VISIBILITY_MS:-60000}
+      JOBDX_VISIBILITY_MS: ${JOBDX_VISIBILITY_MS:-60000}
     depends_on:
       migrate: {condition: service_completed_successfully}
       redis: {condition: service_healthy}
@@ -68,21 +68,21 @@ services:
     command: [executor]
     environment:
       <<: *env
-      CLUSTERMEDIC_ACTIONS_URL: http://actions:9010/mcp
-      CLUSTERMEDIC_EXECUTOR_TOKEN: ${CLUSTERMEDIC_EXECUTOR_TOKEN:?}
+      JOBDX_ACTIONS_URL: http://actions:9010/mcp
+      JOBDX_EXECUTOR_TOKEN: ${JOBDX_EXECUTOR_TOKEN:?}
     networks: [default, write]
     depends_on: {migrate: {condition: service_completed_successfully}, redis: {condition: service_healthy}}
 
   mcp:
     <<: *app
     command: [mcp, all, --host, 0.0.0.0]
-    environment: {<<: *env, CLUSTERMEDIC_FAKES: "1"}
+    environment: {<<: *env, JOBDX_FAKES: "1"}
     depends_on: {migrate: {condition: service_completed_successfully}}
 
   actions:
     <<: *app
     command: [mcp, actions, --host, 0.0.0.0]
-    environment: {CLUSTERMEDIC_EXECUTOR_TOKEN: "${CLUSTERMEDIC_EXECUTOR_TOKEN:?}", CLUSTERMEDIC_RECORDER_PATH: /app/var/actions.jsonl}
+    environment: {JOBDX_EXECUTOR_TOKEN: "${JOBDX_EXECUTOR_TOKEN:?}", JOBDX_RECORDER_PATH: /app/var/actions.jsonl}
     volumes: [actions:/app/var]
     networks: [write]   # workers and agents have no route to this server
 

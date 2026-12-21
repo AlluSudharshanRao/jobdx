@@ -8,8 +8,8 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict
 
-from clustermedic.core.state import State
-from clustermedic.schemas import IncidentIn, RootCause
+from jobdx.core.state import State
+from jobdx.schemas import IncidentIn, RootCause
 
 SPLITS = Path(__file__).resolve().parents[1] / "splits.yaml"
 

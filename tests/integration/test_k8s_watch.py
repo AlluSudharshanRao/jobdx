@@ -4,8 +4,8 @@ from typing import Any
 
 import httpx
 
-from clustermedic.api.k8s_watch import incident_from_pod, poll_once
-from clustermedic.schemas import IncidentIn
+from jobdx.api.k8s_watch import incident_from_pod, poll_once
+from jobdx.schemas import IncidentIn
 
 
 def pod(name: str, phase: str = "Running", reason: str = "", **container: Any) -> dict[str, Any]:

@@ -4,7 +4,7 @@ It is a small keyword classifier, NOT a language model. It reads only the prompt
 a case's label. It exists so that CI, the demo and load tests exercise the real pipeline without a
 GPU. Scores produced with it measure the plumbing and a keyword baseline, not agent quality.
 
-If ``MOCK_LLM_RECORDINGS`` names a JSONL file written by ``clustermedic eval --record``, calls found
+If ``MOCK_LLM_RECORDINGS`` names a JSONL file written by ``jobdx eval --record``, calls found
 there are answered with the recorded response of a real model instead.
 """
 
@@ -20,8 +20,8 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 
-from clustermedic.config import ModelConfig
-from clustermedic.gateway.client import cache_key
+from jobdx.config import ModelConfig
+from jobdx.gateway.client import cache_key
 
 MODEL_ID = "mock-rules-v1"
 _LINE = re.compile(r"^\s*\[([A-Z]\d+)\] (\S+) \| (.*)$", re.M)
@@ -250,7 +250,7 @@ def create_app(latency_s: float | None = None, recordings: Path | None = None) -
         for line in source.read_text(encoding="utf-8").splitlines():
             entry = json.loads(line)
             recorded[entry["key"]] = entry["response"]
-    app = FastAPI(title="ClusterMedic mock LLM")
+    app = FastAPI(title="JobDx mock LLM")
 
     @app.get("/health")
     async def health() -> dict[str, str]:

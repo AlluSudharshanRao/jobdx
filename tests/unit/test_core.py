@@ -4,10 +4,10 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from clustermedic.config import BudgetLimits
-from clustermedic.core.breaker import CircuitBreaker, CircuitOpen
-from clustermedic.core.budget import AgentAllowance, Budget, BudgetExceeded, Usage
-from clustermedic.core.state import TRANSITIONS, WORKER_STATES, IllegalTransition, State, check_transition
+from jobdx.config import BudgetLimits
+from jobdx.core.breaker import CircuitBreaker, CircuitOpen
+from jobdx.core.budget import AgentAllowance, Budget, BudgetExceeded, Usage
+from jobdx.core.state import TRANSITIONS, WORKER_STATES, IllegalTransition, State, check_transition
 
 
 def test_every_worker_state_can_reach_a_resting_state() -> None:

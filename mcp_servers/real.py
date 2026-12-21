@@ -12,7 +12,7 @@ from typing import Any
 import httpx
 import yaml
 
-from clustermedic.schemas import ToolItem
+from jobdx.schemas import ToolItem
 from mcp_servers.contract import NotFound, Unavailable
 from mcp_servers.series import describe
 

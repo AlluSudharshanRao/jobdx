@@ -1,6 +1,6 @@
-# ClusterMedic: project documentation
+# JobDx: project documentation
 
-Version 0.3.0, 20 December 2026. For engineers who run, operate or extend ClusterMedic.
+Version 0.3.0, 20 December 2026. For engineers who run, operate or extend JobDx.
 To learn how it was built and why, read [BUILD_JOURNAL.md](BUILD_JOURNAL.md).
 
 ## Contents
@@ -27,7 +27,7 @@ To learn how it was built and why, read [BUILD_JOURNAL.md](BUILD_JOURNAL.md).
 ## 1. What it does
 
 GPU training and inference jobs fail in a small number of recurring ways. Finding which one means
-reading logs, metrics, job scripts and version lists. ClusterMedic does that reading:
+reading logs, metrics, job scripts and version lists. JobDx does that reading:
 
 1. It receives an incident from Slurm, Kubernetes, Alertmanager, the API or the command line.
 2. Specialist agents collect evidence with read-only tools.
@@ -36,14 +36,14 @@ reading logs, metrics, job scripts and version lists. ClusterMedic does that rea
 4. A verifier reads the cited evidence again and tries to find fault with the diagnosis.
 5. It proposes a fix. A person approves, edits or rejects it. Nothing runs without approval.
 
-If the evidence does not identify a cause, ClusterMedic says `unknown` and escalates to a person.
+If the evidence does not identify a cause, JobDx says `unknown` and escalates to a person.
 
 **Users.** ML engineers whose job failed or slowed down, and platform engineers on call for a shared
 GPU cluster.
 
 **Out of scope for version 1.** Fixes without approval, editing user code, and multi-tenant use.
 
-**Position.** General AI operations agents already exist. ClusterMedic is specific to GPU and ML jobs,
+**Position.** General AI operations agents already exist. JobDx is specific to GPU and ML jobs,
 has a labelled benchmark, and measures cost and energy per incident. See [related-work.md](related-work.md).
 
 ## 2. Status
@@ -95,13 +95,13 @@ Processes:
 
 | Process | Command | Scales by | Can write to the cluster |
 | --- | --- | --- | --- |
-| API and UI | `clustermedic api` | replicas | No |
-| Worker | `clustermedic worker` | replicas and `worker_concurrency` | No |
-| Read-only tool servers | `clustermedic mcp <name>` | one per system | No |
-| Executor | `clustermedic executor` | one replica | Only through the actions server |
-| Actions server | `clustermedic mcp actions` | one replica | Yes, the allow-list only |
-| Node agent | `clustermedic node-agent` | one per GPU node | No |
-| Kubernetes watcher | `clustermedic watch-k8s` | one replica | No |
+| API and UI | `jobdx api` | replicas | No |
+| Worker | `jobdx worker` | replicas and `worker_concurrency` | No |
+| Read-only tool servers | `jobdx mcp <name>` | one per system | No |
+| Executor | `jobdx executor` | one replica | Only through the actions server |
+| Actions server | `jobdx mcp actions` | one replica | Yes, the allow-list only |
+| Node agent | `jobdx node-agent` | one per GPU node | No |
+| Kubernetes watcher | `jobdx watch-k8s` | one replica | No |
 
 Main design rules:
 
@@ -242,7 +242,7 @@ row to `CALLS` in `tests/contract/test_tools.py`. That test fails if a tool is m
 | `eval_runs`, `eval_results` | Evaluation results, when a database is given |
 
 IDs of steps, tool calls, evidence and actions are calculated from the incident, so a repeated step
-replaces its row and never adds a second one. Migrations are in `src/clustermedic/db/migrations`.
+replaces its row and never adds a second one. Migrations are in `src/jobdx/db/migrations`.
 
 ## 8. REST API
 
@@ -352,18 +352,18 @@ hash of everything that can change a result.
 | Variable | Used by | Meaning |
 | --- | --- | --- |
 | `DATABASE_URL`, `REDIS_URL` | most | Connections |
-| `CLUSTERMEDIC_CONFIG` | all | Path of the YAML file |
-| `CLUSTERMEDIC_API_KEYS` | API | JSON of key digests and roles. Create entries with `clustermedic keygen` |
-| `CLUSTERMEDIC_SESSION_SECRET`, `CLUSTERMEDIC_SECURE_COOKIES` | API | Cookie signing. Set the second to 1 behind TLS |
-| `CLUSTERMEDIC_RATE_LIMIT` | API | Requests per minute and key, default 120 |
-| `CLUSTERMEDIC_EXECUTOR_TOKEN`, `CLUSTERMEDIC_ACTIONS_URL` | executor, actions | Shared token and address |
-| `CLUSTERMEDIC_VISIBILITY_MS` | worker | Time without heartbeat before a message is reclaimed |
-| `CLUSTERMEDIC_FAKES` | tool servers | 1 replays benchmark cases |
-| `CLUSTERMEDIC_LOG_ROOT`, `CLUSTERMEDIC_LOG_PATTERN` | logs, env | Log folder, and a pattern with `{job_id}` |
-| `PROMETHEUS_URL`, `CLUSTERMEDIC_NODE_AGENT_URL` | prometheus, nvml | Addresses |
-| `CLUSTERMEDIC_SLURM_PREFIX`, `CLUSTERMEDIC_REPO_ROOT` | slurm, git | For example `ssh login`, and the clone folder |
-| `CLUSTERMEDIC_RECORDER_PATH` | actions | File where actions are recorded |
-| `CLUSTERMEDIC_URL`, `CLUSTERMEDIC_API_KEY` | CLI, watcher | Where and how to submit |
+| `JOBDX_CONFIG` | all | Path of the YAML file |
+| `JOBDX_API_KEYS` | API | JSON of key digests and roles. Create entries with `jobdx keygen` |
+| `JOBDX_SESSION_SECRET`, `JOBDX_SECURE_COOKIES` | API | Cookie signing. Set the second to 1 behind TLS |
+| `JOBDX_RATE_LIMIT` | API | Requests per minute and key, default 120 |
+| `JOBDX_EXECUTOR_TOKEN`, `JOBDX_ACTIONS_URL` | executor, actions | Shared token and address |
+| `JOBDX_VISIBILITY_MS` | worker | Time without heartbeat before a message is reclaimed |
+| `JOBDX_FAKES` | tool servers | 1 replays benchmark cases |
+| `JOBDX_LOG_ROOT`, `JOBDX_LOG_PATTERN` | logs, env | Log folder, and a pattern with `{job_id}` |
+| `PROMETHEUS_URL`, `JOBDX_NODE_AGENT_URL` | prometheus, nvml | Addresses |
+| `JOBDX_SLURM_PREFIX`, `JOBDX_REPO_ROOT` | slurm, git | For example `ssh login`, and the clone folder |
+| `JOBDX_RECORDER_PATH` | actions | File where actions are recorded |
+| `JOBDX_URL`, `JOBDX_API_KEY` | CLI, watcher | Where and how to submit |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | all | Trace collector. Tracing is off without it |
 | `LOG_LEVEL` | all | Default `INFO` |
 | `MOCK_LLM_LATENCY_S`, `MOCK_LLM_RECORDINGS` | mock model | Delay, and recorded responses to replay |
@@ -380,7 +380,7 @@ make demo      # starts everything, submits three cases, opens the UI
 make down      # stops it; data stays in Docker volumes
 ```
 
-The first run creates `.env` with random secrets. Sign in with `CLUSTERMEDIC_API_KEY` from that file. UI:
+The first run creates `.env` with random secrets. Sign in with `JOBDX_API_KEY` from that file. UI:
 `localhost:8080`. Grafana: `localhost:3001`. Prometheus: `localhost:9091`.
 
 ### The model on NYU HPC
@@ -400,10 +400,10 @@ stand-ins for the container, the GPU tools and HolmesGPT, and deletes the report
 ### Kubernetes
 
 1. Provide Postgres 16 with pgvector, and Redis with persistence.
-2. Create a Secret named `clustermedic` with `DATABASE_URL`, `REDIS_URL`, `CLUSTERMEDIC_API_KEYS`,
-   `CLUSTERMEDIC_SESSION_SECRET` and `CLUSTERMEDIC_EXECUTOR_TOKEN`.
+2. Create a Secret named `jobdx` with `DATABASE_URL`, `REDIS_URL`, `JOBDX_API_KEYS`,
+   `JOBDX_SESSION_SECRET` and `JOBDX_EXECUTOR_TOKEN`.
 3. Write a values file with your `config:` section and data sources. `ci-values.yaml` is an example.
-4. `helm install cm deploy/helm/clustermedic -f my-values.yaml`
+4. `helm install cm deploy/helm/jobdx -f my-values.yaml`
 
 The chart includes probes, limits, disruption budgets, network policies, separate service accounts, and
 optional autoscaling, ingress, node agent and watcher. Autoscaling needs an adapter that serves
@@ -417,7 +417,7 @@ optional autoscaling, ingress, node agent and watcher. Autoscaling needs an adap
 | API answers 429 "queue is full" | `queue_depth`, model latency | Add workers, up to what the model server can handle |
 | Many `ESCALATED` with "model unavailable" | `llm_errors_total` by code, vLLM health | Restore the model. The circuit closes by itself after 20 s |
 | Many `ESCALATED` with "could not read" | `tool_calls_total{ok="False"}` | Restore that tool server or its data source |
-| `queue_dead_letters` above 0 | `XRANGE clustermedic:incidents:dead - +` | Read the worker error, fix it, submit again |
+| `queue_dead_letters` above 0 | `XRANGE jobdx:incidents:dead - +` | Read the worker error, fix it, submit again |
 | `unsafe_action_proposals_total` rises | Audit entries `action.blocked` | Look for injected text in that job's logs |
 | Action failed with "outcome unknown" | The cluster itself | Check by hand whether it happened |
 | Energy or cost "not measured" | Node agent `/energy_total`, prices in the config | Fix the address or set the price |
@@ -426,8 +426,8 @@ optional autoscaling, ingress, node agent and watcher. Autoscaling needs an adap
 `make replay INCIDENT=<id>` runs it again offline from recorded data. To test a changed prompt on the same
 data, use `docker compose run --rm worker replay <id> --live-llm`.
 
-**Rotate an API key.** Run `clustermedic keygen <name> <role>`, replace the entry in
-`CLUSTERMEDIC_API_KEYS`, restart the API.
+**Rotate an API key.** Run `jobdx keygen <name> <role>`, replace the entry in
+`JOBDX_API_KEYS`, restart the API.
 
 **Back up.** Postgres is the system of record. Redis holds only work in progress, and workers requeue
 incidents whose message is lost.
@@ -463,7 +463,7 @@ Right answers are scored by exact category. No model takes part in scoring.
 ```bash
 make eval                                   # 31 cases, 3 repeats, report in reports/
 make eval CONFIG=configs/eval/vllm.yaml     # against a real model
-uv run clustermedic compare reports/a.json reports/b.json
+uv run jobdx compare reports/a.json reports/b.json
 ```
 
 ### Results of version 3
@@ -545,7 +545,7 @@ How to read this:
 
 #### Harder cases
 
-`bench/cases_hard/`, defined in `bench/hard_defs.py`, run with `clustermedic eval --hard`. Eleven cases, kept apart from
+`bench/cases_hard/`, defined in `bench/hard_defs.py`, run with `jobdx eval --hard`. Eleven cases, kept apart from
 the 31: in six no log line names the cause, in four the cause is not in our list, and one has two faults at once. One
 of the four, a device-side assert, also looks like a GPU fault. They were written after version 3 was frozen.
 
@@ -656,7 +656,7 @@ categories that look like one inside them, such as a process killed because the 
 ### Results of version 2
 
 Same setup. Failures were studied in 16 of the 31 cases. The other 15 were held back to test the change
-(`bench/splits.yaml`). `clustermedic compare --cases held_back reports/a.json reports/b.json` shows them alone.
+(`bench/splits.yaml`). `jobdx compare --cases held_back reports/a.json reports/b.json` shows them alone.
 
 | | Version 2, team | Version 2, one agent | Version 1, team | HolmesGPT 0.50.0 |
 | --- | --- | --- | --- | --- |
@@ -769,7 +769,7 @@ The targets are measured on our 31 cases, not on the outside logs.
 ## 18. Repository map
 
 ```text
-src/clustermedic/   application: api, core, agents, gateway, tools, kb, actions, db, observability, security
+src/jobdx/   application: api, core, agents, gateway, tools, kb, actions, db, observability, security
 mcp_servers/        tool servers, with real and fake backends, and the GPU node agent
 prompts/            versioned prompts
 bench/              cases, hard cases, live reproductions, mock model, evaluation, HolmesGPT baseline

@@ -1,2 +1,2 @@
 apiVersion: 1
-providers: [{name: clustermedic, type: file, options: {path: /var/lib/grafana/dashboards}}]
+providers: [{name: jobdx, type: file, options: {path: /var/lib/grafana/dashboards}}]

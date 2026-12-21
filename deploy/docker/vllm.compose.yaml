@@ -19,7 +19,7 @@ services:
     ipc: host
     deploy: {resources: {reservations: {devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]}}}
   node-agent:
-    image: clustermedic:dev
+    image: jobdx:dev
     command: [node-agent, --host, 0.0.0.0]
     ports: ["127.0.0.1:9410:9410"]
     deploy: {resources: {reservations: {devices: [{driver: nvidia, count: 1, capabilities: [gpu, utility]}]}}}

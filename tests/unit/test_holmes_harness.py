@@ -12,9 +12,9 @@ import pytest
 from bench.harness import holmes
 from bench.harness.runner import CASES
 from bench.harness.scoring import load_cases
-from clustermedic.agents.runtime import render_incident
-from clustermedic.config import BackendConfig
-from clustermedic.gateway.client import Backend
+from jobdx.agents.runtime import render_incident
+from jobdx.config import BackendConfig
+from jobdx.gateway.client import Backend
 
 PROGRAM = """
 import json, sys, time

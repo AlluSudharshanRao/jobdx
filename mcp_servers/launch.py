@@ -1,6 +1,6 @@
 """Build and serve the MCP servers.
 
-``CLUSTERMEDIC_FAKES=1`` replays the benchmark cases. Otherwise each server uses its real backend,
+``JOBDX_FAKES=1`` replays the benchmark cases. Otherwise each server uses its real backend,
 configured by environment variables listed in docs/PROJECT.md.
 """
 
@@ -15,9 +15,9 @@ import httpx
 import uvicorn
 from mcp.server import MCPServer
 
-from clustermedic.config import ROOT
-from clustermedic.db.store import Store
-from clustermedic.kb.retrieval import KnowledgeBase
+from jobdx.config import ROOT
+from jobdx.db.store import Store
+from jobdx.kb.retrieval import KnowledgeBase
 from mcp_servers import fakes, real, servers
 from mcp_servers.actions import Recorder, actions_server
 
@@ -54,14 +54,14 @@ def fake_servers(kb: KnowledgeBase | None, cases: Path | None = None) -> dict[st
 def real_server(name: str) -> MCPServer:
     env = os.environ
     client = httpx.AsyncClient(timeout=8)
-    logs = Path(env.get("CLUSTERMEDIC_LOG_ROOT", "/logs"))
-    log_pattern = env.get("CLUSTERMEDIC_LOG_PATTERN", "*{job_id}*")
+    logs = Path(env.get("JOBDX_LOG_ROOT", "/logs"))
+    log_pattern = env.get("JOBDX_LOG_PATTERN", "*{job_id}*")
     prom_url = env.get("PROMETHEUS_URL", "http://prometheus:9090")
-    agent_url = env.get("CLUSTERMEDIC_NODE_AGENT_URL", "http://{node}:9410")
-    slurm_prefix = tuple(env.get("CLUSTERMEDIC_SLURM_PREFIX", "").split())
-    repos = Path(env.get("CLUSTERMEDIC_REPO_ROOT", "/repos"))
-    recorder = Recorder(Path(env.get("CLUSTERMEDIC_RECORDER_PATH", "var/actions.jsonl")))
-    token = env.get("CLUSTERMEDIC_EXECUTOR_TOKEN", "")
+    agent_url = env.get("JOBDX_NODE_AGENT_URL", "http://{node}:9410")
+    slurm_prefix = tuple(env.get("JOBDX_SLURM_PREFIX", "").split())
+    repos = Path(env.get("JOBDX_REPO_ROOT", "/repos"))
+    recorder = Recorder(Path(env.get("JOBDX_RECORDER_PATH", "var/actions.jsonl")))
+    token = env.get("JOBDX_EXECUTOR_TOKEN", "")
     factories: dict[str, Callable[[], MCPServer]] = {
         "logs": lambda: servers.logs_server(real.FileLogs(logs, log_pattern)),
         "prometheus": lambda: servers.prometheus_server(real.Prometheus(prom_url, client)),
@@ -77,7 +77,7 @@ def real_server(name: str) -> MCPServer:
 
 
 def build(name: str) -> MCPServer:
-    if os.environ.get("CLUSTERMEDIC_FAKES") == "1" and name not in ("kb", "actions"):
+    if os.environ.get("JOBDX_FAKES") == "1" and name not in ("kb", "actions"):
         return fake_servers(None)[name]
     return real_server(name)
 

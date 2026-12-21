@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from clustermedic.config import prompt_hashes
-from clustermedic.schemas import FORMS, Draft
+from jobdx.config import prompt_hashes
+from jobdx.schemas import FORMS, Draft
 
 
 def objects(schema: dict[str, Any]) -> list[dict[str, Any]]:

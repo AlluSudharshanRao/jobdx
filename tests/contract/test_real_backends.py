@@ -114,7 +114,7 @@ async def test_node_agent_rows() -> None:
 
 
 def test_line_numbers_survive_progress_bars() -> None:
-    from clustermedic.schemas import EvidenceKind
+    from jobdx.schemas import EvidenceKind
     from mcp_servers.contract import lines_as_items
 
     text = "start\r\n 10%\r 50%\r100% done\nOSError: full\n"

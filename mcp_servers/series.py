@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from clustermedic.schemas import EvidenceKind, ToolItem
+from jobdx.schemas import EvidenceKind, ToolItem
 
 NOISE_LABELS = {"__name__", "job_id", "hpc_job", "instance", "job", "UUID", "modelName", "Hostname"}
 

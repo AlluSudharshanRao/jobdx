@@ -4,7 +4,7 @@ import pytest
 
 
 def test_a_job_can_move_the_model_server_without_changing_the_config_hash(monkeypatch: pytest.MonkeyPatch) -> None:
-    from clustermedic.config import ROOT, load_config
+    from jobdx.config import ROOT, load_config
 
     path = ROOT / "configs" / "eval" / "vllm.yaml"
     before = load_config(path)

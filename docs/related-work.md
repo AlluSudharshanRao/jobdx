@@ -1,9 +1,9 @@
 # Related work
 
-ClusterMedic is not a new kind of product. It is specific to GPU and ML jobs, benchmarked, and measured on cost
+JobDx is not a new kind of product. It is specific to GPU and ML jobs, benchmarked, and measured on cost
 and energy.
 
-| System | What it does | How ClusterMedic differs |
+| System | What it does | How JobDx differs |
 | --- | --- | --- |
 | [HolmesGPT](https://www.cncf.io/blog/2026/01/07/holmesgpt-agentic-troubleshooting-built-for-the-cloud-native-era/) (CNCF) | Agent that troubleshoots Kubernetes and cloud systems from telemetry and runbooks | Our external baseline. We target GPU and ML failures and add a labelled benchmark, a verifier and energy metering |
 | [K8sGPT](https://computingforgeeks.com/k8sgpt-vs-holmesgpt/) (CNCF) | Fixed analysers over a cluster, explained by a model | We investigate across logs, metrics and configuration |

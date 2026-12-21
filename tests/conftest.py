@@ -10,13 +10,13 @@ import pytest
 
 from bench.harness.scoring import CaseSpec, load_cases
 from bench.mock_llm import ANSWERS
-from clustermedic.config import ROOT, AppConfig, load_config
-from clustermedic.core.orchestrator import Orchestrator
-from clustermedic.core.queue import RedisQueue
-from clustermedic.db.store import Store
-from clustermedic.gateway.client import ModelGateway
-from clustermedic.kb.retrieval import KnowledgeBase
-from clustermedic.tools.toolbox import McpTransport, ToolTransport
+from jobdx.config import ROOT, AppConfig, load_config
+from jobdx.core.orchestrator import Orchestrator
+from jobdx.core.queue import RedisQueue
+from jobdx.db.store import Store
+from jobdx.gateway.client import ModelGateway
+from jobdx.kb.retrieval import KnowledgeBase
+from jobdx.tools.toolbox import McpTransport, ToolTransport
 from mcp_servers.launch import fake_servers
 
 # A fake model: gets the schema name and the user prompt, returns the JSON the model would return.

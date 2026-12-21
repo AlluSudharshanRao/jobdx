@@ -1,4 +1,5 @@
 # Shared settings. Sourced by the scripts in this folder. Override any of them in the environment.
+# The folder keeps the project's old name: the models, image and environment in it were set up before the rename.
 export CM_WORK=${CM_WORK:-${SCRATCH:?set SCRATCH or CM_WORK}/clustermedic}
 export VLLM_IMAGE=${VLLM_IMAGE:-docker://vllm/vllm-openai:v0.35.0}
 export VLLM_SIF=${VLLM_SIF:-$CM_WORK/vllm-v0.35.0.sif}

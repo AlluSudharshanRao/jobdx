@@ -5,7 +5,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from clustermedic.observability.energy import UsageMeter
+from jobdx.observability.energy import UsageMeter
 from mcp_servers import node_agent
 
 

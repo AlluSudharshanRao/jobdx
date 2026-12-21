@@ -7,9 +7,9 @@ from typing import Any
 import httpx
 import pytest
 
-from clustermedic.config import BackendConfig, GatewayConfig, ModelConfig
-from clustermedic.db.store import Store
-from clustermedic.gateway.client import GatewayError, ModelGateway, ReplayMiss
+from jobdx.config import BackendConfig, GatewayConfig, ModelConfig
+from jobdx.db.store import Store
+from jobdx.gateway.client import GatewayError, ModelGateway, ReplayMiss
 from tests.conftest import no_sleep
 
 MESSAGES = [{"role": "user", "content": "hi"}]

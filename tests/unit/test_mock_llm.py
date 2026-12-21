@@ -7,8 +7,8 @@ import httpx
 
 from bench.harness.runner import run_eval
 from bench.mock_llm import create_app
-from clustermedic.config import ROOT, ModelConfig
-from clustermedic.gateway.client import cache_key
+from jobdx.config import ROOT, ModelConfig
+from jobdx.gateway.client import cache_key
 
 
 async def test_recorded_responses_are_replayed_before_the_rules(tmp_path: Path) -> None:

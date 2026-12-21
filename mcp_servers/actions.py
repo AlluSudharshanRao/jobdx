@@ -12,8 +12,8 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.types import ToolAnnotations
 
-from clustermedic.actions.catalog import CATALOG
-from clustermedic.schemas import ToolResult
+from jobdx.actions.catalog import CATALOG
+from jobdx.schemas import ToolResult
 from mcp_servers.contract import new_server
 
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True)
@@ -51,7 +51,7 @@ class Recorder:
 def actions_server(backend: ActionBackend, token: str) -> MCPServer:
     """Refuses to start without a token: an open write server is worse than none."""
     if not token:
-        raise ValueError("CLUSTERMEDIC_EXECUTOR_TOKEN must be set for the actions server")
+        raise ValueError("JOBDX_EXECUTOR_TOKEN must be set for the actions server")
     server = new_server("actions", "Gated write actions, for the executor only.")
 
     async def perform(ctx: Context[Any, Any], action: str, params: dict[str, Any], key: str) -> ToolResult:

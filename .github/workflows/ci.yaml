@@ -36,7 +36,7 @@ jobs:
       - run: uv sync --locked
       - name: Compose stack, end to end
         run: make demo
-        env: {CLUSTERMEDIC_NO_BROWSER: "1"}
+        env: {JOBDX_NO_BROWSER: "1"}
       - run: make load
       - if: failure()
         run: docker compose logs --tail 200
@@ -45,9 +45,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: azure/setup-helm@v4
-      - run: helm lint deploy/helm/clustermedic -f deploy/helm/clustermedic/ci-values.yaml
+      - run: helm lint deploy/helm/jobdx -f deploy/helm/jobdx/ci-values.yaml
       - run: |
-          helm template cm deploy/helm/clustermedic -f deploy/helm/clustermedic/ci-values.yaml |
+          helm template cm deploy/helm/jobdx -f deploy/helm/jobdx/ci-values.yaml |
             docker run --rm -i ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary -
   image:
     needs: [quality, secrets, stack, chart]
@@ -71,5 +71,5 @@ jobs:
         env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
         run: |
           version=${GITHUB_REF_NAME#v}
-          helm package deploy/helm/clustermedic --version "$version" --app-version "$GITHUB_SHA"
-          gh release create "$GITHUB_REF_NAME" "clustermedic-$version.tgz" sbom.spdx.json reports/*.md --generate-notes
+          helm package deploy/helm/jobdx --version "$version" --app-version "$GITHUB_SHA"
+          gh release create "$GITHUB_REF_NAME" "jobdx-$version.tgz" sbom.spdx.json reports/*.md --generate-notes

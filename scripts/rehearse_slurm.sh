@@ -17,7 +17,7 @@ cat >"$work/bin/apptainer" <<'SH'
 #!/usr/bin/env bash
 # apptainer exec [flags] <image> vllm serve <model> ... --port <port> ...
 while [ "$1" != --port ]; do shift; done
-exec "$UV_PROJECT_ENVIRONMENT/bin/clustermedic" mock-llm --port "$2"
+exec "$UV_PROJECT_ENVIRONMENT/bin/jobdx" mock-llm --port "$2"
 SH
 cat >"$work/cm/holmes/bin/holmes" <<SH
 #!$work/cm/venv/bin/python

@@ -26,7 +26,7 @@ import yaml
 
 from bench.harness import report
 from bench.harness.runner import EvalRun, run_eval
-from clustermedic.config import ROOT
+from jobdx.config import ROOT
 
 MAPPING = {
     "file_not_found": ["permission_or_path"],

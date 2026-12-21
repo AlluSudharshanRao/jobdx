@@ -1,8 +1,8 @@
 # LinkedIn draft
 
-*Not published. Check the project name and make the repository public first.*
+*Not published. Make the repository public first.*
 
-I built ClusterMedic: a team of AI agents that finds out why a GPU training job failed, shows the log lines that prove it,
+I built JobDx: a team of AI agents that finds out why a GPU training job failed, shows the log lines that prove it,
 and proposes a fix that a person approves. It runs on an open 14B model on one GPU.
 
 On 31 recorded failures it found the cause in 89% of the runs. A single agent got 76%, and HolmesGPT, an existing open-source

@@ -1,4 +1,4 @@
-"""What every ClusterMedic MCP server has in common: the result shape, the size cap and tracing."""
+"""What every JobDx MCP server has in common: the result shape, the size cap and tracing."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from typing import Any
 from mcp.server import MCPServer, ServerRequestContext
 from mcp.types import ToolAnnotations
 
-from clustermedic.observability.tracing import span
-from clustermedic.schemas import EvidenceKind, ToolData, ToolItem, ToolResult
+from jobdx.observability.tracing import span
+from jobdx.schemas import EvidenceKind, ToolData, ToolItem, ToolResult
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False)
 SIZE_CAP = 8 * 1024

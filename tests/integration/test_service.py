@@ -13,15 +13,15 @@ import httpx
 import pytest
 
 from bench.harness.scoring import CaseSpec
-from clustermedic.actions.executor import ACTION_STREAM, Executor, handle
-from clustermedic.api.app import Services, create_app
-from clustermedic.config import ActionPolicy, AppConfig
-from clustermedic.core.orchestrator import Orchestrator
-from clustermedic.core.queue import RedisQueue
-from clustermedic.core.state import State
-from clustermedic.core.worker import Worker
-from clustermedic.db.store import Store
-from clustermedic.security.authz import KeyRing, Principal, Role
+from jobdx.actions.executor import ACTION_STREAM, Executor, handle
+from jobdx.api.app import Services, create_app
+from jobdx.config import ActionPolicy, AppConfig
+from jobdx.core.orchestrator import Orchestrator
+from jobdx.core.queue import RedisQueue
+from jobdx.core.state import State
+from jobdx.core.worker import Worker
+from jobdx.db.store import Store
+from jobdx.security.authz import KeyRing, Principal, Role
 from mcp_servers.actions import Recorder, actions_server
 
 KEYS = {
@@ -126,7 +126,7 @@ async def test_editing_parameters_is_checked_and_recorded(stack: Stack, cases: d
 
 
 async def test_high_risk_needs_two_different_people(stack: Stack, cases: dict[str, CaseSpec]) -> None:
-    from clustermedic.schemas import ActionProposal
+    from jobdx.schemas import ActionProposal
 
     incident = await diagnosed(stack, cases["NODE-01"])
     proposal = ActionProposal(

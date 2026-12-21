@@ -1,0 +1,6 @@
+apiVersion: v2
+name: jobdx
+description: GPU- and ML-job-specific multi-agent incident triage
+type: application
+version: 0.3.0
+appVersion: "0.3.0"
