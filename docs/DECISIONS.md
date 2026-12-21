@@ -84,3 +84,4 @@ The stories behind many of them are in [BUILD_JOURNAL.md](BUILD_JOURNAL.md).
 | 49 | Harder cases live in their own folder | Add them to the 31 | Earlier results stay comparable, and the new set can be reported alone |
 | 50 | Each Slurm job picks free ports, and refuses a port that already answers | Fixed ports | On a shared node another user's server answered on ours |
 | 51 | The demo GIF uses the stand-in keyword model, and says so on every frame | Record the real model | It runs on a laptop without a GPU; real-model numbers are in the tables |
+| 52 | An answer of `unknown` counts as escalated for every system | Use the status only | HolmesGPT has no escalation step, and its `unknown` was counted as a confident wrong answer |

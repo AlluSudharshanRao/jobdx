@@ -474,9 +474,9 @@ Same setup as below. HolmesGPT was given the category definitions of version 3 t
 | --- | --- | --- | --- | --- |
 | Right cause, first answer | 89.2% | 76.3% | 94.6% | 74.2% |
 | Right cause in the top three | 97.8% | 91.4% | 97.8% | 84.9% |
-| Wrong, and not escalated | 1.1% | 12.9% | 4.3% | 25.8% |
+| Wrong, and not escalated | 1.1% | 12.9% | 4.3% | 20.4% |
 | **15 held-back cases only:** right cause | 86.7% | 75.6% | 95.6% | 75.6% |
-| **15 held-back cases only:** wrong, not escalated | 0.0% | 13.3% | 4.4% | 24.4% |
+| **15 held-back cases only:** wrong, not escalated | 0.0% | 13.3% | 4.4% | 17.8% |
 | Accepted by the verifier | 81.7% | 82.8% | no verifier | no verifier |
 | Right when accepted | 98.7% | 84.4% | no verifier | no verifier |
 | Evidence precision | 80.4% | 72.6% | 71.6% | not measured |
@@ -492,8 +492,8 @@ Differences between the version 3 team and the others, with 95% intervals from r
 
 | Version 3 team against | Right | Wrong and passed on |
 | --- | --- | --- |
-| HolmesGPT, all cases | +15.1 points (+1.1 to +30.1) | -24.7 points (-39.8 to -11.8) |
-| HolmesGPT, held-back cases | +11.1 (-8.9 to +33.3) | -24.4 (-46.7 to -6.7) |
+| HolmesGPT, all cases | +15.1 points (+1.1 to +30.1) | -19.4 points (-31.2 to -8.6) |
+| HolmesGPT, held-back cases | +11.1 (-8.9 to +33.3) | -17.8 (-35.6 to -2.2) |
 | One agent, version 3 prompts, all cases | +12.9 (+1.1 to +25.8) | -11.8 (-23.7 to -3.2) |
 | One agent, version 2 prompts, all cases | +6.5 (-6.5 to +19.4) | -8.6 (-18.3 to -1.1) |
 | No verifier, all cases | -5.4 (-14.0 to +2.2) | -3.2 (-8.6 to 0.0) |
@@ -543,6 +543,44 @@ How to read this:
 - 3 of the 19 were accepted because of a bug that is fixed since: the verifier had disowned their last log line, and only
   runbooks were left. With the fix the share is between 10.7% and 12.7%. On our 31 cases the bug did not occur.
 
+#### Harder cases
+
+`bench/cases_hard/`, defined in `bench/hard_defs.py`, run with `clustermedic eval --hard`. Eleven cases, kept apart from
+the 31: in six no log line names the cause, in four the cause is not in our list, and one has two faults at once. One
+of the four, a device-side assert, also looks like a GPU fault. They were written after version 3 was frozen.
+
+| 11 hard cases, three runs each | Version 3, team | Version 3, one agent | Version 3, no verifier | Version 2, team | HolmesGPT | Keyword rules |
+| --- | --- | --- | --- | --- | --- | --- |
+| Right cause, first answer | 69.7% | 54.5% | 81.8% | 72.7% | 45.5% | 63.6% |
+| Right cause in the top three | 90.9% | 75.8% | 87.9% | 72.7% | 63.6% | 63.6% |
+| Wrong, and not escalated | **3.0%** | 12.1% | 15.2% | 15.2% | 36.4% | 0.0% |
+| Cause in our list: right (of 21) | 12 | 10 | 18 | 15 | 9 | 9 |
+| Cause not in our list: `unknown` (of 12) | 11 | 8 | 9 | 9 | 6 | 12 |
+| Time to diagnosis, median | 74.5 s | 40.7 s | 46.8 s | 67.0 s | 10.1 s | not measured |
+| Cost per incident, at $1 per GPU hour | $0.0074 | $0.0047 | $0.0036 | $0.0066 | $0.0054 | not measured |
+
+Run IDs, in this order: `20261220-231117-hard-vllm-b455c7`, `20261220-232607-hard-vllm-single-agent-0ff84b`,
+`20261220-233544-hard-vllm-no-verifier-810c4f`, `20261220-234307-hard-vllm-v2-99481f`, `20261220-231143-holmesgpt-hard-b455c7`,
+`20261220-235743-hard-default-6ba983`.
+
+| Version 3 team against | Right | Wrong and passed on |
+| --- | --- | --- |
+| One agent | +15.2 points (-21.2 to +51.5) | -9.1 (-30.3 to +6.1) |
+| No verifier | -12.1 (-33.3 to +12.1) | -12.1 (-27.3 to 0.0) |
+| Version 2 | -3.0 (-27.3 to +27.3) | -12.1 (-33.3 to 0.0) |
+| HolmesGPT | +24.2 (-6.1 to +54.5) | -33.3 (-60.6 to -9.1) |
+| Keyword rules | +6.1 (-18.2 to +33.3) | +3.0 (0.0 to +9.1) |
+
+How to read this:
+
+- Version 3 accepted 39.4% of its diagnoses and 92.3% of those were right. Its one wrong answer passed on called a driver
+  too old for the image (`HARD-03`) a slow input pipeline.
+- `HARD-03` was the hardest: PyTorch falls back to the CPU without an error. Only one agent (2 of 3) and version 2 (1 of 3)
+  found it.
+- The keyword rules say `unknown` for everything they do not recognise, so they are right on all four causes outside our
+  list, and find 9 of 21 of the others.
+- One author wrote these cases, the rules and the prompts. The cases are harder for keywords, not independent.
+
 #### What made version 2 overconfident
 
 One change at a time, on the first sample of outside logs, again without the line that names the failure:
@@ -569,7 +607,7 @@ Qwen2.5-14B-Instruct on one NVIDIA L40S, 31 cases, each three times, four incide
 | --- | --- | --- | --- | --- |
 | Right cause, first answer | 62.4% | 82.8% | 74.2% | 93.5% |
 | Right cause in the top three | 79.6% | 90.3% | 88.2% | 93.5% |
-| Wrong, and not escalated | 2.2% | 6.5% | 25.8% | 0.0% |
+| Wrong, and not escalated | 2.2% | 6.5% | 24.7% | 0.0% |
 | Time to diagnosis, median / p95 | 40.6 s / 79.3 s | 14.7 s / 59.7 s | 9.4 s / 35.8 s | not meaningful |
 | Tokens per incident | 18,316 | 7,477 | 15,075 | not meaningful |
 | Cost per incident, at $1 per GPU hour | $0.0038 | $0.0019 | $0.0022 | not measured |
@@ -624,9 +662,9 @@ Same setup. Failures were studied in 16 of the 31 cases. The other 15 were held 
 | --- | --- | --- | --- | --- |
 | Right cause, first answer | 87.1% | 82.8% | 62.4% | 75.3% |
 | Right cause in the top three | 95.7% | 93.5% | 79.6% | 91.4% |
-| Wrong, and not escalated | 4.3% | 9.7% | 2.2% | 24.7% |
+| Wrong, and not escalated | 4.3% | 9.7% | 2.2% | 19.4% |
 | **15 held-back cases only:** right cause | 95.6% | 80.0% | 68.9% | 68.9% |
-| **15 held-back cases only:** wrong, not escalated | 0.0% | 13.3% | 0.0% | 31.1% |
+| **15 held-back cases only:** wrong, not escalated | 0.0% | 13.3% | 0.0% | 24.4% |
 | Evidence precision | 73.8% | 70.9% | 49.6% | not measured |
 | Time to diagnosis, median / p95 | 57.8 s / 178.3 s | 24.2 s / 102.8 s | 40.6 s / 79.3 s | 9.6 s / 58.3 s |
 | Tokens per incident | 37,946 | 12,688 | 18,316 | 15,439 |

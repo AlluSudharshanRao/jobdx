@@ -7,6 +7,11 @@
 - **Fixed:** on a shared GPU node, a job could send its requests to another user's server on the same port. Each job now
   picks free ports, and refuses a port that already answers.
 - A demo GIF and an architecture image in `docs/img/`.
+- **Fixed:** HolmesGPT's answer `unknown` counted as a wrong answer passed on, because it has no escalation step. It now
+  counts as escalated, as ours does. Its figures on the 31 cases fall by 1 to 5 points.
+
+Result on the hard cases: version 3 is right in 69.7% and passes on 3.0% wrong answers. Keyword rules 63.6% and 0%,
+HolmesGPT 45.5% and 36.4%.
 
 ## 0.3.0 (20 December 2026)
 

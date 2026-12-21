@@ -21,7 +21,7 @@ model and tools for every system.
 | --- | --- | --- | --- | --- |
 | Right cause, first answer | 89.2% | 76.3% | 94.6% | 74.2% |
 | Right cause in the top three | 97.8% | 91.4% | 97.8% | 84.9% |
-| Wrong, and not escalated | 1.1% | 12.9% | 4.3% | 25.8% |
+| Wrong, and not escalated | 1.1% | 12.9% | 4.3% | 20.4% |
 | Evidence precision | 80.4% | 72.6% | 71.6% | not measured |
 | Time to diagnosis, median / p95 | 55.9 s / 145.3 s | 22.9 s / 111.4 s | 44.4 s / 58.8 s | 9.6 s / 117.1 s |
 | Tokens per incident | 33,932 | 13,269 | 22,758 | 16,234 |
@@ -57,6 +57,31 @@ model and tools for every system.
 Run IDs, in the order of the table: `20261220-165901-gpualert3-vllm-e2f36c`, `20261220-172331-gpualert3-vllm-v2-99481f`,
 `20261220-170012-gpualert3-vllm-b455c7`, `20261220-170146-gpualert3-vllm-single-agent-0ff84b`,
 `20261220-171445-gpualert3-vllm-no-verifier-810c4f`, and for the rules `20261220-165653-gpualert3-default-6ba983`.
+
+### Harder cases
+
+Eleven cases where no log line names the cause, the words point to a wrong cause, or the cause is not in our list.
+I wrote them after version 3 was frozen, so no version was tuned on them. The same author wrote the keyword rules.
+
+| 11 hard cases, three runs each | Version 3, team | Version 3, one agent | Version 3, no verifier | Version 2, team | HolmesGPT | Keyword rules |
+| --- | --- | --- | --- | --- | --- | --- |
+| Right cause, first answer | 69.7% | 54.5% | 81.8% | 72.7% | 45.5% | 63.6% |
+| Right cause in the top three | 90.9% | 75.8% | 87.9% | 72.7% | 63.6% | 63.6% |
+| Wrong, and not escalated | **3.0%** | 12.1% | 15.2% | 15.2% | 36.4% | 0.0% |
+| Cause in our list: right (of 21) | 12 | 10 | 18 | 15 | 9 | 9 |
+| Cause not in our list: `unknown` (of 12) | 11 | 8 | 9 | 9 | 6 | 12 |
+| Time to diagnosis, median | 74.5 s | 40.7 s | 46.8 s | 67.0 s | 10.1 s | not measured |
+| Cost per incident, at $1 per GPU hour | $0.0074 | $0.0047 | $0.0036 | $0.0066 | $0.0054 | not measured |
+
+- **Version 3 is the most careful:** 1 wrong answer passed on in 33 runs. It pays with `unknown` for many real causes.
+- **Without the verifier it finds more causes** (81.8%) and passes on five times as many wrong answers: the same trade as
+  on outside logs.
+- With 11 cases, none of the differences in right answers is larger than chance. Version 3 passes on fewer wrong answers
+  than HolmesGPT by 33.3 points (interval 9.1 to 60.6).
+
+Run IDs, in this order: `20261220-231117-hard-vllm-b455c7`, `20261220-232607-hard-vllm-single-agent-0ff84b`,
+`20261220-233544-hard-vllm-no-verifier-810c4f`, `20261220-234307-hard-vllm-v2-99481f`, `20261220-231143-holmesgpt-hard-b455c7`,
+`20261220-235743-hard-default-6ba983`.
 
 ### Three versions
 
@@ -117,7 +142,7 @@ clearest gain is the verifier: without it, wrong answers that are passed on rise
 The evaluation runs [HolmesGPT](https://github.com/HolmesGPT/holmesgpt) 0.50.0 on the same cases, with the same
 model, the same 18 read-only tools, the same categories and the same metering. It was right in 74.2% to 75.3% of the
 runs, whichever version of the categories it was given. It scored higher than our version 1 and lower than versions 2 and 3. It has no
-step that holds back a doubtful answer, so about a quarter of its answers were wrong and looked like any other. It is
+step that holds back a doubtful answer, so about one answer in five was wrong and looked like any other. It is
 also much faster. It was not run on the outside logs.
 
 | System | Difference |

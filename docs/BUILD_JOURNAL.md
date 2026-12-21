@@ -641,7 +641,7 @@ The test was the 15 cases whose transcripts nobody had read. The version was fro
 | --- | --- | --- |
 | Version 1, team of agents | 68.9% | 0.0% |
 | Version 1, one agent | 84.4% | 6.7% |
-| HolmesGPT, both runs | 68.9% | 31.1% |
+| HolmesGPT, first and second run | 68.9% | 28.9% and 24.4% |
 | Version 2, one agent | 80.0% | 13.3% |
 | **Version 2, team of agents** | **95.6%** | **0.0%** |
 
@@ -743,6 +743,47 @@ through. On our cases alone we could not have seen that.
 were new and the types were not. When whole types are resampled instead of logs, only the gain over version 2 and the
 effect of the verifier remain certain.
 
+### 5.18 Harder cases
+
+Our 31 cases are easy for keywords (93.5%). So we wrote 11 more where that should not work: the evidence is only in
+metrics, versions or the job script; the words point to a wrong cause, such as a "device-side assert" that is really a bug in
+the user's setup; or the cause is in none of our categories, such as a full machine memory or a preempted job. Version 3 was
+frozen before. The first run failed (problem 21).
+
+| 11 hard cases, three runs each | Version 3, team | Version 3, one agent | Version 3, no verifier | Version 2, team | HolmesGPT | Keyword rules |
+| --- | --- | --- | --- | --- | --- | --- |
+| Right cause, first answer | 69.7% | 54.5% | 81.8% | 72.7% | 45.5% | 63.6% |
+| Right cause in the top three | 90.9% | 75.8% | 87.9% | 72.7% | 63.6% | 63.6% |
+| Wrong, and not escalated | **3.0%** | 12.1% | 15.2% | 15.2% | 36.4% | 0.0% |
+| Cause in our list: right (of 21) | 12 | 10 | 18 | 15 | 9 | 9 |
+| Cause not in our list: `unknown` (of 12) | 11 | 8 | 9 | 9 | 6 | 12 |
+| Time to diagnosis, median | 74.5 s | 40.7 s | 46.8 s | 67.0 s | 10.1 s | not measured |
+| Cost per incident, at $1 per GPU hour | $0.0074 | $0.0047 | $0.0036 | $0.0066 | $0.0054 | not measured |
+
+**Observation 1. Keywords drop from 93.5% to 63.6%.** The cases do what they were written for.
+
+**Observation 2. Version 3 is careful, not clever.** One wrong answer passed on in 33 runs, and it gives up on many real
+causes. Without the verifier it finds more of them and passes on five times as many wrong answers. That is the same trade
+as on outside logs.
+
+**Observation 3. Nothing beats the rules by more than chance in right answers.** With 11 cases a difference needs to be
+very large to show.
+
+**Observation 4. HolmesGPT does worst here**, 45.5% right and 36.4% wrong answers passed on.
+
+### Problem 22: we scored HolmesGPT more harshly than ourselves
+
+- **Symptom.** On the hard cases HolmesGPT passed on 54.5% wrong answers. Reading its answers, many of them were `unknown`.
+- **Cause.** Our score counts an answer as passed on unless its status is "escalated". Our pipeline always escalates an
+  `unknown`. HolmesGPT has no such step, so its `unknown` counted as a confident wrong answer.
+- **Solution.** An answer of `unknown` now counts as handing the case to a person, for every system. A test covers it.
+- **What changed.** Only HolmesGPT's numbers. On the 31 cases its wrong answers passed on fall from 25.8% to 20.4% in the
+  last run, and from 24.7% to 19.4% in the second. Version 3 still passes on fewer: 19.4 points fewer, interval 8.6 to
+  31.2. All documents now use the fair count. The report files of HolmesGPT were written before the fix and still
+  show the old one. Their results are unchanged, so `clustermedic compare` gives the fair count from them.
+- **Lesson.** A baseline that has no part of your design is scored by rules written for your design. Check that they
+  mean the same for it.
+
 ## 6. What worked, what did not, what we do not know
 
 **Worked well**
@@ -761,7 +802,7 @@ effect of the verifier remain certain.
 
 **Did not work, or not yet**
 
-- The benchmark is too easy for keywords.
+- The benchmark was too easy for keywords. The 11 hard cases help, but they are few, and the same author wrote them.
 - Version 1 missed its targets for accuracy and evidence. One agent, HolmesGPT and keyword rules were all better.
 - Version 3 still passes on too many wrong answers on foreign logs (12.7%), and evidence precision (80.4%) still misses
   its target.
@@ -779,7 +820,7 @@ effect of the verifier remain certain.
 **Next, in this order**
 
 1. Find logs with types of failure that are in nobody's list here, and test version 3 on them.
-2. Add harder cases: no line names the cause, two faults at once, and failures that are not in our list.
+2. Add more hard cases, written by someone else. Eleven by the same author are a start.
 3. Publish the blog post. A [draft](blog.md) exists.
 
 ## 7. Questions you should be able to answer

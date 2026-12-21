@@ -16,7 +16,7 @@ fix, or not. It runs on an open model, Qwen2.5-14B, on one L40S GPU.
 | | ClusterMedic, team | One agent | HolmesGPT 0.50.0 |
 | --- | --- | --- | --- |
 | Right cause | 89.2% | 76.3% | 74.2% |
-| Wrong, and not flagged as doubtful | 1.1% | 12.9% | 25.8% |
+| Wrong, and not flagged as doubtful | 1.1% | 12.9% | 20.4% |
 | Median time | 55.9 s | 22.9 s | 9.6 s |
 | GPU cost, at $1 per hour | $0.0053 | $0.0031 | $0.0035 |
 
