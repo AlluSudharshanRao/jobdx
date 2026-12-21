@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Renamed** from ClusterMedic to JobDx: the old name was taken on GitHub. The command is `jobdx`, environment
+  variables start with `JOBDX_`. Reports, benchmark data and the prompts of versions 1 to 3 keep the old name.
 - Eleven harder cases in `bench/cases_hard/`, kept apart from the first 31: no log line names the cause, the words point
   to a wrong cause, or the cause is not in our list. `jobdx eval --hard`, and `HARD=1` for the Slurm job.
 - **Fixed:** on a shared GPU node, a job could send its requests to another user's server on the same port. Each job now
