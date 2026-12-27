@@ -1,4 +1,5 @@
-image: {repository: jobdx, tag: "", pullPolicy: IfNotPresent}   # tag defaults to appVersion
+# tag defaults to appVersion: a released chart carries the commit its image was built from.
+image: {repository: ghcr.io/allusudharshanrao/jobdx, tag: "", pullPolicy: IfNotPresent}
 # An existing Secret with: DATABASE_URL, REDIS_URL, JOBDX_API_KEYS, JOBDX_SESSION_SECRET,
 # JOBDX_EXECUTOR_TOKEN. Create it with Sealed Secrets or External Secrets.
 existingSecret: jobdx

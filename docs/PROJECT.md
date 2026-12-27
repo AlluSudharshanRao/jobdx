@@ -1,6 +1,6 @@
 # JobDx: project documentation
 
-Version 0.3.0, 20 December 2026. For engineers who run, operate or extend JobDx.
+Version 0.3.0, 27 December 2026. For engineers who run, operate or extend JobDx.
 To learn how it was built and why, read [BUILD_JOURNAL.md](BUILD_JOURNAL.md).
 
 ## Contents
@@ -403,7 +403,8 @@ stand-ins for the container, the GPU tools and HolmesGPT, and deletes the report
 2. Create a Secret named `jobdx` with `DATABASE_URL`, `REDIS_URL`, `JOBDX_API_KEYS`,
    `JOBDX_SESSION_SECRET` and `JOBDX_EXECUTOR_TOKEN`.
 3. Write a values file with your `config:` section and data sources. `ci-values.yaml` is an example.
-4. `helm install cm deploy/helm/jobdx -f my-values.yaml`
+4. `helm install cm jobdx-0.3.0.tgz -f my-values.yaml`, with the chart from the GitHub release. It names the image built
+   from the same commit. From a checkout use `deploy/helm/jobdx` and add `--set image.tag=<full commit hash on main>`.
 
 The chart includes probes, limits, disruption budgets, network policies, separate service accounts, and
 optional autoscaling, ingress, node agent and watcher. Autoscaling needs an adapter that serves

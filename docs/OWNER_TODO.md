@@ -18,7 +18,7 @@ sbatch --dependency=afterok:$image --kill-on-invalid-dep=yes \
   --account=<account> --partition=<GPU partition> deploy/slurm/eval.sbatch
 ```
 
-The GitHub repository is private, so cloning it on the cluster needs your GitHub login there. To avoid that,
+The GitHub repository is public, so the cluster can clone it without a login. To run commits that are not pushed,
 copy it instead, from this folder:
 `git bundle create cm.bundle main`, then `scp cm.bundle dtn.torch.hpc.nyu.edu:`, then on the cluster
 `git clone cm.bundle repo`.

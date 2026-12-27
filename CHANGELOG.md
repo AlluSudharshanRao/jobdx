@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (27 December 2026)
+
+The first published release.
+
+### Since the evaluation of version 3
 
 - **Renamed** from ClusterMedic to JobDx: the old name was taken on GitHub. The command is `jobdx`, environment
   variables start with `JOBDX_`. Reports, benchmark data and the prompts of versions 1 to 3 keep the old name.
@@ -14,11 +18,12 @@
   hashes changed once.
 - **Fixed:** HolmesGPT's answer `unknown` counted as a wrong answer passed on, because it has no escalation step. It now
   counts as escalated, as ours does. Its figures on the 31 cases fall by 1 to 5 points.
+- **Fixed:** the Helm chart pointed at an image that exists only on the development machine. It now uses the published one.
 
 Result on the hard cases: version 3 is right in 69.7% and passes on 3.0% wrong answers. Keyword rules 63.6% and 0%,
 HolmesGPT 45.5% and 36.4%.
 
-## 0.3.0 (20 December 2026)
+### Prompts version 3 (20 December 2026)
 
 After the overconfidence of version 2 on outside logs.
 
