@@ -562,6 +562,14 @@ We started a throwaway k3s cluster in a container and installed the chart. All 1
 ready. From inside we tried the connections that must not work. The worker could not reach the actions server,
 and the executor could not reach the read-only tools. An approved action went through.
 
+**Release 0.3.0, 27 December 2026.** We installed the chart from the GitHub release, with its own image settings, on a new
+throwaway cluster. All 12 deployments became ready and three incidents were diagnosed with the mock model.
+
+- **Found before the release:** the chart named the image `jobdx`, which exists only on the development machine. The
+  first test had not shown it, because the image was loaded into that cluster by hand. It now names the published image.
+- **Not tested:** the download of the image. The registry package is private, so this time too the image, built from the
+  same commit, was loaded by hand.
+
 ### 5.7 Energy
 
 On the laptop's RTX 5060 three overlapping requests were charged 5.37, 3.03 and 1.35 J. The sum, 9.75 J, is

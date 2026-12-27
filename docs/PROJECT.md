@@ -52,7 +52,7 @@ has a labelled benchmark, and measures cost and energy per incident. See [relate
 | --- | --- |
 | Pipeline, API, UI, approval, executor | Working, tested on Postgres and Redis |
 | Local stack with one command | Working |
-| Helm chart | Deployed and tested on a throwaway k3s cluster, with recorded data and the mock model |
+| Helm chart | Release 0.3.0 deployed on a throwaway k3s cluster, with recorded data and the mock model. The image was loaded by hand, because the registry package is still private |
 | Benchmark | 31 cases: 26 hand-written, 5 captured from real failures |
 | Evaluation with a real language model | Done for versions 1, 2 and 3, on NYU HPC. Version 3 meets the accuracy targets on our cases. On outside logs one accepted answer in three is wrong |
 | HolmesGPT baseline | Done, with the same model, tools and metering |
