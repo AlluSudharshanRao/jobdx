@@ -3,6 +3,8 @@ name = "jobdx"
 version = "0.3.0"
 description = "GPU- and ML-job-specific multi-agent incident triage, benchmarked and measured on cost and energy."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "aiosqlite>=0.22",

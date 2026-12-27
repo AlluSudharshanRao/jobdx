@@ -151,3 +151,7 @@ also much faster. It was not run on the outside logs.
 | TSGuard, GPUAlert, AMD MaxText-Slurm | Closest in topic. JobDx adds an open benchmark, a verifier and approved actions |
 
 More in [docs/related-work.md](docs/related-work.md).
+
+## Licence
+
+[MIT](LICENSE). Outside data used in the evaluation is listed in [bench/THIRD_PARTY.md](bench/THIRD_PARTY.md).

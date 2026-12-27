@@ -56,7 +56,6 @@ Prices change. Change it there if you quote cost for other hardware or a later d
   checked.
 - **Make the container image public.** The repository is public, but the package `jobdx` is not, so nobody else can
   install release 0.3.0: GitHub, your profile, Packages, `jobdx`, Package settings, Change visibility.
-- **Choose a licence.** The public repository has none, so others have no permission to use the code.
 - Docker's saved login for `ghcr.io` on this laptop is refused. `docker logout ghcr.io` or a new login fixes it.
 - Read and change the drafts of the [blog post](blog.md) and the [LinkedIn post](linkedin.md). They are written in your
   name. Keep the result on outside logs next to the 89.2%.

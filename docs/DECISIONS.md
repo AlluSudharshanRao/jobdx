@@ -87,3 +87,4 @@ The stories behind many of them are in [BUILD_JOURNAL.md](BUILD_JOURNAL.md).
 | 52 | An answer of `unknown` counts as escalated for every system | Use the status only | HolmesGPT has no escalation step, and its `unknown` was counted as a confident wrong answer |
 | 53 | Costs use $1.55 per GPU hour, the median on-demand price of an L40S in December 2026 | $1, a round number | The owner chose a market price. NYU HPC does not bill per hour |
 | 54 | The GPU price is not part of the config hash | Keep it in | It changes cost and nothing else, like a server address. All hashes changed once on 21 December 2026: `vllm.yaml` went from `b455c7` to `7874dd`. Run IDs before that carry the old hashes |
+| 55 | MIT licence, chosen by the owner on 27 December 2026 | Apache 2.0, or none | Short and widely known. Without a licence nobody else may use the published release |

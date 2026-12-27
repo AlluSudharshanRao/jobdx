@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The project is under the MIT licence.
+
 ## 0.3.0 (27 December 2026)
 
 The first published release.
